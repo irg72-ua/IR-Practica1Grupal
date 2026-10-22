@@ -1,0 +1,4 @@
+# Perfil dev (lo activa el contenedor backend): carga además los datos de ejemplo (research R5).
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/datos-ejemplo

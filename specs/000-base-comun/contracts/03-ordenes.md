@@ -1,0 +1,35 @@
+# Contrato: módulo `ordenes` (spec-003 y spec-004)
+
+Convenciones en `00-convenciones-api.md`. PLAN = `PLANIFICADOR`; TEC = `TECNICO`.
+
+## Gestión de órdenes y carga (spec-003, Izan Ruzafa) — prefijo `/api/ordenes`
+
+| Método y ruta | Roles | Entrada → Respuesta | Errores | Criterios |
+|---|---|---|---|---|
+| `POST /api/ordenes/generacion` | PLAN | → 200 `{ordenesCreadas:[OrdenResumen], planesRevisados}` | | HU-03-CA1–CA5 |
+| `GET /api/ordenes?semana=2026-10-19&estado=&tecnicoId=&sinTecnico=` | PLAN | → página de `OrdenResumen` (por defecto no cerradas; `semana` = cualquier fecha de la semana) | 400 | CA6 |
+| `GET /api/ordenes/{id}` | PLAN | → `OrdenDetalle` | 404 | |
+| `GET /api/ordenes/carga?semana=2026-10-19` | PLAN | → `[{tecnico:{id,nombreCompleto}, horasProgramadas, capacidad, porcentaje, numOrdenes}]` | 400 | CA6 |
+| `PATCH /api/ordenes/{id}` | PLAN | `{fechaProgramada?, tecnicoId?, duracionEstimadaHoras?}` → 200 `OrdenResumen` + `avisos` (sobrecarga) | 400 fecha pasada, 404, 409 no PENDIENTE | CA7–CA11 |
+| `POST /api/ordenes/{id}/cancelacion` | PLAN | `{motivo}` → 200 | 400 sin motivo, 409 no PENDIENTE | CA12 |
+
+Todos devuelven 403 a TEC, RESPONSABLE_FIABILIDAD y ADMIN_DATOS_MAESTROS (HU-03-CA13).
+
+## Mis órdenes (spec-004, Francisco Torres) — prefijo `/api/mis-ordenes`
+
+| Método y ruta | Roles | Entrada → Respuesta | Errores | Criterios |
+|---|---|---|---|---|
+| `GET /api/mis-ordenes?filtro=TODAS\|HOY\|SEMANA&pagina=&tamano=` | TEC | → página de `OrdenResumen` del usuario actual, PENDIENTE/EN_CURSO, ordenada prioridad desc. y fecha asc. | 400 filtro | HU-04-CA1–CA6, CA8 |
+| `GET /api/mis-ordenes/{id}` | TEC | → `OrdenDetalle` | 403 si es de otro técnico, 404 | CA7, CA9 |
+
+Los demás roles reciben 403 (HU-04-CA10). `HOY` incluye las retrasadas.
+
+## DTO compartidos (los usan también 005, 006 y 007)
+
+`OrdenResumen` = `{id, tipo, descripcion, prioridad, estado, fechaProgramada,
+duracionEstimadaHoras, retrasada, tecnico:{id,nombreCompleto}|null, activo:{id, codigo,
+nombre, ubicacion, linea:{id,nombre}, planta:{id,nombre}}}`.
+
+`OrdenDetalle` = `OrdenResumen` + `{planId, motivoCancelacion, checklist:[{posicion, texto,
+critico}], repuestosActivo:[RepuestoDto], averia: {id, descripcion, gravedad, fechaDeteccion,
+estado}|null}`.

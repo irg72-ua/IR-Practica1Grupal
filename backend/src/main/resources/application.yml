@@ -1,0 +1,31 @@
+# Configuración común. La conexión llega SIEMPRE por variables de entorno (docker-compose.yml);
+# no hay valores por defecto para las credenciales: si faltan, el arranque falla (research R15).
+spring:
+  application:
+    name: mantenimiento
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/Madrid
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: strict
+
+app:
+  zona-horaria: Europe/Madrid
+  generacion:
+    automatica: ${APP_GENERACION_AUTOMATICA:false}

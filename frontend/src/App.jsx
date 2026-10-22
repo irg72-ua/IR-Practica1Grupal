@@ -1,0 +1,46 @@
+import { Result, Spin } from 'antd'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
+import LoginPage from './auth/LoginPage.jsx'
+import RutaProtegida from './auth/RutaProtegida.jsx'
+import Layout from './componentes/Layout.jsx'
+import PaginaPendiente from './componentes/PaginaPendiente.jsx'
+import { OPCIONES_MENU, rutaInicial } from './componentes/menu.js'
+
+// Lleva a cada usuario a la primera opción de su rol.
+function Inicio() {
+  const { usuario, cargando } = useAuth()
+  if (cargando) return <Spin style={{ display: 'block', marginTop: 96 }} />
+  return <Navigate to={usuario ? rutaInicial(usuario.rol) : '/login'} replace />
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<Inicio />} />
+        <Route
+          element={
+            <RutaProtegida>
+              <Layout />
+            </RutaProtegida>
+          }
+        >
+          {OPCIONES_MENU.map((opcion) => (
+            <Route
+              key={opcion.ruta}
+              path={opcion.ruta}
+              element={
+                <RutaProtegida roles={opcion.roles}>
+                  <PaginaPendiente titulo={opcion.etiqueta} spec={opcion.spec} />
+                </RutaProtegida>
+              }
+            />
+          ))}
+        </Route>
+        <Route path="*" element={<Result status="404" title="404" subTitle="La página no existe." />} />
+      </Routes>
+    </AuthProvider>
+  )
+}
