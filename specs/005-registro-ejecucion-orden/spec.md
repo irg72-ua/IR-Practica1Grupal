@@ -2,11 +2,11 @@
 
 **Identificador**: spec-005 · **Historia**: HU-05 · **Responsable**: Francisco Torres
 
-**Rama prevista**: `spec-005` (no creada todavía)
+**Rama**: `spec-005` (creada el 2026-10-23 desde `main`)
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
 
 **Entrada**: narrativa SI-12 (segundo párrafo, «Al ejecutar cada orden, el técnico tiene que
 documentar lo que ha hecho…») e historia HU-05 de `docs/historias.md`.
@@ -16,6 +16,29 @@ documentar lo que ha hecho…») e historia HU-05 de `docs/historias.md`.
 Como técnico de mantenimiento, quiero registrar la ejecución de una orden de trabajo con las
 tareas hechas según el checklist, el tiempo empleado y los repuestos usados, para dejar
 constancia del trabajo y cerrar la orden.
+
+## Clarifications
+
+### Session 2026-10-23
+
+- Q: Al cerrar una preventiva cuyo plan es por horas (HU-05-CA10), ¿es obligatorio registrar
+  la lectura del contador? → A: No. `lecturaHoras` es opcional en el cierre; si el técnico la
+  introduce, se registra como lectura del contador del activo (se actualiza su `horasUso`) y
+  el plan recalcula su próxima intervención con ese valor; si no, el plan usa el `horasUso`
+  actual del activo. En el formulario se muestra el campo solo cuando el plan de origen es
+  `HORAS`.
+- Q: ¿El cierre se confirma en un solo paso o en varios? → A: Un solo paso y atómico:
+  `POST /api/ejecuciones/{ordenId}/cierre` guarda checklist, consumos, tiempo, observaciones
+  y los efectos sobre plan/avería/activo en una única transacción (`contracts/05-ejecucion.md`).
+- Q: Si el tiempo empleado supera el triple de la duración estimada (caso límite), ¿qué
+  ocurre? → A: El backend responde 400 con código `CONFIRMACION_REQUERIDA` y la UI muestra un
+  diálogo de confirmación; al aceptar, se repite la llamada con `confirmarExceso: true`.
+- Q: ¿Se puede desmarcar un punto del checklist ya marcado? → A: Sí, mientras la orden esté
+  EN_CURSO, vía `DELETE .../puntos/{posicion}` (también los críticos); al cerrar deben quedar
+  todos marcados (los críticos, como «hecho»).
+- Q: ¿Puede un técnico ejecutar una orden de otro técnico? → A: No: todos los endpoints de
+  `/api/ejecuciones/**` exigen rol TECNICO y que la orden esté asignada al usuario actual
+  (403 si no, HU-05-CA12); los estados se validan con 409 según `data-model.md` §«Transiciones».
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
