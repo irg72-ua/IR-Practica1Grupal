@@ -2,11 +2,11 @@
 
 **Identificador**: spec-008 · **Historia**: HU-08 · **Responsable**: Francisco Torres
 
-**Rama prevista**: `spec-008` (no creada todavía)
+**Rama**: `spec-008` (creada el 2026-10-23 desde `main`)
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
 
 **Entrada**: narrativa SI-12 (párrafo «quien responde por la fiabilidad de la planta necesita
 indicadores…») e historia HU-08 de `docs/historias.md`.
@@ -15,6 +15,29 @@ indicadores…») e historia HU-08 de `docs/historias.md`.
 
 Como responsable de fiabilidad, quiero consultar los indicadores MTBF y MTTR por activo y por
 línea de producción, para detectar los equipos y líneas menos fiables.
+
+## Clarifications
+
+### Session 2026-10-23
+
+- Q: ¿Todas las averías cuentan como «fallo», incluida la gravedad BAJA? → A: Sí, todas las
+  averías registradas (HU-06) cuya detección cae en el periodo cuentan como fallo; la
+  gravedad no filtra (HU-08-CA1 usa 3 averías sin distinguir gravedad).
+- Q: ¿Qué ventana temporal usa el MTBF si el activo fue dado de alta a mitad del periodo? → A:
+  Horas naturales (24 h) entre `desde` y `hasta` (o entre el alta del activo y `hasta`, lo
+  que sea menor); nunca se cuenta tiempo antes del alta (HU-08-CA8, FR-002).
+- Q: ¿Qué periodo por defecto se usa si no se indican fechas? → A: Últimos 12 meses desde
+  hoy (`Clock`), como indica el Escenario 1; `hasta` futura → 400 y `desde` > `hasta` → 400
+  (HU-08-CA5).
+- Q: ¿Cómo se calcula el MTTR de un activo con averías sin resolver (en curso)? → A: Solo
+  entran al MTTR las averías **resueltas** del periodo (con `fechaResolucion`); las no
+  resueltas cuentan como fallo pero no como reparación (HU-08-CA2, FR-003).
+- Q: ¿Qué rol accede a los indicadores? → A: Solo RESPONSABLE_FIABILIDAD
+  (`GET /api/indicadores/...` con `@PreAuthorize("hasRole('RESPONSABLE_FIABILIDAD')")`);
+  el resto de roles recibe 403 (HU-08-CA11, FR-006).
+- Q: ¿La ordenación por defecto de la tabla es por activo o por MTBF? → A: El backend no
+  ordena (`contracts/08`); el frontend ordena por defecto por `nombre` ascendente, y el
+  usuario puede reordenar por MTBF/MTTR/fallos como pide el Escenario 1 (HU-08-CA4).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
