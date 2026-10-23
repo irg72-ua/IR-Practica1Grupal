@@ -2,11 +2,11 @@
 
 **Identificador**: spec-006 · **Historia**: HU-06 · **Responsable**: Francisco Torres
 
-**Rama prevista**: `spec-006` (no creada todavía)
+**Rama**: `spec-006` (creada el 2026-10-23 desde `main`)
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
 
 **Entrada**: narrativa SI-12 (tercer párrafo, «a veces una máquina falla sin previo aviso…») e
 historia HU-06 de `docs/historias.md`.
@@ -14,8 +14,32 @@ historia HU-06 de `docs/historias.md`.
 ## Historia de usuario
 
 Como técnico de mantenimiento, quiero reportar una avería imprevista con su gravedad, de forma
-que si es crítica se avise urgentemente al planificador y se cree una orden correctiva, para que
-las averías graves se atiendan cuanto antes.
+que si es crítica se avise urgentemente al planificador y se cree una orden correctiva, para
+que las averías graves se atiendan cuanto antes.
+
+## Clarifications
+
+### Session 2026-10-23
+
+- Q: ¿Cómo se entrega el aviso urgente a los planificadores (HU-06-CA6)? → A: Solo dentro de
+  la aplicación (bandeja de avisos con contador no leídos y polling de 30 s en el frontend);
+  no se envían correos ni SMS (constitución: sin notificaciones externas).
+- Q: ¿Quién puede reportar una avería? → A: Técnicos y planificadores
+  (`POST /api/averias`, roles TEC y PLAN del contrato 06); el menú ya reserva «Reportar
+  avería» a esos roles. RESPONSABLE_FIABILIDAD y ADMIN_DATOS_MAESTROS reciben 403 (HU-06-CA11).
+- Q: ¿Qué prioridad tiene la orden correctiva creada? → A: Igual a la gravedad de la avería
+  (BAJA→BAJA … CRITICA→CRITICA), según `data-model.md` §«Reglas de prioridad»; la crea
+  `OrdenesService.crearCorrectiva` (spec-003) dentro de la misma transacción.
+- Q: ¿Se puede reportar una avería sobre un activo que ya está «en avería»? → A: Sí (caso
+  límite): se registra igual y la respuesta incluye el campo `avisos` advirtiendo que ya
+  tiene una avería abierta; el activo permanece EN_AVERIA y solo vuelve a OPERATIVO cuando no
+  le quede ninguna abierta (HU-05 cierra la última).
+- Q: ¿Quién marca un aviso como leído y qué ve cada planificador? → A: Cualquier planificador
+  (`POST /api/avisos/{id}/lectura`, idempotente); el aviso es único por avería crítica
+  (1:1) y su estado `leido`/`leidoPor` es común a todos los planificadores
+  (`data-model.md` §«Aviso»).
+- Q: ¿Qué fecha tiene la avería por defecto? → A: `fechaDeteccion` = ahora (`Clock`); si el
+  técnico indica otra, no puede ser futura (HU-06-CA4); `fechaRegistro` la pone el backend.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
