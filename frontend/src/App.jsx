@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import LoginPage from './auth/LoginPage.jsx'
 import RutaProtegida from './auth/RutaProtegida.jsx'
 import Layout from './componentes/Layout.jsx'
-import PaginaPendiente from './componentes/PaginaPendiente.jsx'
+import PaginaDeOpcion from './componentes/PaginaDeOpcion.jsx'
 import { OPCIONES_MENU, rutaInicial } from './componentes/menu.js'
 
 // Lleva a cada usuario a la primera opción de su rol.
@@ -33,7 +33,7 @@ export default function App() {
               path={opcion.ruta}
               element={
                 <RutaProtegida roles={opcion.roles}>
-                  <PaginaPendiente titulo={opcion.etiqueta} spec={opcion.spec} />
+                  <PaginaDeOpcion opcion={opcion} />
                 </RutaProtegida>
               }
             />

@@ -20,7 +20,7 @@ usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ← indica
 | `UsuariosService.tecnicosActivos(): List<Usuario>` | usuarios | Base común | 003 | Asignación y carga |
 | `ActivosService.obtener(Long id): Activo` (404 si no existe) | activos | 001 (I) | 002–008 | Lectura |
 | `ActivosService.exigirNoDeBaja(Long id): Activo` (409 si de baja) | activos | 001 (I) | 002, **006 (F)** | HU-02-CA3, HU-06-CA5 |
-| `ActivosService.cambiarEstado(Long id, EstadoActivo e)` | activos | 001 (I) | **006 (F)** | EN_AVERIA / OPERATIVO |
+| `ActivosService.cambiarEstado(Long id, EstadoActivo e)` (no modifica un activo DE_BAJA: solo sale de la baja con la reactivación, HU-01-CA16) | activos | 001 (I) | **006 (F)**, 005 | EN_AVERIA / OPERATIVO |
 | `ActivosService.repuestoVinculado(Long activoId, Long repuestoId): boolean` | activos | 001 (I) | **005 (F)** | HU-05-CA8 |
 | `ActivosService.repuestosDe(Long activoId): List<Repuesto>` | activos | 001 (I) | **004 (F)**, 005 | Detalle de orden |
 | `ActivosService.activosConUbicacion(Long plantaId, Long lineaId): List<Activo>` | activos | 001 (I) | **008 (F)** | Agrupar indicadores |
@@ -47,10 +47,14 @@ vigilar (ver `plan.md` §«Dependencias entre specs»).
 | Interfaz (definida en `activos`) | Implementan | Uso |
 |---|---|---|
 | `UsoActivoVerificador.tieneDatosAsociados(Long activoId): boolean` | planes (002), ordenes (003), averias (006) | `ActivosService.retirar` decide borrar o dar de baja (HU-01-CA6/CA7) |
-| `UsoRepuestoVerificador.tieneConsumos(Long repuestoId): boolean` | ejecucion (005) | Impedir borrar un repuesto con consumos |
+| `UsoRepuestoVerificador.tieneConsumos(Long repuestoId): boolean` | ejecucion (005) | Impedir borrar un repuesto con consumos (HU-01-CA17) |
+| `OrdenesAbiertasDeActivo.contar(Long activoId): long` | ordenes (003) | Aviso de órdenes abiertas al dar de baja (HU-01-CA6) |
+| `PlanesActivosDeActivo.contar(Long activoId): long` | planes (002) | Aviso de planes activos al cambiar el tipo (HU-01-CA4) |
 
 Hasta que la spec propietaria implemente su verificador, la Fase 0 deja uno que devuelve
-`true` (conservador: siempre da de baja en lugar de borrar).
+`true` (conservador: siempre da de baja en lugar de borrar). Lo mismo para
+`UsoRepuestoVerificador`: sin implementación, se trata como «tiene consumos» y no se borra. Las
+dos interfaces de conteo, sin implementación, cuentan 0 (no se emite aviso).
 
 ## Transacciones
 

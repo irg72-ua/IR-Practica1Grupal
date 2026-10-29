@@ -105,7 +105,7 @@ datos de ejemplo (§4).
 | estado | EstadoActivo | Obl.: `OPERATIVO`, `EN_AVERIA`, `DE_BAJA` |
 | horasUso | BigDecimal | Obl., ≥ 0, por defecto 0. Valor de la última lectura |
 | fechaAlta | LocalDateTime | Obl. Instante de alta (lo usa el MTBF de spec-008) |
-| fechaBaja | LocalDateTime | Nulo salvo `DE_BAJA` |
+| fechaBaja | LocalDateTime | Nulo salvo `DE_BAJA` (vuelve a nulo al reactivar) |
 | repuestos | Set\<Repuesto\> | N:M vía `activo_repuesto(activo_id, repuesto_id)`, PK compuesta → sin duplicados |
 | lecturas | List\<LecturaContador\> | Colección incrustada, ver abajo |
 
@@ -121,9 +121,12 @@ datos de ejemplo (§4).
 | EN_AVERIA | OPERATIVO | Se resuelve la última avería abierta del activo | 005 (vía `averias`) |
 | OPERATIVO / EN_AVERIA | DE_BAJA | Retirada de un activo con datos asociados | 001 |
 | — | (borrado) | Retirada de un activo SIN datos asociados | 001 |
+| DE_BAJA | OPERATIVO | Reactivación por el administrador (HU-01-CA16) | 001 |
 
 Un activo `DE_BAJA` no admite planes nuevos (HU-02-CA3) ni averías (HU-06-CA5), pero se
-sigue mostrando en histórico, órdenes abiertas e indicadores.
+sigue mostrando en histórico, órdenes abiertas e indicadores. Mientras está de baja es de solo
+lectura: no se modifica ni cambia su vínculo con repuestos (HU-01-CA15). La baja no cancela
+sus órdenes abiertas, que se pueden ejecutar y cerrar (HU-01-CA6).
 
 #### Repuesto (`repuesto`)
 
@@ -135,7 +138,9 @@ sigue mostrando en histórico, órdenes abiertas e indicadores.
 | unidadMedida | String(20) | Obl. («ud», «l», «kg», «m») |
 
 No hay stock ni compras. Desvincular un repuesto de un activo no afecta a los consumos ya
-registrados (HU-01-CA12) porque `ConsumoRepuesto` apunta al repuesto, no al vínculo.
+registrados (HU-01-CA12) porque `ConsumoRepuesto` apunta al repuesto, no al vínculo. Un
+repuesto solo se puede eliminar si no tiene consumos (`UsoRepuestoVerificador`); al eliminarlo
+se borran también sus filas de `activo_repuesto` (HU-01-CA17/CA18).
 
 ### Módulo `planes` (spec-002)
 
