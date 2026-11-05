@@ -3,14 +3,16 @@ import { Button, Descriptions, Drawer, Popconfirm, Select, Space, Table, Typogra
 import dayjs from 'dayjs'
 import * as api from '../../api/activos.js'
 import FormularioActivo from './FormularioActivo.jsx'
+import LecturasActivo from './LecturasActivo.jsx'
 import { EtiquetaEstado } from './comun.jsx'
 import { mostrarAvisos, mostrarError } from './utilidades.js'
 
 const fecha = (valor) => (valor ? dayjs(valor).format('DD/MM/YYYY') : '—')
 
 // Ficha de un activo (HU-01-CA4, CA6, CA10, CA12, CA14–CA16). Solo el administrador ve las acciones;
-// con un activo de baja solo se ofrece «Reactivar».
-export default function FichaActivo({ activoId, esAdmin, alCerrar, alCambiar }) {
+// con un activo de baja solo se ofrece «Reactivar». Planificador y técnico ven además la sección
+// «Horas de uso» con las lecturas del contador (spec-002).
+export default function FichaActivo({ activoId, esAdmin, rol, alCerrar, alCambiar }) {
   const [cargado, setActivo] = useState(null)
   // Mientras llega el detalle de otro activo no se muestra el anterior.
   const activo = cargado?.id === activoId ? cargado : null
@@ -121,6 +123,15 @@ export default function FichaActivo({ activoId, esAdmin, alCerrar, alCambiar }) 
             <Descriptions.Item label="Fecha de alta">{fecha(activo.fechaAlta)}</Descriptions.Item>
             {deBaja && <Descriptions.Item label="Fecha de baja">{fecha(activo.fechaBaja)}</Descriptions.Item>}
           </Descriptions>
+
+          <LecturasActivo
+            activo={activo}
+            rol={rol}
+            alCambiar={() => {
+              cargar()
+              alCambiar()
+            }}
+          />
 
           <Typography.Title level={5} style={{ marginTop: 24 }}>
             Repuestos admitidos

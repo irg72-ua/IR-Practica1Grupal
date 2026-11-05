@@ -168,7 +168,7 @@ export default function ArbolActivosPagina() {
         />
       )}
 
-      <FichaActivo activoId={activoId} esAdmin={esAdmin} alCerrar={() => setActivoId(null)} alCambiar={cargar} />
+      <FichaActivo activoId={activoId} esAdmin={esAdmin} rol={usuario?.rol} alCerrar={() => setActivoId(null)} alCambiar={cargar} />
       <FormularioActivo
         abierto={nuevoActivo}
         activo={null}
