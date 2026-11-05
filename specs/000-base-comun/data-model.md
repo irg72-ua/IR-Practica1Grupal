@@ -110,7 +110,8 @@ datos de ejemplo (§4).
 | lecturas | List\<LecturaContador\> | Colección incrustada, ver abajo |
 
 **LecturaContador** (incrustada, tabla `activo_lectura_contador`): `fechaHora` (Obl.),
-`valorHoras` (Obl., ≥ última lectura, HU-02-CA6), `usuarioId` (Obl., quién la registra).
+`valorHoras` (Obl., ≥ última lectura —una igual se acepta—, ≤ 9.999.999 y con 2 decimales
+como máximo; HU-02-CA6/CA18), `usuarioId` (Obl., quién la registra).
 
 **Transiciones de estado del activo**:
 
@@ -126,7 +127,9 @@ datos de ejemplo (§4).
 Un activo `DE_BAJA` no admite planes nuevos (HU-02-CA3) ni averías (HU-06-CA5), pero se
 sigue mostrando en histórico, órdenes abiertas e indicadores. Mientras está de baja es de solo
 lectura: no se modifica ni cambia su vínculo con repuestos (HU-01-CA15). La baja no cancela
-sus órdenes abiertas, que se pueden ejecutar y cerrar (HU-01-CA6).
+sus órdenes abiertas, que se pueden ejecutar y cerrar (HU-01-CA6). Sus planes `ACTIVO` no
+cambian de estado pero quedan **en suspenso**: no generan órdenes, no se modifican ni se
+activan (sí se desactivan) y se reanudan solos al reactivar el activo (HU-02-CA13/CA14).
 
 #### Repuesto (`repuesto`)
 
@@ -165,10 +168,10 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 | activo | Activo | Obl. (N:1); al crear, el activo no puede estar `DE_BAJA` |
 | descripcion | String(255) | Obl. |
 | tipoPeriodicidad | TipoPeriodicidad | Obl.: `TIEMPO`, `HORAS` |
-| intervalo | int | Obl., > 0 (días si TIEMPO, horas si HORAS) |
+| intervalo | int | Obl., entero > 0: de 1 a 3.650 si TIEMPO (días), de 1 a 100.000 si HORAS (HU-02-CA17) |
 | fechaInicio | LocalDate | Obl. si TIEMPO; nulo si HORAS. Puede estar en el pasado |
 | horasReferencia | BigDecimal | Obl. si HORAS (horas del activo al crear el plan); nulo si TIEMPO |
-| duracionEstimadaHoras | BigDecimal | Obl., > 0 |
+| duracionEstimadaHoras | BigDecimal | Obl., > 0 y ≤ 40, con 2 decimales como máximo (HU-02-CA17) |
 | prioridad | Prioridad | Obl.: solo `ALTA`, `MEDIA`, `BAJA` |
 | estado | EstadoPlan | Obl.: `ACTIVO`, `INACTIVO` |
 | fechaUltimaEjecucion | LocalDate | Nulo hasta la primera ejecución (lo fija spec-005) |
@@ -181,6 +184,8 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 - HORAS: `proximasHoras = (horasUltimaEjecucion ?? horasReferencia) + intervalo`;
   `horasRestantes = proximasHoras − activo.horasUso`.
 - Cambiar el intervalo recalcula la próxima intervención (HU-02-CA9) porque no se guarda.
+- `suspendido = estado == ACTIVO && activo.estado == DE_BAJA` (HU-02-CA13). Un plan
+  suspendido no lo devuelve `planesActivos()`, así que no genera órdenes.
 
 ### Módulo `ordenes` (spec-003; consultas del técnico: spec-004)
 

@@ -26,7 +26,7 @@ usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ← indica
 | `ActivosService.activosConUbicacion(Long plantaId, Long lineaId): List<Activo>` | activos | 001 (I) | **008 (F)** | Agrupar indicadores |
 | `LecturasContadorService.registrar(Long activoId, BigDecimal horas, Usuario u)` | activos | 002 (I) | **005 (F)** | HU-05-CA10 |
 | `PlanesService.registrarEjecucion(Long planId, LocalDate fecha, BigDecimal horasActivo)` | planes | 002 (I) | **005 (F)** | HU-05-CA10 |
-| `PlanesService.planesActivos(): List<PlanPreventivo>` y `proximaIntervencion(plan)` | planes | 002 (I) | 003 | Generación |
+| `PlanesService.planesActivos(): List<PlanPreventivo>` (excluye los planes de activos DE_BAJA, que quedan en suspenso, HU-02-CA13/CA14) y `proximaIntervencion(plan)` | planes | 002 (I) | 003 | Generación |
 | `ChecklistService.checklistVigente(Long tipoActivoId): List<ChecklistItem>` | planes | 002 (I) | 003 | Copia en la orden |
 | `OrdenesService.crearCorrectiva(Averia a): OrdenTrabajo` | ordenes | 003 (I) | **006 (F)** | HU-06-CA2 |
 | `OrdenesService.obtener(Long id): OrdenTrabajo` | ordenes | 003 (I) | 005, 007 | Lectura |

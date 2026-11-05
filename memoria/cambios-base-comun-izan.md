@@ -3,6 +3,47 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-05 · spec-002 · Implementación: lo que afecta a Francisco (T058)
+
+Rama `spec-002`, sin commit todavía.
+
+- **Servicios reales para spec-005**: `PlanesService.registrarEjecucion` y
+  `LecturasContadorService.registrar` ya están implementados (mismas firmas que la Fase 0;
+  `registrar` sigue devolviendo `void`). Cuando spec-002 entre en `main` se pueden retirar sus
+  `@MockitoBean`. Comportamiento que verán sus pruebas:
+  - `registrar` rechaza con **400** una lectura menor que la última (mensaje «El contador no
+    puede disminuir.», `campos.valorHoras`), con más de 2 decimales o de más de 9.999.999 h, y
+    con **409** si el activo está de baja. Una lectura igual a la última se acepta.
+  - `registrarEjecucion(planId, fecha, horas)`: fija `fechaUltimaEjecucion`; en planes por
+    horas, `horasUltimaEjecucion = horas` o, si llega `null`, las horas actuales del activo.
+    Funciona aunque el activo esté de baja.
+- **Planes de un activo de baja**: siguen ACTIVO pero en suspenso (`suspendido=true`), no salen
+  en `planesActivos()` y vuelven solos al reactivar el activo (ya aceptado en el clarify).
+- **Ficheros comunes del frontend**:
+  - `FE/componentes/PaginaDeOpcion.jsx`: dos líneas nuevas en `PAGINAS` (`/planes` y
+    `/checklists`) y sus dos `import`.
+  - **No** se ha tocado `Layout.jsx`, el tema global, `App.jsx`, `menu.js` ni `test/setup.js`.
+- **Pendiente U1** (analyze de spec-002): sigue sin acordar el método de lectura por id en
+  `UsuariosService`. Mientras tanto, `GET /api/activos/{id}/lecturas` devuelve `usuario: {id}`
+  y la ficha muestra «Usuario n.º id».
+
+## 2026-11-05 · spec-002 · Clarify (ACEPTADO por Francisco y aplicado)
+
+Origen: `memoria/02-clarify-spec-002.md` (Q1 y Q3). Aplicado sin commit todavía.
+
+- `data-model.md`: los planes ACTIVO de un activo `DE_BAJA` quedan en suspenso (no generan
+  órdenes, no se modifican ni activan, sí se desactivan; se reanudan al reactivar); valor
+  calculado `suspendido`; límites de `intervalo` (1–3.650 días o 1–100.000 h),
+  `duracionEstimadaHoras` (≤ 40, 2 decimales) y `LecturaContador.valorHoras` (≤ 9.999.999,
+  2 decimales, igual a la última se acepta).
+- `contracts/02-planes.md`: 409 «activo de baja» en `PUT /api/planes/{id}` y campo
+  `suspendido` en `PlanDto`.
+- `contracts/servicios-entre-modulos.md`: `PlanesService.planesActivos()` excluye los planes de
+  activos `DE_BAJA`.
+- **Efecto en spec-005 (Francisco)**: una `lecturaHoras` del cierre fuera de esos límites se
+  rechaza igual que una lectura suelta; `registrarEjecucion` sigue funcionando aunque el activo
+  esté de baja (la orden abierta se puede cerrar).
+
 ## 2026-10-29 · spec-001 · Ficheros comunes del frontend (T046/T049) — RESUELTO SIN CONFLICTO
 
 **Actualización (T049)**: en lugar de pedir a spec-004 que cambie, `spec-001` se ha adaptado
