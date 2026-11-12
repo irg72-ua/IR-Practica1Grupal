@@ -129,20 +129,32 @@ public interface GestionOrdenesRepository extends Repository<OrdenTrabajo, Long>
 
     boolean existsByActivoId(Long activoId);
 
-    /** Órdenes cerradas de un activo (histórico, spec-007), de más reciente a más antigua. */
+    /**
+     * Órdenes cerradas de un activo (histórico, spec-007), de la intervención más reciente a la más
+     * antigua. Fecha de la intervención (contracts/07-historico.md): fin del registro de ejecución
+     * (completadas) o fecha de cancelación; si una completada no tuviera registro (datos anómalos),
+     * su fecha programada. Trae plan, avería y técnico para no hacer N+1 (analyze P1 de spec-007).
+     */
     @Query(value = """
             select o from OrdenTrabajo o
+            left join RegistroEjecucion r on r.orden = o
+            left join fetch o.plan
+            left join fetch o.averia
+            left join fetch o.tecnico
             where o.activo.id = :activoId
               and o.estado in :cerradas
               and (:filtrarTipo = false or o.tipo = :tipo)
-              and o.fechaProgramada between :desde and :hasta
-            order by o.fechaProgramada desc, o.id desc""",
+              and cast(coalesce(r.fin, o.fechaCancelacion, cast(o.fechaProgramada as LocalDateTime)) as LocalDate)
+                  between :desde and :hasta
+            order by coalesce(r.fin, o.fechaCancelacion, cast(o.fechaProgramada as LocalDateTime)) desc, o.id desc""",
             countQuery = """
             select count(o) from OrdenTrabajo o
+            left join RegistroEjecucion r on r.orden = o
             where o.activo.id = :activoId
               and o.estado in :cerradas
               and (:filtrarTipo = false or o.tipo = :tipo)
-              and o.fechaProgramada between :desde and :hasta""")
+              and cast(coalesce(r.fin, o.fechaCancelacion, cast(o.fechaProgramada as LocalDateTime)) as LocalDate)
+                  between :desde and :hasta""")
     Page<OrdenTrabajo> cerradasDeActivo(@Param("activoId") Long activoId,
             @Param("cerradas") Collection<EstadoOrden> cerradas, @Param("filtrarTipo") boolean filtrarTipo,
             @Param("tipo") TipoOrden tipo, @Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta,

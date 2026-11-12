@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Descriptions, Drawer, Popconfirm, Select, Space, Table, Typography, message } from 'antd'
 import dayjs from 'dayjs'
+import { HistoryOutlined } from '@ant-design/icons'
 import * as api from '../../api/activos.js'
 import FormularioActivo from './FormularioActivo.jsx'
 import LecturasActivo from './LecturasActivo.jsx'
@@ -8,6 +9,9 @@ import { EtiquetaEstado } from './comun.jsx'
 import { mostrarAvisos, mostrarError } from './utilidades.js'
 
 const fecha = (valor) => (valor ? dayjs(valor).format('DD/MM/YYYY') : '—')
+
+// Roles que consultan el histórico de intervenciones (spec-007, HU-07-CA19).
+const LECTORES_HISTORICO = ['PLANIFICADOR', 'RESPONSABLE_FIABILIDAD']
 
 // Ficha de un activo (HU-01-CA4, CA6, CA10, CA12, CA14–CA16). Solo el administrador ve las acciones;
 // con un activo de baja solo se ofrece «Reactivar». Planificador y técnico ven además la sección
@@ -123,6 +127,12 @@ export default function FichaActivo({ activoId, esAdmin, rol, alCerrar, alCambia
             <Descriptions.Item label="Fecha de alta">{fecha(activo.fechaAlta)}</Descriptions.Item>
             {deBaja && <Descriptions.Item label="Fecha de baja">{fecha(activo.fechaBaja)}</Descriptions.Item>}
           </Descriptions>
+
+          {LECTORES_HISTORICO.includes(rol) && (
+            <Button icon={<HistoryOutlined />} href={`/historico?activo=${activo.id}`} style={{ marginTop: 16 }}>
+              Ver histórico
+            </Button>
+          )}
 
           <LecturasActivo
             activo={activo}
