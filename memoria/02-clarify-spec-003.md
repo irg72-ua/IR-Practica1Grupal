@@ -56,22 +56,30 @@ Situaciones cubiertas (enunciado §5.1):
 | Q4 | Cuando un activo está dado de baja (sus planes quedan en suspenso), ¿qué pasa con la generación y con sus órdenes ya creadas pendientes o en curso? | A) la generación omite los planes en suspenso; las pendientes se marcan «activo de baja», no cuentan en la carga y solo se cancelan (reajuste → 409); las en curso las termina el técnico; al reactivar vuelven a lo normal · B) cancelación automática al dar de baja · C) como A, pero siguen contando y son reajustables | **A** (recomendada). Respeta el grafo de dependencias (principio II: `activos` no llama a `ordenes`); `planesActivos()` ya excluye los planes en suspenso; el índice `ux_orden_plan_abierta` evita duplicados al reactivar | `Clarifications`, HU-03-CA21–CA23 (nuevos), Casos límite, FR-010 (nuevo), entidad OrdenTrabajo |
 | Q5 | Cuando se registra una lectura de horas y un plan por horas entra en el umbral de 50 h, ¿cuándo se crea su orden y qué pasa si ya tenía una orden abierta? | A) la lectura no genera en el momento: entra en la siguiente ejecución diaria o manual, con fecha el día de la generación; con orden abierta no se crea otra y la existente no cambia; activo de baja → nada · B) generación inmediata mediante un evento `activos` → `ordenes` · C) como A, más aviso en la ficha del activo | **A** (recomendada). Sin cambios de base común; el margen de 50 h supera de sobra el intervalo diario (más de 2 días a 24 h/día) y el planificador puede lanzarla a mano | `Clarifications`, HU-03-CA24 y CA25 (nuevos), FR-001 |
 
-## Cambios de base común apuntados (pendientes de acordar con Francisco; NO aplicados)
+## Cambios de base común (ACEPTADOS por Francisco el 2026-11-12 y APLICADOS)
 
-El principio VIII exige acordar con la pareja cualquier cambio en `specs/000-base-comun/`. No
-se ha tocado ningún fichero de la base común. B1–B4 los pidió el usuario expresamente al
+**Estado**: Francisco aceptó B1–B6 (y BC1 del analyze) tal como estaban propuestos el
+2026-11-12. Se aplicaron en `specs/000-base-comun/` en la Fase 7 de `tasks.md` (T050), en un
+commit de base común posterior al de spec-003 (`98b359c`); registro en
+`memoria/cambios-base-comun-izan.md`.
+
+El principio VIII exige acordar con la pareja cualquier cambio en `specs/000-base-comun/`.
+Hasta el acuerdo no se tocó ningún fichero de la base común. B1–B4 los pidió el usuario expresamente al
 responder Q4; B5 y B6 los detectó Claude al integrar Q2 y Q3.
 
-| # | Origen | Cambio necesario | Afecta a Francisco |
-|---|---|---|---|
-| B1 | Q2 y Q4 | `data-model.md` §OrdenTrabajo, «Carga»: excluir de la carga las órdenes PENDIENTE de activos `DE_BAJA` (las EN_CURSO siguen contando); indicar que la asignación automática elige al técnico activo de menor ocupación (carga ÷ `capacidadSemanalHoras`) con los desempates de HU-03 | Indirecto: la carga solo la muestra 003 |
-| B2 | Q4 | `contracts/03-ordenes.md`: añadir 409 «activo de baja» a `PATCH /api/ordenes/{id}` (la cancelación sigue permitida) | No |
-| B3 | Q4 | DTO compartido `OrdenResumen`: campo calculado `activoDeBaja: boolean` (o `activo.estado`) para mostrar la marca | **Sí**: el DTO lo usan 004, 005, 006 y 007 (campo nuevo, compatible hacia atrás) |
-| B4 | Q4 | spec-005: decidir si el técnico puede **iniciar** (`OrdenesService.marcarEnCurso`) una orden pendiente de un activo dado de baja. Propuesta de Claude: no (409 «activo de baja»), coherente con que un activo de baja es solo lectura; las ya en curso sí se pueden cerrar | **Sí**: lo decide spec-005 (Francisco); si se adopta, anotar la regla en `servicios-entre-modulos.md` |
-| B5 | Q2 | `contracts/03-ordenes.md`: añadir `avisos` (sobrecarga por orden y «sin técnico») y `planesConOrdenAbierta` (concretado en el plan y el analyze de spec-003) a la respuesta de `POST /api/ordenes/generacion` | No |
-| B6 | Q3 | `data-model.md` §OrdenTrabajo: `duracionEstimadaHoras` > 0 y ≤ 40 con 2 decimales; `contracts/03-ordenes.md`: los 400 del `PATCH` incluyen fecha > hoy + 365, técnico inexistente/inactivo/sin rol TÉCNICO y petición sin cambios | Indirecto: la duración por defecto de las correctivas (2 h, HU-06) queda dentro del rango |
+| # | Origen | Cambio necesario | Afecta a Francisco | Estado |
+|---|---|---|---|---|
+| B1 | Q2 y Q4 | `data-model.md` §OrdenTrabajo, «Carga»: excluir de la carga las órdenes PENDIENTE de activos `DE_BAJA` (las EN_CURSO siguen contando); indicar que la asignación automática elige al técnico activo de menor ocupación (carga ÷ `capacidadSemanalHoras`) con los desempates de HU-03 | Indirecto: la carga solo la muestra 003 | Aceptado y aplicado (`data-model.md`) |
+| B2 | Q4 | `contracts/03-ordenes.md`: añadir 409 «activo de baja» a `PATCH /api/ordenes/{id}` (la cancelación sigue permitida) | No | Aceptado y aplicado (`contracts/03-ordenes.md`) |
+| B3 | Q4 | DTO compartido `OrdenResumen`: campo calculado `activoDeBaja: boolean` (o `activo.estado`) para mostrar la marca | **Sí**: el DTO lo usan 004, 005, 006 y 007 (campo nuevo, compatible hacia atrás) | Aceptado y aplicado (`contracts/03-ordenes.md`) |
+| B4 | Q4 | spec-005: decidir si el técnico puede **iniciar** (`OrdenesService.marcarEnCurso`) una orden pendiente de un activo dado de baja. Propuesta de Claude: no (409 «activo de baja»), coherente con que un activo de baja es solo lectura; las ya en curso sí se pueden cerrar | **Sí**: lo decide spec-005 (Francisco); si se adopta, anotar la regla en `servicios-entre-modulos.md` | Aceptado (409) y aplicado (`servicios-entre-modulos.md` y tabla de transiciones de `data-model.md`) |
+| B5 | Q2 | `contracts/03-ordenes.md`: añadir `avisos` (sobrecarga por orden y «sin técnico») y `planesConOrdenAbierta` (concretado en el plan y el analyze de spec-003) a la respuesta de `POST /api/ordenes/generacion` | No | Aceptado y aplicado (`contracts/03-ordenes.md`) |
+| B6 | Q3 | `data-model.md` §OrdenTrabajo: `duracionEstimadaHoras` > 0 y ≤ 40 con 2 decimales; `contracts/03-ordenes.md`: los 400 del `PATCH` incluyen fecha > hoy + 365, técnico inexistente/inactivo/sin rol TÉCNICO y petición sin cambios | Indirecto: la duración por defecto de las correctivas (2 h, HU-06) queda dentro del rango | Aceptado y aplicado (`data-model.md` y `contracts/03-ordenes.md`) |
 
 Q1 y Q5 no generan cambios de base común.
+
+Además, **BC1** (del analyze): la regla «el técnico tiene rol TECNICO y está activo» se aplica
+**al asignarlo**. Aceptado por Francisco el 2026-11-12 y aplicado en `data-model.md`.
 
 ## Hallazgos sin pregunta (ya resueltos por la base común o la spec)
 
@@ -346,4 +354,5 @@ index 20930b5..c48d189 100644
    (`memoria/03-analyze-spec-003.md`). El usuario decidió dar B1–B6 por aceptados de forma
    **provisional**: el plan los asume, pero se aplican en la base común al final (Fase 7 de
    `tasks.md`), tras el acuerdo con Francisco y en un commit aparte posterior al de spec-003.
-2. Acordar con Francisco B1–B6 (sobre todo B3 y B4, que le afectan) y BC1 del analyze.
+2. Hecho el 2026-11-12: Francisco aceptó B1–B6 y BC1 y se aplicaron en la base común (Fase 7).
+   El diff de `spec.md` de arriba no cambia: la Fase 7 no toca `spec.md`.

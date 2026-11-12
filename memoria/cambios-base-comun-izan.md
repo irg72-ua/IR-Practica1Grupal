@@ -3,6 +3,35 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-12 · spec-003 · Clarify y analyze (ACEPTADO por Francisco el 2026-11-12 y aplicado)
+
+Origen: `memoria/02-clarify-spec-003.md` (Q2, Q3 y Q4; tabla B1–B6) y BC1 de
+`memoria/03-analyze-spec-003.md`. Francisco los aceptó tal como se propusieron. Se aplicaron en
+la Fase 7 de `specs/003-generacion-ordenes-trabajo/tasks.md` (T050), en un commit de base común
+**posterior** al de spec-003 (`98b359c`), para que cada commit compile. El código de spec-003
+ya los seguía, así que no hubo que tocarlo.
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| B1 | `data-model.md` §OrdenTrabajo | La **carga** cuenta las EN_CURSO y solo las PENDIENTE cuyo activo no está `DE_BAJA`; valor calculado `activoDeBaja`; nueva regla de **asignación automática**: técnico activo de menor ocupación en la semana, después el de menos órdenes y después por orden alfabético; si todos pasan del 100 %, al menos ocupado con aviso; sin técnicos activos, sin asignar con aviso; una a una dentro de la ejecución | Q2 («carga equilibrada») y Q4 (pendientes de un activo de baja) | Solo spec-003 muestra la carga (indirecto para 006: sus correctivas cuentan) |
+| B2 | `contracts/03-ordenes.md` | `PATCH /api/ordenes/{id}`: 409 si el activo está de baja (la cancelación sigue permitida, también se indica en `POST …/cancelacion`) | Q4 | Solo spec-003 |
+| B3 | `contracts/03-ordenes.md` §DTO compartidos | Campo nuevo `activoDeBaja` (boolean, calculado) en `OrdenResumen` y, por tanto, en `OrdenDetalle`; compatible hacia atrás | Q4 | **spec-004 a spec-007** (usan el DTO). Al fusionar spec-004 hay que unificar sus `OrdenResumen`/`OrdenDetalle` con los `OrdenResumenDto`/`OrdenDetalleDto` de spec-003 (E2) |
+| B4 | `servicios-entre-modulos.md` (fila `marcarEnCurso`) y tabla de transiciones de `data-model.md` (fila «Iniciar») | `OrdenesService.marcarEnCurso`: 409 si el activo de la orden está `DE_BAJA`; las ya en curso se pueden cerrar | Q4: un activo de baja es de solo lectura | **spec-005** (E3): su `plan.md` debe esperar este 409 |
+| B5 | `contracts/03-ordenes.md` | Respuesta de `POST /api/ordenes/generacion`: añade `planesConOrdenAbierta` y `avisos` (sobrecarga o «sin técnico activo») | Q2 | Solo spec-003 |
+| B6 | `data-model.md` §OrdenTrabajo y `contracts/03-ordenes.md` | `duracionEstimadaHoras` > 0 y ≤ 40 con 2 decimales; 400 del `PATCH`: fecha fuera de [hoy, hoy + 365], técnico inexistente, inactivo o sin rol TECNICO, duración fuera de rango y petición sin cambios. Además se fija el orden 404 → 409 → 409 → 400 | Q3 | Indirecto: la duración por defecto de las correctivas de spec-006 (2 h) está dentro del rango |
+| BC1 | `data-model.md` §OrdenTrabajo (campo `tecnico`) | La regla «rol TECNICO y activo» se aplica **al asignar**; si el técnico se desactiva después, sus órdenes conservan el técnico | Analyze de spec-003 (la regla antigua dejaba en estado inválido las pendientes de un técnico desactivado) | spec-004 y spec-005 (las órdenes de un técnico inactivo siguen siendo suyas) |
+
+Otros avisos enviados a Francisco el mismo día (T047), que no cambian la base común:
+- **E1** (spec-006): su `plan.md` llama a `crearCorrectiva(averiaId, prioridad)`, pero la firma
+  común es `crearCorrectiva(Averia)`. Además, HU-06-CA2 pide orden correctiva también con
+  gravedad media.
+- **E4** (spec-005 y spec-006): ya puede quitar los `@MockitoBean` de `OrdenesService`.
+- **Fichero común** `frontend/vite.config.js`: `testTimeout: 20000`, para que la suite del
+  frontend no falle por tiempo con 12 workers en Docker sobre Windows. Junto con
+  `FE/componentes/PaginaDeOpcion.jsx` (dos líneas, `/ordenes`), son los únicos ficheros comunes
+  que toca spec-003. **No** se toca `App.jsx`, `test/setup.js`, `menu.js`, `Layout.jsx` ni el
+  tema.
+
 ## 2026-11-05 · spec-002 · Implementación: lo que afecta a Francisco (T058)
 
 Rama `spec-002`, sin commit todavía.

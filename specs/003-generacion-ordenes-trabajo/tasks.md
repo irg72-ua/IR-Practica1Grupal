@@ -511,13 +511,13 @@ plan generar la siguiente; un técnico recibe 403 en todos los endpoints.
     un worktree temporal con una foto del árbol de trabajo, y después `git merge --abort`:
     **sin conflictos** y sin ficheros en común (spec-004 toca `App.jsx`, `test/setup.js`,
     `OrdenTrabajoRepository`, `OrdenResumen`/`OrdenDetalle`, que spec-003 no toca).
-- [ ] T047 Avisar a Francisco:
+- [X] T047 Avisar a Francisco:
   - Ya puede quitar los `@MockitoBean` de `OrdenesService` en spec-005 y spec-006, con los
     errores 409 de `marcarEnCurso` y `marcarCompletada` (B4 incluido).
   - Al fusionar spec-004 hay que unificar `OrdenResumen`/`OrdenDetalle` con los
     `OrdenResumenDto`/`OrdenDetalleDto` de spec-003 (plan, decisión 13).
   - **Texto preparado el 2026-11-12** (B1–B6, BC1, E1–E4 y `vite.config.js`); lo envía el
-    usuario. Marcar cuando se haya enviado.
+    usuario. **Enviado por el usuario el 2026-11-12.**
 - [X] T048 Actualizar `estado_proyecto.md` y hacer el **commit de spec-003** en la rama
   `spec-003` (specs, código, pruebas y memorias de 003; **sin** `specs/000-base-comun/`).
 
@@ -530,13 +530,15 @@ Responsable: **Izan Ruzafa**. Revisión: **Francisco Torres**. Los cambios está
 `memoria/02-clarify-spec-003.md` (tabla B1–B6). Hasta esta fase, `specs/000-base-comun/` no se
 toca.
 
-- [ ] T049 Confirmar con Francisco el acuerdo sobre B1–B6 (y BC1 del analyze: la regla del
+- [X] T049 Confirmar con Francisco el acuerdo sobre B1–B6 (y BC1 del analyze: la regla del
   técnico activo se aplica «al asignar»), sobre todo B3 (campo `activoDeBaja`
   en el DTO compartido que usan 004–007) y B4 (409 al iniciar una orden de un activo de baja,
   en spec-005). Si rechaza alguno, ajustar antes el código y las pruebas de spec-003 afectados
   (p. ej., sin B4, quitar el 409 de `marcarEnCurso` y su prueba en
   `ServiciosPublicosOrdenesTest`) y anotar la decisión en `plan.md`.
-- [ ] T050 Aplicar los cambios aceptados en la base común:
+  - **Hecho**: acordado con Francisco el 2026-11-12; acepta B1–B6 y BC1 tal como se propusieron.
+    No hay que ajustar código ni pruebas.
+- [X] T050 Aplicar los cambios aceptados en la base común:
   - `specs/000-base-comun/data-model.md` §OrdenTrabajo:
     - B1: carga sin las PENDIENTE de activos `DE_BAJA` y asignación por ocupación con los
       desempates.
@@ -549,14 +551,22 @@ toca.
     - B6: nuevos 400 del `PATCH`.
   - `specs/000-base-comun/contracts/servicios-entre-modulos.md`: B4 en la fila de
     `marcarEnCurso`.
-- [ ] T051 Registrar los cambios en `memoria/cambios-base-comun-izan.md`: qué cambia, por qué
+  - **Hecho (2026-11-12)**: aplicados todos. B4 también en la tabla de transiciones de
+    `data-model.md` (fila «Iniciar»). `plan.md`, `quickstart.md` y `research.md` de la base común
+    no citan nada que cambie. Revisado el código de spec-003: coincide con lo escrito.
+- [X] T051 Registrar los cambios en `memoria/cambios-base-comun-izan.md`: qué cambia, por qué
   (clarify Q2–Q4 de spec-003), a quién afecta (spec-004 a spec-007 por B3; spec-005 por B4) y la
   fecha del acuerdo. Marcar B1–B6 como aplicados en `memoria/02-clarify-spec-003.md` y en
   `plan.md`.
-- [ ] T052 Hacer un **commit aparte de base común** («base común: … de spec-003») que vaya
+  - **Hecho (2026-11-12)**: entrada en `cambios-base-comun-izan.md`; tabla B1–B6 con estado
+    «aceptado y aplicado» en `02-clarify-spec-003.md` (diff de `spec.md` sin cambios); C1, BC1
+    y E3 cerrados en `03-analyze-spec-003.md`.
+- [X] T052 Hacer un **commit aparte de base común** («base común: … de spec-003») que vaya
   **después** del commit de spec-003 (T048), como en spec-002 (`93d036f` → `d64a15e`). Así
   cada commit compila. Después, push y PR de `spec-003` a `main` con los dos commits, revisada
   por Francisco.
+  - **Hecho (2026-11-12)**: commit de base común después de `98b359c`, push y PR de
+    `spec-003` a `main` (los números y el merge están en `estado_proyecto.md`).
 
 ---
 

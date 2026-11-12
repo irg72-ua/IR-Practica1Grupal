@@ -363,6 +363,9 @@ frontend/src/componentes/PaginaDeOpcion.jsx     # MODIFICA: 2 líneas (import y 
 
 ## Cambios de base común pendientes de acuerdo con Francisco
 
+> **Actualización 2026-11-12**: Francisco aceptó B1–B6 y BC1 tal como están abajo. Aplicados en
+> la base común (Fase 7, T050) sin cambios en el código de spec-003, que ya los seguía.
+
 Vienen del clarify (`memoria/02-clarify-spec-003.md`, tabla B1–B6). El usuario los da por
 **aceptados de forma provisional**: el diseño de este plan ya los asume, pero **no** se aplican
 en `specs/000-base-comun/` hasta que Francisco los confirme. Ese trabajo está en la **Fase 7**
