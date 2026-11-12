@@ -17,7 +17,7 @@
 - [x] Los requisitos son comprobables y no ambiguos
 - [x] Los criterios de éxito son medibles
 - [x] Los criterios de éxito no dependen de la tecnología
-- [x] Todos los escenarios de aceptación están definidos (13 criterios HU-0N-CAm en Dado/Cuando/Entonces)
+- [x] Todos los escenarios de aceptación están definidos (21 criterios HU-0N-CAm en Dado/Cuando/Entonces)
 - [x] Los casos límite están identificados
 - [x] El alcance está claramente delimitado
 - [x] Las dependencias y los supuestos están identificados

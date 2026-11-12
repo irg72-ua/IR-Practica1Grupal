@@ -17,6 +17,8 @@ import es.ua.si12.mantenimiento.comun.Gravedad;
 import es.ua.si12.mantenimiento.comun.Prioridad;
 import es.ua.si12.mantenimiento.comun.error.ConflictoEstadoException;
 import es.ua.si12.mantenimiento.comun.error.NoEncontradoException;
+import es.ua.si12.mantenimiento.ejecucion.dominio.RegistroEjecucion;
+import es.ua.si12.mantenimiento.ejecucion.repositorio.RegistroEjecucionRepository;
 import es.ua.si12.mantenimiento.ordenes.dominio.EstadoOrden;
 import es.ua.si12.mantenimiento.ordenes.dominio.OrdenTrabajo;
 import es.ua.si12.mantenimiento.ordenes.dominio.TipoOrden;
@@ -38,6 +40,8 @@ class ServiciosPublicosOrdenesTest extends PruebaOrdenes {
     private VerificadorUsoActivoOrdenes verificador;
     @Autowired
     private AveriaRepository averias;
+    @Autowired
+    private RegistroEjecucionRepository registros;
 
     @Test
     @DisplayName("HU-06-CA2: crearCorrectiva crea una correctiva pendiente, sin técnico, para hoy, de 2 h y con prioridad = gravedad")
@@ -117,6 +121,31 @@ class ServiciosPublicosOrdenesTest extends PruebaOrdenes {
                 .isEmpty();
         assertThat(servicio.cerradasDeActivo(activo.getId(), TipoOrden.PREVENTIVA, HOY.minusDays(15), HOY,
                 PageRequest.of(0, 10)).getContent()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("HU-07-CA1/CA9: cerradasDeActivo ordena y filtra por la fecha de la intervención (fin del registro o cancelación)")
+    void hu07_cerradasPorFechaDeIntervencion() {
+        Activo activo = activo("SP-09", "0");
+        PlanPreventivo plan = inactivo(planTiempo(activo, HOY));
+        Usuario tecnico = tecnico("t_sp09", "Técnico SP-09", "40");
+        // Programada hace 30 días, pero ejecutada hace 5: es la intervención más reciente.
+        OrdenTrabajo completada = orden(plan, EstadoOrden.COMPLETADA, HOY.minusDays(30), "2", tecnico);
+        RegistroEjecucion registro = new RegistroEjecucion(completada, tecnico, tecnico.getNombreCompleto(),
+                HOY.minusDays(5).atTime(8, 0));
+        registro.setFin(HOY.minusDays(5).atTime(10, 0));
+        registro.setMinutosEmpleados(120);
+        registros.saveAndFlush(registro);
+        OrdenTrabajo cancelada = orden(plan, EstadoOrden.CANCELADA, HOY, "2", null);
+        cancelada.setFechaCancelacion(HOY.minusDays(10).atTime(9, 0));
+        ordenesRepo.saveAndFlush(cancelada);
+
+        assertThat(servicio.cerradasDeActivo(activo.getId(), null, null, null, PageRequest.of(0, 10)).getContent())
+                .extracting(OrdenTrabajo::getId).containsExactly(completada.getId(), cancelada.getId());
+        assertThat(servicio.cerradasDeActivo(activo.getId(), null, HOY.minusDays(5), HOY.minusDays(5),
+                PageRequest.of(0, 10)).getContent()).extracting(OrdenTrabajo::getId).containsExactly(completada.getId());
+        assertThat(servicio.cerradasDeActivo(activo.getId(), null, HOY.minusDays(30), HOY.minusDays(30),
+                PageRequest.of(0, 10)).getContent()).isEmpty();
     }
 
     @Test

@@ -86,7 +86,10 @@ public class OrdenesService {
         orden.setEstado(EstadoOrden.COMPLETADA);
     }
 
-    /** Órdenes COMPLETADAS y CANCELADAS de un activo (histórico, spec-007). */
+    /**
+     * Órdenes COMPLETADAS y CANCELADAS de un activo (histórico, spec-007), filtradas y ordenadas
+     * (desc.) por la fecha de la intervención: fin del registro o fecha de cancelación.
+     */
     public Page<OrdenTrabajo> cerradasDeActivo(Long activoId, TipoOrden tipo, LocalDate desde, LocalDate hasta,
             Pageable pageable) {
         return ordenes.cerradasDeActivo(activoId, List.of(EstadoOrden.COMPLETADA, EstadoOrden.CANCELADA),
