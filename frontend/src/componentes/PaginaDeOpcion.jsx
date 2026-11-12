@@ -4,6 +4,7 @@ import RepuestosPagina from '../modulos/activos/RepuestosPagina.jsx'
 import TiposActivoPagina from '../modulos/activos/TiposActivoPagina.jsx'
 import PlanesPagina from '../modulos/planes/PlanesPagina.jsx'
 import ChecklistsPagina from '../modulos/planes/ChecklistsPagina.jsx'
+import OrdenesPagina from '../modulos/ordenes/OrdenesPagina.jsx'
 
 // Página de cada opción del menú ya implementada por su spec; el resto muestra PaginaPendiente.
 // Cada spec añade aquí una línea por ruta (así App.jsx no cambia y no hay conflictos al fusionar).
@@ -13,6 +14,7 @@ const PAGINAS = {
   '/repuestos': RepuestosPagina, // spec-001
   '/planes': PlanesPagina, // spec-002
   '/checklists': ChecklistsPagina, // spec-002
+  '/ordenes': OrdenesPagina, // spec-003
 }
 
 export default function PaginaDeOpcion({ opcion }) {

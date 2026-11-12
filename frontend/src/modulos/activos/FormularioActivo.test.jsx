@@ -1,5 +1,5 @@
 import './entornoPruebas.js'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import FormularioActivo from './FormularioActivo.jsx'
@@ -27,7 +27,8 @@ describe('Formulario de activo', () => {
   it('HU-01-CA3: sin datos no se envía y marca los campos obligatorios', async () => {
     render(<FormularioActivo abierto activo={null} alCerrar={vi.fn()} alGuardar={vi.fn()} />)
     await userEvent.click(await screen.findByRole('button', { name: /guardar/i }))
-    expect(await screen.findAllByText(/es obligatori/i)).toHaveLength(5)
+    // Espera a que estén los cinco: findAllBy devolvería en cuanto apareciera el primero.
+    await waitFor(() => expect(screen.getAllByText(/es obligatori/i)).toHaveLength(5))
     expect(api.crearActivo).not.toHaveBeenCalled()
   })
 
