@@ -1,5 +1,5 @@
-import './entornoPruebas.js'
-import { render, screen } from '@testing-library/react'
+import { cerrarMensajes } from './entornoPruebas.js'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import LecturasActivo from './LecturasActivo.jsx'
@@ -17,16 +17,23 @@ describe('Horas de uso en la ficha del activo', () => {
     ])
   })
 
+  // Cierra los avisos de antd antes de que acabe la prueba (ver entornoPruebas.js).
+  afterEach(cerrarMensajes)
+
   it('HU-02-CA5: el técnico registra una lectura y se refresca la ficha', async () => {
     const alCambiar = vi.fn()
     vi.mocked(api.registrarLectura).mockResolvedValue({ horasUso: 5300 })
     render(<LecturasActivo activo={ACTIVO} rol="TECNICO" alCambiar={alCambiar} />)
     expect(await screen.findByText('Usuario n.º 2')).toBeInTheDocument()
+    const cargas = vi.mocked(api.lecturas).mock.calls.length
     await userEvent.type(screen.getByLabelText('Nueva lectura (h)'), '5300')
     await userEvent.click(screen.getByRole('button', { name: /registrar lectura/i }))
     expect(api.registrarLectura).toHaveBeenCalledWith(4, 5300)
     expect(await screen.findByText('Lectura registrada: 5300 h.')).toBeInTheDocument()
     expect(alCambiar).toHaveBeenCalled()
+    // Espera a la recarga de la tabla que lanza el registro (última actualización de la prueba).
+    await waitFor(() => expect(api.lecturas).toHaveBeenCalledTimes(cargas + 1))
+    await waitFor(() => expect(screen.getByLabelText('Nueva lectura (h)')).toHaveValue(''))
   })
 
   it('HU-02-CA6: una lectura inferior muestra el rechazo del servidor', async () => {
@@ -34,6 +41,7 @@ describe('Horas de uso en la ficha del activo', () => {
       new ErrorApi({ estado: 400, codigo: 'VALIDACION', mensaje: 'El contador no puede disminuir.' }),
     )
     render(<LecturasActivo activo={ACTIVO} rol="PLANIFICADOR" />)
+    await screen.findByText('Usuario n.º 2')
     await userEvent.type(screen.getByLabelText('Nueva lectura (h)'), '5100')
     await userEvent.click(screen.getByRole('button', { name: /registrar lectura/i }))
     expect(await screen.findByText('El contador no puede disminuir.')).toBeInTheDocument()
@@ -51,5 +59,7 @@ describe('Horas de uso en la ficha del activo', () => {
     render(<LecturasActivo activo={{ ...ACTIVO, estado: 'DE_BAJA' }} rol="TECNICO" />)
     expect(await screen.findByText(/no admite lecturas nuevas/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Nueva lectura (h)')).not.toBeInTheDocument()
+    // La tabla de lecturas se sigue cargando: se espera a que termine antes de acabar.
+    expect(await screen.findByText('Usuario n.º 2')).toBeInTheDocument()
   })
 })

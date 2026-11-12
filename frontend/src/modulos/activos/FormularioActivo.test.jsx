@@ -1,4 +1,4 @@
-import './entornoPruebas.js'
+import { cerrarMensajes } from './entornoPruebas.js'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -23,6 +23,9 @@ describe('Formulario de activo', () => {
     vi.mocked(api.lineas).mockResolvedValue([{ id: 1, nombre: 'Estampación', plantaId: 1 }])
     vi.mocked(api.plantas).mockResolvedValue([{ id: 1, nombre: 'Planta Alicante' }])
   })
+
+  // Cierra los avisos de antd antes de que acabe la prueba (ver entornoPruebas.js).
+  afterEach(cerrarMensajes)
 
   it('HU-01-CA3: sin datos no se envía y marca los campos obligatorios', async () => {
     render(<FormularioActivo abierto activo={null} alCerrar={vi.fn()} alGuardar={vi.fn()} />)
