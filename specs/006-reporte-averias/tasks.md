@@ -4,169 +4,132 @@ description: "Tareas de spec-006 — Reporte de averías (HU-06)"
 
 # Tareas: spec-006 — Reporte de averías (HU-06)
 
-**Entrada**: `specs/006-reporte-averias/` (`spec.md` clarificado, `plan.md`, `quickstart.md`)
-+ base común (`contracts/06-averias.md`, `contracts/00-convenciones-api.md`, `data-model.md`
-§«averia», `servicios-entre-modulos.md`).
+**Entrada**: `specs/006-reporte-averias/` (`spec.md` clarificado, `plan.md` revisado el
+2026-11-12, `quickstart.md`) + base común (`contracts/06-averias.md`,
+`contracts/00-convenciones-api.md`, `data-model.md` §«averias», `servicios-entre-modulos.md`).
 
-**Requisitos previos**: `plan.md` y `spec.md`. Sin contratos propios (principio VIII): los
-endpoints y DTOs ya están fijados en el contrato 06.
+**Regeneradas el 2026-11-12** a partir del segundo analyze
+(`memoria/03-analyze-spec-006-v2.md`, hallazgos C1–C4, I1, G1–G4, U1–U4, O1). La versión
+anterior (T001–T026, con la numeración de CA desplazada) queda en el historial de git
+(`01b4363`).
 
 **Responsable**: Francisco Torres. **Revisión**: Izan Ruzafa (PR a `main`).
 
-**Pruebas**: obligatorias por criterio (`HU-06-CAm` en el nombre), en contenedores (R15),
-sin datos de ejemplo (R6).
+**Pruebas**: obligatorias por criterio (`HU-06-CAm` en el nombre, numeración de `spec.md`), en
+contenedores (R15), sin datos de ejemplo (R6).
 
-**Dependencias con otras specs**: `ActivosService.cambiarEstado`/`exigirNoDeBaja` (spec-001) y
-`OrdenesService.crearCorrectiva` (spec-003). Hasta que entren en `main`, se mockean con
-`@MockitoBean` y el servicio tolera `UnsupportedOperationException` solo al crear la orden
-correctiva (la avería no se pierde; se avisa en `avisos`).
+**Dependencias con otras specs**: `ActivosService` (spec-001) y `OrdenesService.crearCorrectiva`
+(spec-003) ya están en `main`: se usan reales, sin `@MockitoBean`.
 
-## Formato: `[ID] [P?] [Escenario] Descripción`
+## Formato: `[ID] [P?] Descripción`
 
 - **[P]**: paralelizable. Rutas: `BE/` = backend main, `BT/` = backend test, `FE/` = frontend.
-
-## Reglas para quien ejecute las tareas
-
-- Todo en contenedores (`docker compose --profile test run …`).
-- Orden: pruebas del escenario (fallo) → backend → frontend → punto de control.
-- Id del criterio en el nombre de cada prueba (R6).
 
 ---
 
 ## Fase 1: Preparación
 
-- [ ] T001 Confirmar en `main` el estado de `BE/averias/` (módulo, `AveriasService` de Fase 0,
-  entidades `Averia`/`Aviso` en V1, `AveriaRepository`/`AvisoRepository`) y crear la rama
-  `spec-006`
+- [ ] T001 Traer `main` a la rama `spec-006` y confirmar `BE/averias/` (entidades `Averia` y
+  `Aviso` en V1, stubs de Fase 0 en `AveriasService`)
 
-## Fase 2: Fundamentos del módulo `averias`
+## Fase 2: Fundamentos
 
-**Prueba independiente**: compilación y `ArquitecturaModularTest` en verde tras los DTO.
+- [ ] T002 [P] Consultas en `BE/averias/repositorio/AveriaRepository.java` y
+  `AvisoRepository.java` (por usuario, por activo y estado, por periodo y planta, por orden
+  correctiva, contador de no leídos)
+- [ ] T003 [P] DTO en `BE/averias/web/AveriasDtos.java`: `AveriaDto`, `AvisoDto`,
+  `ActivoResumen` y la respuesta del reporte con `avisos` (contratos 01 y 06)
 
-- [ ] T002 [P] Crear `BE/averias/web/AveriaDto.java` y `BE/averias/web/AvisoDto.java`
-  (records con los campos exactos de `contracts/06`)
-- [ ] T003 [P] Pruebas de seguridad de clase (patrón HU-06-CA10/CA11 parciales): sin sesión →
-  401 y rol TECNICO en `GET /api/avisos` → 403 (en `BT/averias/AveriasTest.java`)
+## Fase 3: Escenario 1 — Reportar una avería (P1)
 
-## Fase 3: Escenario 1 — Reportar avería (P1)
+- [ ] T004 [P] Prueba **HU-06-CA1**: `POST /api/averias` (MEDIA) → 201; avería ABIERTA con
+  quien reporta, fecha de detección y gravedad; activo EN_AVERIA
+- [ ] T005 [P] Prueba **HU-06-CA2**: la avería MEDIA crea una orden correctiva PENDIENTE, sin
+  técnico, prioridad MEDIA y vinculada a la avería; y para cada gravedad, prioridad = gravedad
+- [ ] T006 [P] Prueba **HU-06-CA3**: sin activo, sin descripción (vacía o en blanco) o sin
+  gravedad → 400 con el campo en `campos`; no se crea nada
+- [ ] T007 [P] Prueba **HU-06-CA4**: sin fecha → ahora (`Clock` fijo); fecha pasada → se guarda;
+  futura → 400 `campos.fechaDeteccion`
+- [ ] T008 [P] Prueba **HU-06-CA5**: activo DE_BAJA → 409 y sin avería ni orden
+- [ ] T009 [P] Prueba de caso límite (clarify Q4): segunda avería sobre un activo EN_AVERIA →
+  201, se registra y la respuesta trae `avisos`
+- [ ] T010 Implementar `reportar` en `BE/averias/servicio/AveriasService.java` (validaciones,
+  `exigirNoDeBaja`, `cambiarEstado(EN_AVERIA)`, `crearCorrectiva(averia)` siempre, `Aviso` si
+  CRITICA, `avisos`) y `POST /api/averias` en `BE/averias/web/AveriasController.java`
+  (`hasAnyRole('TECNICO','PLANIFICADOR')`)
 
-**Prueba independiente**: un técnico reporta una MEDIA sobre un activo OPERATIVO y la ve en
-«Mis averías».
+## Fase 4: Escenario 2 — Aviso urgente (P1)
 
-### Pruebas (escribir primero; deben FALLAR)
+- [ ] T011 [P] Prueba **HU-06-CA6**: CRITICA → orden con prioridad CRITICA y un `Aviso` no
+  leído (1:1); `GET /api/avisos` lo devuelve con activo, ubicación, descripción, hora y
+  `ordenCorrectivaId`
+- [ ] T012 [P] Prueba **HU-06-CA7**: `GET /api/avisos/no-leidos/total` cuenta los no leídos;
+  `GET /api/avisos` los ordena del más reciente al más antiguo y `soloNoLeidos=true` filtra
+- [ ] T013 [P] Prueba **HU-06-CA8**: `POST /api/avisos/{id}/lectura` marca `leido`, `leidoPor`
+  y `fechaLectura`; el total baja; una segunda lectura (de otro planificador) no cambia nada;
+  404 si no existe
+- [ ] T014 [P] Prueba **HU-06-CA9**: BAJA, MEDIA y ALTA no crean aviso (sí orden)
+- [ ] T015 [P] Prueba **HU-06-CA12**: `/api/avisos/**` sin sesión → 401; TECNICO,
+  RESPONSABLE_FIABILIDAD y ADMIN_DATOS_MAESTROS → 403
+- [ ] T016 Implementar en `AveriasService` la bandeja, el total y la lectura idempotente, y
+  `BE/averias/web/AvisosController.java` (`hasRole('PLANIFICADOR')`)
 
-- [ ] T004 [P] Prueba **HU-06-CA1**: `POST /api/averias` → 201 con los datos; el activo queda
-  EN_AVERIA (Clock fijo para fechas)
-- [ ] T005 [P] Prueba **HU-06-CA2**: `GET /api/averias/mias` → lista paginada (0/20 por
-  defecto) solo del técnico actual
-- [ ] T006 [P] Prueba **HU-06-CA3**: descripción corta o vacía → 400 con `campos`
-- [ ] T007 [P] Prueba **HU-06-CA4**: `fechaDeteccion` vacía → ahora; futura → 400
-- [ ] T008 [P] Prueba **HU-06-CA8**: activo dado de baja → 400; activo ya EN_AVERIA →
-  respuesta con `avisos` y sin duplicado
+## Fase 5: Escenario 3 — Mis averías y permisos (P2)
 
-### Implementación
+- [ ] T017 [P] Prueba **HU-06-CA10**: `GET /api/averias/mias` → solo las del usuario actual,
+  la más reciente primero, con activo, gravedad, estado y orden correctiva;
+  `GET /api/averias/{id}`: técnico ajeno → 403, planificador → 200, inexistente → 404
+- [ ] T018 [P] Prueba **HU-06-CA11**: RESPONSABLE_FIABILIDAD y ADMIN_DATOS_MAESTROS → 403 en
+  `POST /api/averias`; sin sesión → 401
+- [ ] T019 Implementar `mias` y `obtener` en `AveriasService` y sus rutas en el controlador
 
-- [ ] T009 Implementar en `BE/averias/servicio/AveriasService.java` el reporte (validaciones,
-  `fechaDeteccion`, `exigirNoDeBaja`, cambio a EN_AVERIA vía `cambiarEstado`, aviso de
-  «ya tiene avería abierta»)
-- [ ] T010 Implementar el listado «mis averías» con paginación de `contracts/00`
+## Fase 6: Servicios para otras specs
 
-**Punto de control**: `tecnico1` puede reportar y listar en navegador; Escenario 1 en verde.
+- [ ] T020 [P] Prueba **HU-05-CA11** (servicio de spec-006): `resolverPorOrden` pone la avería
+  RESUELTA con `fechaResolucion = fin`; el activo vuelve a OPERATIVO solo si no le quedan
+  abiertas; una orden sin avería no cambia nada
+- [ ] T021 [P] Pruebas de `abiertasDeActivo`, `deActivoEnPeriodo`, `averiasEnPeriodo` (con y
+  sin planta) y de `VerificadorUsoActivoAverias` (true con averías, false sin ellas)
+- [ ] T022 Implementar `resolverPorOrden`, las tres consultas y el verificador; retirar el
+  `@MockitoBean` de `AveriasService` en `BT/ejecucion/EjecucionTest.java` (T035 de spec-005)
 
----
+**Punto de control**: `AveriasTest` y `EjecucionTest` en verde; `ArquitecturaModularTest` en
+verde.
 
-## Fase 4: Escenario 2 — Avería crítica (P1/P2)
+## Fase 7: Frontend
 
-**Prueba independiente**: reportar una CRITICA crea aviso + orden correctiva con prioridad
-CRITICA y el activo queda EN_AVERIA.
+- [ ] T023 [P] `FE/api/averias.js` (`reportarAveria`, `misAverias`, `activosReportables`) y
+  `FE/api/avisos.js` (`listarAvisos`, `totalNoLeidos`, `marcarLeido`) sobre `FE/api/cliente.js`
+- [ ] T024 `FE/modulos/averias/ReportarAveriaPagina.jsx` (`/averias/nueva`): activos sin los de
+  baja (CA5), gravedad, descripción, fecha y hora opcional sin futuras (CA3, CA4); resultado con
+  la orden correctiva y los `avisos` (CA1, CA2) + pruebas `HU-06-CA1…CA5`
+- [ ] T025 `FE/modulos/averias/MisAveriasPagina.jsx` (`/averias/mias`) + prueba `HU-06-CA10`
+- [ ] T026 `FE/modulos/avisos/AvisosPagina.jsx` (`/avisos`): bandeja, CRITICA en rojo, total de
+  no leídos, «Marcar como leído», «Ver orden correctiva» con `DetalleOrden` de spec-003
+  (CA6–CA8) + pruebas, también con 403 visible (CA12)
+- [ ] T027 Ficheros comunes: +3 líneas en `FE/componentes/PaginaDeOpcion.jsx` y la insignia de
+  no leídos en `FE/componentes/Layout.jsx` (solo PLANIFICADOR; al entrar, cada 30 s y al marcar
+  un aviso; U3) + prueba; registrar ambos cambios para la revisión de Izan
 
-- [ ] T011 [P] Prueba **HU-06-CA5**: CRITICA → `OrdenesService.crearCorrectiva` llamado con
-  la avería y prioridad CRITICA (mock hasta spec-003)
-- [ ] T012 [P] Prueba **HU-06-CA6/CA9**: CRITICA → existe `Aviso` 1:1 urgente; `GET /api/avisos`
-  (PLAN) lo lista con `leido=false`
-- [ ] T013 [P] Prueba **HU-06-CA7/CA8**: MEDIA/BAJA/ALTA no crean orden ni aviso; solo
-  CRITICA
-- [ ] T014 [P] Prueba **HU-06-CA10/CA11**: `GET /api/avisos` sin sesión → 401; rol TECNICO →
-  403; rol PLAN ok
-- [ ] T015 Completar en `AveriasService` la rama CRITICA (aviso + orden correctiva,
-  transaccional, tolerancia documentada si `crearCorrectiva` aún es stub)
+## Fase 8: Cierre y validación
 
-## Fase 5: Escenario 3 — Bandeja de avisos (P2)
-
-**Prueba independiente**: el planificador ve el aviso, lo marca como leído y el contador
-baja.
-
-- [ ] T016 [P] Prueba **HU-06-CA12**: `POST /api/avisos/{id}/lectura` idempotente marca
-  `leido`, `leidoPor` y `leidoEn`; segunda llamada no cambia nada
-- [ ] T017 [P] Prueba **HU-06-CA13**: paginación por defecto en `GET /api/avisos`
-- [ ] T018 Implementar el marcado de lectura y el contador de no leídos en
-  `AveriasService`/repositorio
-
----
-
-## Fase 6: Frontend
-
-- [ ] T019 [P] Crear `FE/api/averias.js` (`reportarAveria`, `misAverias`) y
-  `FE/api/avisos.js` (`avisos`, `noLeidos`, `marcarLeido`) sobre `FE/api/cliente.js`
-- [ ] T020 Crear `FE/modulos/averias/ReportarAveriaModal.jsx` (gravedad, descripción con
-  contador, fechas) invocado desde el detalle del activo
-- [ ] T021 Crear `FE/modulos/avisos/AvisosPagina.jsx` (bandeja, contador no leídos con
-  polling de 30 s, lectura al abrir, CRITICA en rojo) y añadir la ruta `/avisos` en
-  `FE/App.jsx` con `RutaProtegida` `roles={['PLANIFICADOR']}`
-- [ ] T022 [P] Crear `FE/modulos/avisos/AvisosPagina.test.jsx` (Vitest + Testing Library,
-  mock del cliente): lista, lectura y contador; errores 401/403 visibles
-
-**Punto de control**: recorrido V1–V9 del quickstart en verde.
-
----
-
-## Fase 7: Cierre y validación
-
-- [ ] T023 Comprobar que el aviso y la orden correctiva se crean de forma atómica y que un
-  fallo de la orden no deja la avería huérfana sin aviso (nota en el código o en el aviso de
-  error)
-- [ ] T024 Ejecutar en contenedores el backend completo y el frontend; todo en verde
-- [ ] T025 Recorrer `specs/006-reporte-averias/quickstart.md` §3 (V1–V9) en el navegador y
-  anotar desviaciones
-- [ ] T026 Marcar el estado real de todas las tareas, actualizar `spec.md` a «Implementado» y
-  abrir PR de `spec-006` → `main` con la trazabilidad criterio → tarea → prueba; espera
-  revisión de Izan (principio VII)
+- [ ] T028 Baterías completas en contenedores (backend, frontend, `vite build`, `oxlint`)
+- [ ] T029 Recorrer `quickstart.md` §3 en el navegador y, con spec-005, su V11 (T035 de
+  spec-005)
+- [ ] T030 Marcar el estado real de las tareas, actualizar `spec.md` y abrir la PR
+  `spec-006` → `main` con la trazabilidad criterio → tarea → prueba (principio VII)
 
 ---
 
-## Dependencias y orden de ejecución
+## Dependencias y orden
 
-### Dependencias de fase
-
-- **Fase 1**: sin dependencias; bloquea las demás.
-- **Fase 2**: depende de la 1.
-- **Fase 3**: depende de la 2.
-- **Fase 4**: depende de la 3 (la crítica reutiliza el reporte).
-- **Fase 5**: depende de la 4 (los avisos nacen en la 4).
-- **Fase 6**: depende de la 4 (menos el polling, en paralelo con la 5).
-- **Fase 7**: depende de las fases 3–6.
-
-### Dentro de cada fase
-
-1. Pruebas (fallo) → 2. servicio → 3. controlador → 4. frontend → 5. punto de control.
-
-### Oportunidades de paralelismo
-
-- T002–T003; T004–T008; T011–T014; T016–T017; T019 y T022; backend (T009, T015, T018) y
-  frontend (T019–T022) en paralelo si hay dos personas.
-
-## Estrategia de implementación
-
-### MVP (Escenarios 1 y 2)
-
-1. Fases 1–4: reporte + crítica + orden correctiva + consultas.
-2. **PARAR Y VALIDAR**: con `tecnico1` reportando una CRITICA sobre `activo1` y viendo el
-   aviso con `planificador1`; `AveriasTest` en verde.
-3. Escenario 3 y frontend (fases 5–6).
-4. Fase 7: batería completa, quickstart y PR.
+- Fase 1 → Fase 2 → Fases 3–6 (la 4 y la 5 reutilizan el reporte de la 3) → Fase 7 → Fase 8.
+- Dentro de cada fase: pruebas → servicio → controlador.
+- Paralelizable: T002–T003; las pruebas de cada fase; T023 con el backend.
 
 ## Notas
 
-- Un aviso por avería crítica (1:1, `data-model.md` §«Aviso»); no se crean avisos por email.
-- HU-05 es la que cierra la avería (`resolverPorOrden`); esta spec no cambia ese flujo.
-- 008 (indicadores) consultará `averiasEnPeriodo`/`abiertasDeActivo` sin tocar esta spec.
+- Un aviso por avería crítica (1:1, `data-model.md` §«Aviso»); sin correos ni SMS.
+- La avería solo se resuelve al cerrar su orden correctiva (spec-005); si la orden se cancela,
+  sigue ABIERTA.
+- spec-008 usará `averiasEnPeriodo`/`abiertasDeActivo` sin tocar esta spec.
