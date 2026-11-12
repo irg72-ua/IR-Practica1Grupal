@@ -9,6 +9,7 @@ import HistoricoPagina from '../modulos/historico/HistoricoPagina.jsx'
 import ReportarAveriaPagina from '../modulos/averias/ReportarAveriaPagina.jsx'
 import MisAveriasPagina from '../modulos/averias/MisAveriasPagina.jsx'
 import AvisosPagina from '../modulos/avisos/AvisosPagina.jsx'
+import IndicadoresPagina from '../modulos/indicadores/IndicadoresPagina.jsx'
 
 // Página de cada opción del menú ya implementada por su spec; el resto muestra PaginaPendiente.
 // Cada spec añade aquí una línea por ruta (así App.jsx no cambia y no hay conflictos al fusionar).
@@ -23,6 +24,7 @@ const PAGINAS = {
   '/averias/nueva': ReportarAveriaPagina, // spec-006
   '/averias/mias': MisAveriasPagina, // spec-006
   '/avisos': AvisosPagina, // spec-006
+  '/indicadores': IndicadoresPagina, // spec-008
 }
 
 export default function PaginaDeOpcion({ opcion }) {

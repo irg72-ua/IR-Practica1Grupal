@@ -41,6 +41,24 @@ Con sesión de `fiabilidad` (contraseña de prueba `demo1234`):
 | V10 | Con `tecnico1` y `admin` (y por API) | 403 | CA12 |
 | V11 | Comprobar con SQL un activo con averías | Fallos, abiertas, MTBF y MTTR coinciden con el cálculo manual | SC-001 |
 
+### Resultado del recorrido (2026-11-13)
+
+Pila recién cargada (`down -v` + `up --build -d`); ahora = 13/11/2026 00:28.
+
+| # | Resultado | Estado |
+|---|---|---|
+| V1 | `fiabilidad`: periodo 13/11/2025–13/11/2026, 8 activos ordenados por nombre con horas de alta, fallos, abiertas, MTBF y MTTR | OK |
+| V2 | CMP-01, PRN-02 y CNV-02: 0 fallos, «Sin fallos en el periodo», «Sin datos». CNV-02 (alta reciente) 2.952,5 h y PRN-03 (de baja) 6.600 h | OK |
+| V3 | Ordenar por MTBF: PRN-01 (2.920,2 h) primero y los tres «sin fallos» al final | OK |
+| V4 | «Por línea»: **salían 7 filas mezcladas con las de activos** (fallo del frontend, `tasks.md` D2). Tras la corrección: Estampación 3 activos, 26.281,5 h, 3 fallos, 8.760,5 h, 4,0 h; Pintura 10.236,7 h; Montaje 7.680,2 h y 5,0 h | OK tras corregir |
+| V5 | Abrir Estampación: CMP-01, PRN-02 y PRN-01 con sus indicadores | OK |
+| V6 | «Últimos 30 días» (14/10–13/11): Estampación 1 fallo y MTTR 6,0 h; Montaje 1 activo (PRN-03, de baja antes del periodo, ya no aparece) | OK |
+| V7 | curl: `desde` > `hasta` → 400 `campos.desde`; `hasta` futura → 400 `campos.hasta` | OK |
+| V8 | Planta Elche: solo Montaje y CNV-03 | OK |
+| V9 | `planificador` → 200 en las dos rutas | OK |
+| V10 | `tecnico1` y `admin` → 403; sin sesión → 401 | OK |
+| V11 | SQL de PRN-01: 3 averías resueltas en 2, 4 y 6 h → MTTR 4,0; 8.760,47 h ÷ 3 = 2.920,2 h, igual que la pantalla | OK |
+
 ## 4. Comprobaciones API directas (opcional)
 
 ```powershell
