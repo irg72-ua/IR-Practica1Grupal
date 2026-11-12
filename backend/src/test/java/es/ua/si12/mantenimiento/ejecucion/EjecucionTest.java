@@ -6,10 +6,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -39,6 +37,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.jayway.jsonpath.JsonPath;
 
 import es.ua.si12.mantenimiento.activos.dominio.Activo;
+import es.ua.si12.mantenimiento.activos.dominio.EstadoActivo;
 import es.ua.si12.mantenimiento.activos.dominio.Linea;
 import es.ua.si12.mantenimiento.activos.dominio.Planta;
 import es.ua.si12.mantenimiento.activos.dominio.Repuesto;
@@ -53,7 +52,6 @@ import es.ua.si12.mantenimiento.averias.repositorio.AveriaRepository;
 import es.ua.si12.mantenimiento.averias.servicio.AveriasService;
 import es.ua.si12.mantenimiento.comun.Gravedad;
 import es.ua.si12.mantenimiento.comun.Prioridad;
-import es.ua.si12.mantenimiento.comun.error.ConflictoEstadoException;
 import es.ua.si12.mantenimiento.comun.error.NoEncontradoException;
 import es.ua.si12.mantenimiento.ejecucion.repositorio.RegistroEjecucionRepository;
 import es.ua.si12.mantenimiento.ejecucion.servicio.EjecucionService;
@@ -63,7 +61,6 @@ import es.ua.si12.mantenimiento.ordenes.dominio.OrdenTrabajo;
 import es.ua.si12.mantenimiento.ordenes.dominio.PuntoChecklistOrden;
 import es.ua.si12.mantenimiento.ordenes.dominio.TipoOrden;
 import es.ua.si12.mantenimiento.ordenes.repositorio.OrdenTrabajoRepository;
-import es.ua.si12.mantenimiento.ordenes.servicio.OrdenesService;
 import es.ua.si12.mantenimiento.planes.dominio.PlanPreventivo;
 import es.ua.si12.mantenimiento.planes.dominio.TipoPeriodicidad;
 import es.ua.si12.mantenimiento.planes.repositorio.PlanPreventivoRepository;
@@ -76,9 +73,8 @@ import es.ua.si12.mantenimiento.usuarios.repositorio.UsuarioRepository;
  * HU-05 — ejecución de órdenes (CA1–CA14 de spec-005, contracts/05-ejecucion.md).
  * Reloj fijo: martes 10 de marzo de 2026, 10:00 (Europe/Madrid).
  *
- * <p>{@link OrdenesService} es de spec-003 y aún no está implementado: se sustituye por un doble
- * que cumple su contrato (servicios-entre-modulos: 409 si el estado no permite la transición).
- * {@link AveriasService} (spec-006) también se sustituye; planes, lecturas y activos son reales.
+ * <p>Orden, plan, lecturas y activos usan los servicios reales (spec-001, 002 y 003 ya en
+ * {@code main}); solo {@link AveriasService} (spec-006, pendiente) se sustituye con Mockito.
  */
 class EjecucionTest extends PruebaIntegracion {
 
@@ -95,8 +91,6 @@ class EjecucionTest extends PruebaIntegracion {
         }
     }
 
-    @MockitoBean
-    private OrdenesService servicioOrdenes;
     @MockitoBean
     private AveriasService servicioAverias;
 
@@ -130,19 +124,8 @@ class EjecucionTest extends PruebaIntegracion {
     private Usuario tecnico;
     private Activo activo;
 
-    /** Doble de OrdenesService (spec-003) con el comportamiento de su contrato. */
     @BeforeEach
-    void prepararDatosYDobleDeOrdenes() {
-        when(servicioOrdenes.obtener(anyLong())).thenAnswer(llamada -> buscar(llamada.getArgument(0)));
-        doAnswer(llamada -> {
-            transicion(llamada.getArgument(0), EstadoOrden.PENDIENTE, EstadoOrden.EN_CURSO);
-            return null;
-        }).when(servicioOrdenes).marcarEnCurso(anyLong());
-        doAnswer(llamada -> {
-            transicion(llamada.getArgument(0), EstadoOrden.EN_CURSO, EstadoOrden.COMPLETADA);
-            return null;
-        }).when(servicioOrdenes).marcarCompletada(anyLong());
-
+    void prepararDatos() {
         tecnico = usuario("t_ejec", "Lucía Ejecuta", Rol.TECNICO);
         activo = activo("AC-EJ");
     }
@@ -182,7 +165,7 @@ class EjecucionTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.puntos[0].resultado").value(nullValue()))
                 .andExpect(jsonPath("$.consumos", hasSize(0)));
 
-        verify(servicioOrdenes).marcarEnCurso(orden.getId());
+        assertThat(buscar(orden.getId()).getEstado()).isEqualTo(EstadoOrden.EN_CURSO);
         assertThat(registros.findByOrdenId(orden.getId())).isPresent();
     }
 
@@ -211,7 +194,6 @@ class EjecucionTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.puntos[2].resultado").value("NO_APLICA"))
                 .andExpect(jsonPath("$.puntos[2].observacion").value("Equipo sin pintura"));
 
-        verify(servicioOrdenes).marcarCompletada(orden.getId());
         assertThat(buscar(orden.getId()).getEstado()).isEqualTo(EstadoOrden.COMPLETADA);
     }
 
@@ -231,7 +213,6 @@ class EjecucionTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.campos", hasKey("puntos[1]")))
                 .andExpect(jsonPath("$.campos['puntos[1]']").value("Punto crítico sin hacer: Comprobar nivel de aceite"));
 
-        verify(servicioOrdenes, never()).marcarCompletada(anyLong());
         assertThat(buscar(orden.getId()).getEstado()).isEqualTo(EstadoOrden.EN_CURSO);
     }
 
@@ -306,7 +287,7 @@ class EjecucionTest extends PruebaIntegracion {
         cerrar(orden, "{\"minutosEmpleados\":361}", sesion)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("CONFIRMACION_REQUERIDA"));
-        verify(servicioOrdenes, never()).marcarCompletada(anyLong());
+        assertThat(buscar(orden.getId()).getEstado()).isEqualTo(EstadoOrden.EN_CURSO);
 
         cerrar(orden, "{\"minutosEmpleados\":361,\"confirmarExceso\":true}", sesion)
                 .andExpect(status().isOk())
@@ -556,6 +537,20 @@ class EjecucionTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("HU-05-CA13 (base común B4): una orden de un activo dado de baja no se puede iniciar")
+    void hu05_ca13_activoDeBajaNoSeInicia() throws Exception {
+        OrdenTrabajo orden = preventiva(EstadoOrden.PENDIENTE);
+        activo.setEstado(EstadoActivo.DE_BAJA);
+        activo.setFechaBaja(LocalDateTime.of(2026, 3, 9, 12, 0));
+        activos.save(activo);
+
+        mockMvc.perform(post(BASE + orden.getId() + "/inicio").session(entrar("t_ejec")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value("El activo está dado de baja: la orden no se puede iniciar."));
+        assertThat(registros.findByOrdenId(orden.getId())).isEmpty();
+    }
+
+    @Test
     @DisplayName("HU-05-CA14: cerrar una orden pendiente pide iniciarla antes")
     void hu05_ca14_cerrarSinIniciar() throws Exception {
         OrdenTrabajo orden = preventiva(EstadoOrden.PENDIENTE, new PuntoChecklistOrden(1, "Limpiar", false));
@@ -566,7 +561,7 @@ class EjecucionTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.mensaje").value("La orden no se ha iniciado; iníciela antes de cerrarla."));
         marcar(orden, 1, "{\"resultado\":\"HECHO\"}", sesion).andExpect(status().isConflict());
         mockMvc.perform(get(BASE + orden.getId()).session(sesion)).andExpect(status().isNotFound());
-        verify(servicioOrdenes, never()).marcarCompletada(anyLong());
+        assertThat(buscar(orden.getId()).getEstado()).isEqualTo(EstadoOrden.PENDIENTE);
     }
 
     // ------------------------------------------------------------------ servicios públicos (otros módulos)
@@ -612,14 +607,6 @@ class EjecucionTest extends PruebaIntegracion {
 
     private OrdenTrabajo buscar(Long id) {
         return ordenes.findById(id).orElseThrow(() -> new NoEncontradoException("La orden no existe."));
-    }
-
-    private void transicion(Long id, EstadoOrden desde, EstadoOrden hasta) {
-        OrdenTrabajo orden = buscar(id);
-        if (orden.getEstado() != desde) {
-            throw new ConflictoEstadoException("La orden no está " + desde + ".");
-        }
-        orden.setEstado(hasta);
     }
 
     private Usuario usuario(String username, String nombre, Rol rol) {

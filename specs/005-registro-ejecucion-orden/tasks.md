@@ -148,9 +148,9 @@ indicar 90 minutos y cerrarla.
   órdenes ajenas (CA12/CA13) y que `UsoRepuestoVerificador.tieneConsumos` sigue coherente
   (el módulo `ejecucion` implementa el verificador de la interfaz de `activos`)
 - [X] T029 Ejecutar en contenedores el backend completo y el frontend; todo en verde
-- [ ] T030 **BLOQUEADA por spec-003** (ver Desviaciones D3). Recorrer `specs/005-registro-ejecucion-orden/quickstart.md` §3 (V1–V11) en el
+- [X] T030 (desbloqueada el 2026-11-12 al entrar spec-003; V1–V10 correctos, V11 pasa a T037) Recorrer `specs/005-registro-ejecucion-orden/quickstart.md` §3 (V1–V11) en el
   navegador y anotar desviaciones en la guía o la spec
-- [ ] T031 Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
+- [X] T031 (PR #5, fusionada por Izan el 2026-11-12) Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
   de `spec.md` a «Implementado» y abrir PR de `spec-005` → `main` describiendo la
   trazabilidad criterio → tarea → prueba; espera la revisión de Izan (principio VII)
 
@@ -239,3 +239,26 @@ Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Re
 - **D9 · Rama apilada**: `spec-004` se fusionó en `spec-005` porque la página usa
   `GET /api/mis-ordenes/{id}` (plan, decisión 7). La PR de spec-005 solo mostrará sus cambios
   cuando la de spec-004 esté aprobada.
+
+---
+
+## Fase 8: Convergencia
+
+Añadida por `/speckit-converge` el 2026-11-12, al entrar spec-003 en `main` (PR #2) y quedar
+desbloqueada la T030 (registro en `memoria/05-converge-spec-005.md`). Responsable:
+**Francisco Torres**. Revisión: **Izan Ruzafa**.
+
+- [X] T032 Retirar de `BT/ejecucion/EjecucionTest.java` el doble de `OrdenesService` y su
+  `@MockitoBean`: las transiciones se comprueban con el servicio real de spec-003 (aviso E4 de
+  Izan). Origen: plan, decisión 8, y `tasks.md` D2 (unrequested: el simulacro ya sobra)
+- [X] T033 En `EjecucionService.iniciar`, llamar a `OrdenesService.marcarEnCurso` **antes** de
+  crear el `RegistroEjecucion` y probar que una orden de un activo `DE_BAJA` no se inicia
+  (409, sin registro). Origen: base común B4 de spec-003 (`marcarEnCurso` da 409 si el activo
+  está de baja) y HU-05-CA13 (missing)
+- [X] T034 Mostrar `inicio` y `fin` con el formato `DD/MM/YYYY HH:mm` de la aplicación (en la
+  pila real salían con nanosegundos: «2026-11-12T23:14:25.579026658»). Origen: quickstart V1 y
+  V6 (partial)
+- [ ] T035 Recorrer V11 (cierre de una correctiva → avería RESUELTA y activo OPERATIVO) cuando
+  spec-006 implemente `AveriasService.resolverPorOrden`; entonces, retirar también su
+  `@MockitoBean` de `EjecucionTest`. Origen: HU-05-CA11 y quickstart V11 (partial). Hoy da 500
+  «Pendiente de spec-006» y la transacción se deshace
