@@ -9,9 +9,9 @@ Responsable: Izan Ruzafa. Convenciones en `00-convenciones-api.md`. PLAN = `PLAN
 | `GET /api/planes?activoId=` | PLAN | → `[PlanDto]` | 404 activo | HU-02-CA11 |
 | `GET /api/planes/{id}` | PLAN | → `PlanDto` + `checklist:[PuntoDto]` | 404 | CA7 |
 | `POST /api/planes` | PLAN | `PlanEntrada` → 201 `PlanDto` (+ `avisos` si el tipo no tiene checklist) | 400 `campos`, 409 activo de baja | CA1–CA4, CA12 |
-| `PUT /api/planes/{id}` | PLAN | `PlanEntrada` (sin `activoId`) → 200 | 400, 404 | CA9 |
+| `PUT /api/planes/{id}` | PLAN | `PlanEntrada` (sin `activoId`) → 200 | 400, 404, 409 activo de baja | CA9, CA13, CA19, CA20 |
 | `POST /api/planes/{id}/desactivacion` | PLAN | → 200 `PlanDto` (estado INACTIVO) | 404 | CA10 |
-| `POST /api/planes/{id}/activacion` | PLAN | → 200 | 404, 409 activo de baja | |
+| `POST /api/planes/{id}/activacion` | PLAN | → 200 | 404, 409 activo de baja | CA13 |
 
 `PlanEntrada` = `{activoId, descripcion, tipoPeriodicidad: "TIEMPO"|"HORAS", intervalo,
 fechaInicio (solo TIEMPO), duracionEstimadaHoras, prioridad: "ALTA"|"MEDIA"|"BAJA"}`.
@@ -19,7 +19,9 @@ Para HORAS, `horasReferencia` la toma el servicio de `activo.horasUso` (HU-02-CA
 
 `PlanDto` = `{id, activo:ActivoResumen, descripcion, tipoPeriodicidad, intervalo,
 fechaInicio, horasReferencia, duracionEstimadaHoras, prioridad, estado, fechaUltimaEjecucion,
-proximaFecha (TIEMPO), proximasHoras y horasRestantes (HORAS)}`.
+proximaFecha (TIEMPO), proximasHoras y horasRestantes (HORAS), suspendido}`.
+`suspendido` (calculado) es `true` si el plan está ACTIVO y su activo está de baja
+(HU-02-CA13): no genera órdenes ni se puede modificar o activar (409), pero sí desactivar.
 
 ## Checklist por tipo de activo
 
