@@ -8,6 +8,7 @@ import PaginaDeOpcion from './componentes/PaginaDeOpcion.jsx'
 import { OPCIONES_MENU, rutaInicial } from './componentes/menu.js'
 import MisOrdenesPagina from './modulos/mis-ordenes/MisOrdenesPagina.jsx'
 import MisOrdenDetalle from './modulos/mis-ordenes/MisOrdenDetalle.jsx'
+import EjecucionOrdenPagina from './modulos/ejecucion/EjecucionOrdenPagina.jsx'
 
 // Rutas ya implementadas por su spec (dejan de usar PaginaPendiente).
 const RUTAS_IMPLEMENTADAS = new Set(['/mis-ordenes'])
@@ -45,6 +46,14 @@ export default function App() {
             element={
               <RutaProtegida roles={['TECNICO']}>
                 <MisOrdenDetalle />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/ejecucion/ordenes/:id"
+            element={
+              <RutaProtegida roles={['TECNICO']}>
+                <EjecucionOrdenPagina />
               </RutaProtegida>
             }
           />
