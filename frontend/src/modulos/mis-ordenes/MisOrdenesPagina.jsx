@@ -86,7 +86,7 @@ export default function MisOrdenesPagina() {
   }
 
   if (error) {
-    return <Alert type="error" showIcon title={error.mensaje} />
+    return <Alert type="error" showIcon title={error.message} />
   }
 
   if (!cargando && datos.totalElementos === 0) {

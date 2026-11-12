@@ -3,9 +3,6 @@ package es.ua.si12.mantenimiento.ordenes;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -18,7 +15,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +24,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.jayway.jsonpath.JsonPath;
 
@@ -42,7 +37,6 @@ import es.ua.si12.mantenimiento.activos.repositorio.LineaRepository;
 import es.ua.si12.mantenimiento.activos.repositorio.PlantaRepository;
 import es.ua.si12.mantenimiento.activos.repositorio.RepuestoRepository;
 import es.ua.si12.mantenimiento.activos.repositorio.TipoActivoRepository;
-import es.ua.si12.mantenimiento.activos.servicio.ActivosService;
 import es.ua.si12.mantenimiento.averias.dominio.Averia;
 import es.ua.si12.mantenimiento.averias.repositorio.AveriaRepository;
 import es.ua.si12.mantenimiento.comun.Gravedad;
@@ -102,15 +96,6 @@ class MisOrdenesTest extends PruebaIntegracion {
     private RepuestoRepository repuestos;
     @Autowired
     private PasswordEncoder codificador;
-
-    /** Spec-001 aún no implementa `repuestosDe`; se sustituye (dependencia D4 del plan común). */
-    @MockitoBean
-    private ActivosService servicioActivos;
-
-    @BeforeEach
-    void repuestosDelActivoVaciosPorDefecto() {
-        lenient().when(servicioActivos.repuestosDe(anyLong())).thenReturn(List.of());
-    }
 
     @Test
     @DisplayName("HU-04-CA1: la lista sale ordenada por prioridad CRITICA, ALTA, BAJA")
@@ -251,7 +236,8 @@ class MisOrdenesTest extends PruebaIntegracion {
         orden.getChecklist().add(new PuntoChecklistOrden(2, "Estado de correas", false));
         ordenes.save(orden);
         Repuesto filtro = repuestos.save(new Repuesto("RP-CA7", "Filtro hidráulico", "ud"));
-        when(servicioActivos.repuestosDe(activo.getId())).thenReturn(List.of(filtro));
+        activo.getRepuestos().add(filtro);
+        activos.save(activo);
 
         String cuerpo = mockMvc.perform(get("/api/mis-ordenes/" + orden.getId()).session(entrar("t_ca7p")))
                 .andExpect(status().isOk())
@@ -300,20 +286,6 @@ class MisOrdenesTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.averia.gravedad").value("ALTA"))
                 .andExpect(jsonPath("$.averia.estado").value("ABIERTA"))
                 .andExpect(jsonPath("$.averia.fechaDeteccion").value("2026-03-09T11:00:00"));
-    }
-
-    @Test
-    @DisplayName("HU-04-D4: mientras spec-001 no implementa repuestosDe, el detalle se sirve sin repuestos")
-    void hu04_d4_detalleResisteRepuestosDePendiente() throws Exception {
-        Usuario tecnico = usuario("t_d4", "Técnico D4", Rol.TECNICO);
-        Activo activo = activo("AC-D4");
-        OrdenTrabajo orden = preventiva(activo, tecnico, Prioridad.MEDIA, MARTES, EstadoOrden.PENDIENTE);
-        when(servicioActivos.repuestosDe(activo.getId()))
-                .thenThrow(new UnsupportedOperationException("Pendiente de spec-001"));
-
-        mockMvc.perform(get("/api/mis-ordenes/" + orden.getId()).session(entrar("t_d4")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.repuestosActivo", hasSize(0)));
     }
 
     @Test

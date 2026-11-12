@@ -112,21 +112,12 @@ public class MisOrdenesService {
         return OrdenDetalle.de(orden, retrasada(orden, LocalDate.now(reloj)), repuestos);
     }
 
-    /**
-     * Repuestos del activo para el detalle. D4: mientras spec-001 no implemente
-     * {@code ActivosService.repuestosDe} (hoy lanza {@link UnsupportedOperationException}), el
-     * detalle se sirve con la lista vacía en vez de fallar; al entrar 001 en {@code main} se
-     * rellena solo.
-     */
+    /** Repuestos vinculados al activo (HU-04-CA7), vía el servicio público de {@code activos} (D4). */
     private List<OrdenDetalle.RepuestoDto> repuestosDelActivo(Long activoId) {
-        try {
-            return activos.repuestosDe(activoId).stream()
-                    .map(repuesto -> new OrdenDetalle.RepuestoDto(repuesto.getId(), repuesto.getCodigo(),
-                            repuesto.getNombre(), repuesto.getUnidadMedida()))
-                    .toList();
-        } catch (UnsupportedOperationException pendienteSpec001) {
-            return List.of();
-        }
+        return activos.repuestosDe(activoId).stream()
+                .map(repuesto -> new OrdenDetalle.RepuestoDto(repuesto.getId(), repuesto.getCodigo(),
+                        repuesto.getNombre(), repuesto.getUnidadMedida()))
+                .toList();
     }
 
     /** FR-004: abierta con fecha programada anterior a hoy. */

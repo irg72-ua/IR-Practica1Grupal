@@ -6,9 +6,9 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Implementado (2026-10-23; clarify/plan/tareas/analyze 2026-10-23; backend 34/34 y
-frontend 17/17 en verde en contenedores; pendiente recorrer quickstart V1–V11 en navegador y
-revisión del PR por Izan)
+**Estado**: Implementado (2026-10-23; clarify/plan/tareas/analyze 2026-10-23; converge
+2026-11-12 con `main` fusionado: quickstart V1–V11 recorrido en navegador y pruebas en verde en
+contenedores; pendiente la revisión del PR por Izan)
 
 **Entrada**: narrativa SI-12 (primer párrafo, «saber qué se espera de él ese día») e historia
 HU-04 de `docs/historias.md`.

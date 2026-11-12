@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MisOrdenesPagina from './MisOrdenesPagina.jsx'
 import { getMisOrdenes } from '../../api/mis-ordenes.js'
+import { ErrorApi } from '../../api/cliente.js'
 
 vi.mock('../../api/mis-ordenes.js', () => ({
   getMisOrdenes: vi.fn(),
@@ -113,5 +114,13 @@ describe('Mis órdenes del técnico (HU-04)', () => {
     montar()
     await user.click(await screen.findByText('Ruido en rodamiento'))
     expect(await screen.findByText('Detalle de la orden')).toBeInTheDocument()
+  })
+
+  it('HU-04-CA10: si el servidor rechaza la lista (403) se muestra su mensaje', async () => {
+    getMisOrdenes.mockRejectedValue(
+      new ErrorApi({ estado: 403, codigo: 'ACCESO_DENEGADO', mensaje: 'No tiene permiso para esta operación.' }),
+    )
+    montar()
+    expect(await screen.findByText('No tiene permiso para esta operación.')).toBeInTheDocument()
   })
 })

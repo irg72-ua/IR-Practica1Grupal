@@ -38,7 +38,7 @@ export default function MisOrdenDetalle() {
         <Alert
           type={error.estado === 404 ? 'warning' : 'error'}
           showIcon
-          title={error.estado === 404 ? 'La orden ya está cerrada.' : error.mensaje}
+          title={error.estado === 404 ? 'La orden ya está cerrada.' : error.message}
         />
         <Link to="/mis-ordenes">← Volver a mis órdenes</Link>
       </Space>

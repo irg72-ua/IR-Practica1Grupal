@@ -123,4 +123,17 @@ describe('Detalle de una orden del técnico (HU-04)', () => {
     montar()
     expect(await screen.findByText('La orden ya está cerrada.')).toBeInTheDocument()
   })
+
+  it('HU-04-CA9: el detalle de una orden de otro técnico muestra el mensaje de acceso denegado', async () => {
+    getMisOrden.mockRejectedValue(
+      new ErrorApi({
+        estado: 403,
+        codigo: 'ACCESO_DENEGADO',
+        mensaje: 'La orden no está asignada al técnico actual.',
+      }),
+    )
+    montar()
+    expect(await screen.findByText('La orden no está asignada al técnico actual.')).toBeInTheDocument()
+    expect(screen.queryByText('Revisión general')).toBeNull()
+  })
 })

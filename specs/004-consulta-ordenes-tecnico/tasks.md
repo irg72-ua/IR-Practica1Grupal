@@ -219,7 +219,7 @@ preventivas y correctivas de los datos de ejemplo); pruebas T018–T020, T025, T
 - [X] T033 Ejecutar en contenedores el backend completo
   (`docker compose --profile test run --rm backend-test`) y el frontend
   (`… frontend-test`); todo en verde, incluidas las pruebas previas de la base común
-- [ ] T034 Recorrer `specs/004-consulta-ordenes-tecnico/quickstart.md` §3 (V1–V11) en el
+- [X] T034 Recorrer `specs/004-consulta-ordenes-tecnico/quickstart.md` §3 (V1–V11) en el
   navegador con los usuarios de prueba y anotar cualquier desviación en la propia guía o en la
   spec (si cambia la spec, se refleja antes que en el código)
 - [ ] T035 Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
@@ -306,3 +306,23 @@ preventivas y correctivas de los datos de ejemplo); pruebas T018–T020, T025, T
 - **Base común (sin cambiar contratos)**: se añadió un stub de `ResizeObserver` en
   `FE/test/setup.js` (jsdom no lo implementa y AntD Table lo usa) — el mismo patrón que el stub
   de `matchMedia` ya existente.
+
+---
+
+## Fase 7: Convergencia
+
+Añadida por `/speckit-converge` el 2026-11-12, tras fusionar `main` (spec-001 y spec-002) en la
+rama y recorrer el quickstart V1–V11 en el navegador (registro en
+`memoria/04-converge-spec-004.md`). Responsable: **Francisco Torres**. Revisión: **Izan Ruzafa**.
+
+- [X] T036 Retirar el parche provisional de la dependencia D4: quitar el `try/catch` de
+  `UnsupportedOperationException` en `MisOrdenesService.repuestosDelActivo`, el `@MockitoBean`
+  de `ActivosService` y la prueba `hu04_d4_detalleResisteRepuestosDePendiente` de
+  `MisOrdenesTest`; `hu04_ca7_detallePreventiva` vincula el repuesto al activo real. Origen:
+  plan común D4 y Notas de este fichero (unrequested: ya no hace falta desde que spec-001 está
+  en `main`)
+- [X] T037 Mostrar el mensaje del servidor en los errores de `MisOrdenDetalle.jsx` y
+  `MisOrdenesPagina.jsx` (leían `error.mensaje`, que `ErrorApi` no tiene; el texto está en
+  `error.message`) y añadir las pruebas de componente `HU-04-CA9` (detalle de orden ajena) y
+  `HU-04-CA10` (lista rechazada con 403). Origen: HU-04-CA9 y quickstart V8 (contradicts: la
+  alerta salía vacía)

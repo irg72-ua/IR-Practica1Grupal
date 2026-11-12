@@ -63,8 +63,26 @@ Con sesión de `tecnico1` / `demo1234`:
   una avería con `tecnico1` y su orden asociada.
 - **V11 — datos de ejemplo**: ningún técnico del seed está sin órdenes abiertas (`tecnico2`
   tiene 2); el estado vacío se valida con la prueba HU-04-CA8 del frontend.
-- **Pendiente**: comprobar el renderizado visual (insignias, columnas, filtros) en el navegador
-  de la pila ya levantada en <http://localhost:8080>.
+- **Visual en navegador**: hecho el 2026-11-12 (ver el apartado siguiente).
+
+### Resultado del recorrido en navegador (2026-11-12, `main` fusionado en la rama)
+
+Pila recién cargada (`docker compose down -v` + `docker compose up --build -d`), con spec-001 y
+spec-002 ya en la rama. Hoy = jueves 2026-11-12 (semana del 9 al 15 de noviembre).
+
+| # | Resultado | Estado |
+|---|---|---|
+| V1 | `tecnico1` cae en `/mis-ordenes`: ALTA (14/11) › MEDIA (10/11) › BAJA (12/11) | OK |
+| V2 | Columnas tipo, descripción, prioridad, estado, fecha, duración y ubicación completa («Planta Alicante › Estampación · PRN-01 Prensa hidráulica 250 t · Nave 1, puesto 3, lado norte») | OK |
+| V3 | La orden del 10/11 lleva la insignia «Retrasada» | OK |
+| V4 | «Hoy»: la de hoy y la retrasada (2 órdenes) | OK |
+| V5 | «Esta semana»: las 3 (todas caen entre el 9 y el 15). No hay en los datos ninguna retrasada de la semana anterior; ese caso lo cubre `hu04_ca6` | OK (parcial por datos) |
+| V6 | Orden #3: checklist de 4 puntos (2 críticos) y **4 repuestos del activo** (D4 resuelta al entrar spec-001). «Iniciar» lleva a `/ejecucion/ordenes/3`, que da 404 hasta que exista spec-005 | OK |
+| V7 | `tecnico2`, orden #6 (correctiva): «Esta orden correctiva no tiene checklist» y bloque de la avería AV-6 | OK |
+| V8 | `tecnico2` abre `/mis-ordenes/3` (de `tecnico1`): el backend da 403, pero la alerta salía **vacía**. Corregido (T037): ahora muestra «La orden no está asignada al técnico actual.» | OK tras T037 |
+| V9 | `planificador` en `/mis-ordenes`: pantalla «403 No tiene permiso para ver esta página»; `GET /api/mis-ordenes` → 403 | OK |
+| V10 | `tecnico1` abre `/mis-ordenes/7` (COMPLETADA) y `/mis-ordenes/14` (CANCELADA): «La orden ya está cerrada.» | OK |
+| V11 | `tecnico3` (sin órdenes): «No tiene trabajo asignado» | OK |
 
 ## 4. Comprobaciones API directas (opcional)
 
