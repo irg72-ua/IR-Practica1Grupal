@@ -6,7 +6,10 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
+**Estado**: Implementado con dependencias simuladas (2026-11-12; clarify, plan y tareas
+2026-10-23). Backend y frontend en verde en contenedores; el recorrido del quickstart queda
+bloqueado hasta que spec-003 implemente `OrdenesService` (ver `tasks.md`, D3) y falta la revisión
+del PR por Izan
 
 **Entrada**: narrativa SI-12 (segundo párrafo, «Al ejecutar cada orden, el técnico tiene que
 documentar lo que ha hecho…») e historia HU-05 de `docs/historias.md`.
