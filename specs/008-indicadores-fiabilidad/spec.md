@@ -6,7 +6,8 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
+**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23, corregidos el 2026-11-13
+tras el segundo analyze; pendiente de implementar)
 
 **Entrada**: narrativa SI-12 (párrafo «quien responde por la fiabilidad de la planta necesita
 indicadores…») e historia HU-08 de `docs/historias.md`.
@@ -32,12 +33,19 @@ línea de producción, para detectar los equipos y líneas menos fiables.
 - Q: ¿Cómo se calcula el MTTR de un activo con averías sin resolver (en curso)? → A: Solo
   entran al MTTR las averías **resueltas** del periodo (con `fechaResolucion`); las no
   resueltas cuentan como fallo pero no como reparación (HU-08-CA2, FR-003).
-- Q: ¿Qué rol accede a los indicadores? → A: Solo RESPONSABLE_FIABILIDAD
-  (`GET /api/indicadores/...` con `@PreAuthorize("hasRole('RESPONSABLE_FIABILIDAD')")`);
-  el resto de roles recibe 403 (HU-08-CA11, FR-006).
+- Q: ¿Qué rol accede a los indicadores? → A: RESPONSABLE_FIABILIDAD y PLANIFICADOR, como
+  dicen HU-08-CA11, FR-007, `contracts/08` y el menú común; el resto de roles recibe 403
+  (HU-08-CA12). *Corregido el 2026-11-13 (segundo analyze, C1): la respuesta original decía
+  «solo RESPONSABLE_FIABILIDAD» y contradecía la base común.*
 - Q: ¿La ordenación por defecto de la tabla es por activo o por MTBF? → A: El backend no
   ordena (`contracts/08`); el frontend ordena por defecto por `nombre` ascendente, y el
-  usuario puede reordenar por MTBF/MTTR/fallos como pide el Escenario 1 (HU-08-CA4).
+  usuario puede reordenar por MTBF/MTTR/fallos como pide el Escenario 1 (HU-08-CA5).
+
+### Session 2026-11-13 (segundo analyze)
+
+- Q: ¿Aparece un activo que no estuvo dado de alta en ningún momento del periodo (alta
+  posterior a `hasta` o baja anterior a `desde`)? → A: No: se excluye de la vista por activo y
+  no cuenta en su línea.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -131,6 +139,7 @@ MTBF de línea = 1.440 / 6 = 240 h.
 - Avería detectada en el periodo pero resuelta después de su fin: cuenta como fallo y, si ya
   está resuelta al consultar, su tiempo de reparación entra en el MTTR.
 - Línea sin activos: no aparece en la vista por línea.
+- Activo sin ninguna hora de alta en el periodo: no aparece (clarify del 2026-11-13).
 - Los valores se muestran en horas con un decimal.
 
 ## Requisitos *(obligatorio)*
@@ -168,8 +177,7 @@ MTBF de línea = 1.440 / 6 = 240 h.
 
 ## Supuestos
 
-- Todas las averías, de cualquier gravedad, cuentan como fallo; en clarify se decidirá si las
-  de gravedad baja deben excluirse.
+- Todas las averías, de cualquier gravedad, cuentan como fallo (confirmado en clarify).
 - El MTBF usa horas naturales de calendario (el activo se considera disponible 24 h), no horas de
   funcionamiento real.
 - No se muestran gráficos de evolución en esta versión; solo tablas.
