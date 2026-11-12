@@ -337,6 +337,9 @@ Revisado `git diff --stat main...origin/spec-004` (20 ficheros) el 2026-11-12.
 
 ## Cambios de base común pendientes de acuerdo con Francisco
 
+> **Aplicados el 2026-11-12** (Fase 8, T035–T037) por decisión de Izan, con la **aceptación de Francisco pendiente de confirmar**.
+> Registro en `memoria/cambios-base-comun-izan.md`.
+
 Vienen del clarify (`memoria/02-clarify-spec-007.md`, tabla B1–B5). Se dan por **aceptados de
 forma provisional**: el diseño de este plan ya los asume, pero **no** se aplican en
 `specs/000-base-comun/` hasta que Francisco los confirme. Ese trabajo está en la **Fase final**

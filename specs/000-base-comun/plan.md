@@ -290,8 +290,8 @@ Detalle por entidad en `data-model.md` §3.
 | D5 | 006 (F) | 003 (I) | `OrdenesService.crearCorrectiva` | Igual que D2 |
 | D6 | 006 (F) | 001 (I) | `ActivosService.exigirNoDeBaja / cambiarEstado` | Igual que D4 |
 | D7 | 008 (F) | 001 (I) | `ActivosService.activosConUbicacion` | Igual que D4 |
-| D8 | 007 (I) | 005 (F) | `EjecucionService.registroDeOrden / consumosDeActivo` | Datos de ejemplo con registros y consumos; pruebas con Mockito hasta que 005 esté en `main` |
-| D9 | 007 (I) | 006 (F) | `AveriasService.abiertasDeActivo / deActivoEnPeriodo` | Igual que D8 |
+| D8 | 007 (I) | 005 (F) | Registros de ejecución y consumos (tablas comunes) | **Sin llamada a servicios de 005** (B1 de spec-007): 007 los lee con consultas propias de solo lectura en `indicadores.historico`; solo depende de que 005 guarde los datos como fija `data-model.md` (E2 de spec-007) |
+| D9 | 007 (I) | 006 (F) | Averías (tabla común) | Igual que D8: sin llamada a `AveriasService`; «avería abierta» = `estado = ABIERTA` (E3 de spec-007) |
 | D10 | 003 (I) | 006 (F) | Las correctivas cuentan en la carga | Solo lee `OrdenTrabajo` (tabla común); los datos de ejemplo ya tienen correctivas |
 
 Reglas para las dependencias:

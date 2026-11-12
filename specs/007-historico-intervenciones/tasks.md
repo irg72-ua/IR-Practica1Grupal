@@ -367,17 +367,28 @@ toca.
   `EjecucionService.registroDeOrden`/`consumosDeActivo` ni `AveriasService.abiertasDeActivo`/
   `deActivoEnPeriodo`. Si rechaza alguno, ajustar antes el código y las pruebas afectados y
   anotar la decisión en `plan.md`.
-- [ ] T035 Aplicar los cambios aceptados en la base común:
+  - **Abierta (2026-11-12)**: Francisco aún no ha contestado al aviso. Por decisión de Izan, para
+    integrar todo en `main`, B1–B5 se aplican sin esperar (T035–T037) con la **aceptación de Francisco pendiente de confirmar**.
+    Si Francisco rechaza alguno, se ajusta con un commit nuevo (código, pruebas y base común).
+- [X] T035 Aplicar los cambios aceptados en la base común:
   - B1 en `specs/000-base-comun/contracts/servicios-entre-modulos.md`, en la columna «Lo usa»
     de las cuatro filas;
   - B1 en `specs/000-base-comun/plan.md` (D8, D9);
   - B2–B5 en `specs/000-base-comun/contracts/07-historico.md`.
-- [ ] T036 Registrar los cambios en `memoria/cambios-base-comun-izan.md`: qué cambia, por qué
+  - **Hecho (2026-11-12)**: B1 en las filas de `abiertasDeActivo`/`deActivoEnPeriodo`,
+    `registroDeOrden` y `consumosDeActivo` (con una nota) y en D8/D9 del `plan.md` común; B2–B5
+    en `contracts/07-historico.md` (apartados «Filtros», «Resumen», «Activos de baja»,
+    `ActivoHistorico` y «Canceladas»). El código ya los seguía: no se toca.
+- [X] T036 Registrar los cambios en `memoria/cambios-base-comun-izan.md`: qué cambia, por qué
   (clarify Q1, Q2, Q3 y Q5 de spec-007), a quién afecta (B1 a spec-005, 006 y 008) y la fecha
   del acuerdo. Marcar B1–B5 como aplicados en `memoria/02-clarify-spec-007.md` y en `plan.md`.
-- [ ] T037 Hacer un **commit aparte de base común** («base común: … de spec-007») que vaya
+  - **Hecho (2026-11-12)**, con «aceptación de Francisco pendiente de confirmar» en lugar de la fecha del acuerdo.
+- [X] T037 Hacer un **commit aparte de base común** («base común: … de spec-007») que vaya
   **después** del commit de spec-007 (T033), como en spec-002 y spec-003. Así cada commit
   compila. Después, push y PR de `spec-007` a `main` con los dos commits, revisada por Francisco.
+  - **Hecho (2026-11-12)**: commit de base común después de `5e1d2e2` y push. La PR se abre
+    después de `git merge main` (con spec-004 y spec-005), con la revisión de Francisco a
+    posteriori.
 
 ---
 
@@ -401,7 +412,7 @@ Responsable: **Izan Ruzafa**; revisión: **Francisco Torres**.
     anteriores: `OrdenesPagina.jsx` de spec-003 y `AuthContext`).
   En las pasadas del frontend de esta fase no ha salido ningún error `window is not defined` de
   `modulos/activos`.
-- **Pendientes**: T034–T037 (Fase 8, acuerdo con Francisco). T029–T033 se cerraron el
+- **Pendientes**: T034 (acuerdo con Francisco; B1–B5 ya aplicados, T035–T037). T029–T033 se cerraron el
   2026-11-12 (T030 sin recorrido en el navegador, por decisión de Izan).
 - **Desviaciones respecto al plan** (sin efecto en contratos ni base común):
   - Los records de respuesta están en `HI/servicio/HistoricoDtos.java` y no en `HI/web/`:

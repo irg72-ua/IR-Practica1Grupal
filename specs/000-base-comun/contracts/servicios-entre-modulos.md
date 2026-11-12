@@ -34,10 +34,15 @@ usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ← indica
 | `OrdenesService.marcarCompletada(Long id)` (409 si no EN_CURSO) | ordenes | 003 (I) | **005 (F)** | HU-05-CA2 |
 | `OrdenesService.cerradasDeActivo(Long activoId, filtros, Pageable)` | ordenes | 003 (I) | 007 | Histórico |
 | `AveriasService.resolverPorOrden(Long ordenId, LocalDateTime fin)` (+ activo a OPERATIVO si no quedan abiertas) | averias | 006 (F) | 005 | HU-05-CA11 |
-| `AveriasService.abiertasDeActivo(Long activoId)` y `deActivoEnPeriodo(...)` | averias | 006 (F) | **007 (I)**, 008 | Histórico, indicadores |
+| `AveriasService.abiertasDeActivo(Long activoId)` y `deActivoEnPeriodo(...)` | averias | 006 (F) | 008 (si los quiere; 007 ya no, B1 de spec-007) | Indicadores |
 | `AveriasService.averiasEnPeriodo(LocalDate desde, LocalDate hasta, Long plantaId)` | averias | 006 (F) | 008 | MTBF/MTTR |
-| `EjecucionService.registroDeOrden(Long ordenId): Optional<RegistroEjecucion>` | ejecucion | 005 (F) | **007 (I)** | Detalle de intervención |
-| `EjecucionService.consumosDeActivo(Long activoId, LocalDate desde, LocalDate hasta)` | ejecucion | 005 (F) | **007 (I)** | Top 3 repuestos (HU-07-CA11) |
+| `EjecucionService.registroDeOrden(Long ordenId): Optional<RegistroEjecucion>` | ejecucion | 005 (F) | — (007 ya no, B1 de spec-007) | Uso interno de 005 |
+| `EjecucionService.consumosDeActivo(Long activoId, LocalDate desde, LocalDate hasta)` | ejecucion | 005 (F) | — (007 ya no, B1 de spec-007) | Uso interno de 005 |
+
+**B1 de spec-007 (2026-11-12)**: el histórico (`indicadores.historico`) lee los registros de
+ejecución, los resultados del checklist, los consumos y las averías abiertas con **consultas
+propias de solo lectura** sobre las entidades comunes (research R2 y R3), sin usar repositorios
+de otros módulos. Por eso las tres filas anteriores ya no tienen a 007 como consumidor.
 
 En **negrita**, el consumidor es del otro integrante: son las dependencias que hay que
 vigilar (ver `plan.md` §«Dependencias entre specs»).
