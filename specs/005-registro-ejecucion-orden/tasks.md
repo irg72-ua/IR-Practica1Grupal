@@ -42,7 +42,7 @@ tolera sus `UnsupportedOperationException` solo en los efectos secundarios (plan
 
 ## Fase 1: Preparación
 
-- [ ] T001 Confirmar en `main` la existencia de `BE/ejecucion/` (módulo, `EjecucionService`
+- [X] T001 Confirmar en `main` la existencia de `BE/ejecucion/` (módulo, `EjecucionService`
   con firmas de Fase 0 y entidades `RegistroEjecucion`/`ConsumoRepuesto` en V1) y de las
   rutas del menú; crear la rama `spec-005`
 
@@ -51,11 +51,11 @@ tolera sus `UnsupportedOperationException` solo en los efectos secundarios (plan
 **Prueba independiente**: la compilación y `ArquitecturaModularTest` siguen en verde tras
 añadir repositorios y DTO del módulo.
 
-- [ ] T002 [P] Crear `BE/ejecucion/repositorio/RegistroEjecucionRepository.java` (1:1 por
+- [X] T002 [P] Crear `BE/ejecucion/repositorio/RegistroEjecucionRepository.java` (1:1 por
   orden) y `BE/ejecucion/repositorio/ConsumoRepuestoRepository.java`
-- [ ] T003 [P] Crear `BE/ejecucion/web/EjecucionDto.java` y `BE/ejecucion/web/ConsumoDto.java`
+- [X] T003 [P] Crear `BE/ejecucion/web/EjecucionDto.java` y `BE/ejecucion/web/ConsumoDto.java`
   (records, formas exactas de `contracts/05`)
-- [ ] T004 [P] Pruebas de seguridad de la clase (patrón `HU-05-CA12`/`CA13` parciales):
+- [X] T004 [P] Pruebas de seguridad de la clase (patrón `HU-05-CA12`/`CA13` parciales):
   sin sesión → 401 y rol no TECNICO → 403 en `GET /api/ejecuciones/{ordenId}` (en
   `BT/ejecucion/EjecucionTest.java`)
 
@@ -66,31 +66,31 @@ indicar 90 minutos y cerrarla.
 
 ### Pruebas del Escenario 1 (escribir primero; deben FALLAR)
 
-- [ ] T005 [P] Prueba **HU-05-CA1**: `POST .../inicio` → 201, orden EN_CURSO, `inicio` = ahora
+- [X] T005 [P] Prueba **HU-05-CA1**: `POST .../inicio` → 201, orden EN_CURSO, `inicio` = ahora
   (Clock fijo)
-- [ ] T006 [P] Prueba **HU-05-CA2**: marcar todos los puntos y cerrar con 90 minutos →
+- [X] T006 [P] Prueba **HU-05-CA2**: marcar todos los puntos y cerrar con 90 minutos →
   COMPLETADA con `fin`, `minutosEmpleados` y resultados por punto
-- [ ] T007 [P] Prueba **HU-05-CA3**: cierre con un punto crítico sin «hecho» → 400 con las
+- [X] T007 [P] Prueba **HU-05-CA3**: cierre con un punto crítico sin «hecho» → 400 con las
   posiciones en `campos`
-- [ ] T008 [P] Prueba **HU-05-CA4**: `NO_APLICA` sin observación y `NO_APLICA` en punto
+- [X] T008 [P] Prueba **HU-05-CA4**: `NO_APLICA` sin observación y `NO_APLICA` en punto
   crítico → 400 en ambos casos
-- [ ] T009 [P] Prueba **HU-05-CA5**: cierre con minutos 0 y negativos → 400; más del triple
+- [X] T009 [P] Prueba **HU-05-CA5**: cierre con minutos 0 y negativos → 400; más del triple
   del estimado sin `confirmarExceso` → 400 `CONFIRMACION_REQUERIDA`; con `confirmarExceso`
   → 200
-- [ ] T010 Prueba **HU-05-CA13/CA14**: iniciar una orden no PENDIENTE → 409; cerrar una
+- [X] T010 Prueba **HU-05-CA13/CA14**: iniciar una orden no PENDIENTE → 409; cerrar una
   PENDIENTE → 409 «iníciela antes»; operar sobre una COMPLETADA → 409
-- [ ] T011 [P] Prueba **HU-05-CA12**: sesión de otro técnico → 403 en inicio, puntos y cierre
+- [X] T011 [P] Prueba **HU-05-CA12**: sesión de otro técnico → 403 en inicio, puntos y cierre
 
 ### Implementación del Escenario 1
 
-- [ ] T012 Implementar en `BE/ejecucion/servicio/EjecucionService.java` `inicio`: crea
+- [X] T012 Implementar en `BE/ejecucion/servicio/EjecucionService.java` `inicio`: crea
   `RegistroEjecucion` (inicio = `Clock`, `tecnicoNombre` copiado) y llama a
   `OrdenesService.marcarEnCurso`
-- [ ] T013 Implementar puntos de checklist (`PUT`/`DELETE .../puntos/{posicion}`) con las
+- [X] T013 Implementar puntos de checklist (`PUT`/`DELETE .../puntos/{posicion}`) con las
   validaciones de `NO_APLICA` (HU-05-CA4) y estado EN_CURSO
-- [ ] T014 Implementar el cierre transaccional (validaciones CA2/CA3/CA5/CA14, exceso de
+- [X] T014 Implementar el cierre transaccional (validaciones CA2/CA3/CA5/CA14, exceso de
   tiempo, `marcarCompletada`) sin los efectos sobre plan/avería (siguiente punto de control)
-- [ ] T015 Crear `BE/ejecucion/web/EjecucionController.java` con las 7 rutas de
+- [X] T015 Crear `BE/ejecucion/web/EjecucionController.java` con las 7 rutas de
   `contracts/05`, `@PreAuthorize("hasRole('TECNICO')")` de clase y mapeo de errores
   (400/403/404/409)
 
@@ -101,12 +101,12 @@ indicar 90 minutos y cerrarla.
 
 ## Fase 4: Escenario 1 (cont.) — Repuestos utilizados (P1)
 
-- [ ] T016 [P] Prueba **HU-05-CA6**: consumo registrado con repuesto, cantidad y unidad
-- [ ] T017 [P] Prueba **HU-05-CA7**: cantidad 0, negativa y no numérica → 400
-- [ ] T018 [P] Prueba **HU-05-CA8**: repuesto no vinculado al activo → 400
-- [ ] T019 [P] Prueba **HU-05-CA9**: `DELETE .../consumos/{id}` elimina el consumo (404 si no
+- [X] T016 [P] Prueba **HU-05-CA6**: consumo registrado con repuesto, cantidad y unidad
+- [X] T017 [P] Prueba **HU-05-CA7**: cantidad 0, negativa y no numérica → 400
+- [X] T018 [P] Prueba **HU-05-CA8**: repuesto no vinculado al activo → 400
+- [X] T019 [P] Prueba **HU-05-CA9**: `DELETE .../consumos/{id}` elimina el consumo (404 si no
   existe)
-- [ ] T020 Implementar consumos en `EjecucionService` (`POST`/`DELETE`) validando
+- [X] T020 Implementar consumos en `EjecucionService` (`POST`/`DELETE`) validando
   `ActivosService.repuestoVinculado` (mock en pruebas hasta spec-001)
 
 **Punto de control**: consumos funcionales; pruebas CA6–CA9 en verde.
@@ -115,27 +115,27 @@ indicar 90 minutos y cerrarla.
 
 ## Fase 5: Escenario 2 — Efectos del cierre (P2)
 
-- [ ] T021 [P] Prueba **HU-05-CA10**: al cerrar una preventiva, `PlanesService.
+- [X] T021 [P] Prueba **HU-05-CA10**: al cerrar una preventiva, `PlanesService.
   registrarEjecucion` se llama con la fecha de fin y las horas del activo; con `lecturaHoras`,
   también `LecturasContadorService.registrar` (ambos mockeados hasta spec-002)
-- [ ] T022 [P] Prueba **HU-05-CA11**: al cerrar una correctiva, `AveriasService.
+- [X] T022 [P] Prueba **HU-05-CA11**: al cerrar una correctiva, `AveriasService.
   resolverPorOrden(ordenId, fin)` recibe la hora de fin (mock hasta spec-006)
-- [ ] T023 Completar en `EjecucionService.cerrar` los efectos del cierre (preventiva → plan +
+- [X] T023 Completar en `EjecucionService.cerrar` los efectos del cierre (preventiva → plan +
   lectura opcional; correctiva → avería) con tolerancia documentada a los stubs pendientes
 
 ## Fase 6: Frontend (Escenarios 1 y 2)
 
-- [ ] T024 [P] Crear `FE/api/ejecucion.js` (`getEjecucion`, `iniciarEjecucion`,
+- [X] T024 [P] Crear `FE/api/ejecucion.js` (`getEjecucion`, `iniciarEjecucion`,
   `marcarPunto`, `desmarcarPunto`, `addConsumo`, `removeConsumo`, `cerrarEjecucion`) sobre
   `FE/api/cliente.js`
-- [ ] T025 Crear `FE/modulos/ejecucion/EjecucionOrdenPagina.jsx`: cabecera, checklist con
+- [X] T025 Crear `FE/modulos/ejecucion/EjecucionOrdenPagina.jsx`: cabecera, checklist con
   HECHO / NO_APLICA (modal de observación), consumos (selector de repuestos del activo,
   quitar), y cierre (minutos, observaciones, lectura de horas si plan HORAS, confirmación si
   > 3× estimado)
-- [ ] T026 [P] Crear `FE/modulos/ejecucion/EjecucionOrdenPagina.test.jsx` (Vitest + Testing
+- [X] T026 [P] Crear `FE/modulos/ejecucion/EjecucionOrdenPagina.test.jsx` (Vitest + Testing
   Library, mock del cliente): iniciar, marcar punto, añadir/quitar consumo y cerrar con
   errores 400/409 visibles
-- [ ] T027 En `FE/App.jsx`, añadir la ruta `/ejecucion/ordenes/:id` →
+- [X] T027 En `FE/App.jsx`, añadir la ruta `/ejecucion/ordenes/:id` →
   `EjecucionOrdenPagina` (con `RutaProtegida` `roles={['TECNICO']}`)
 
 **Punto de control**: recorrido V1–V6 del quickstart en verde; pruebas de componente en verde.
@@ -144,11 +144,11 @@ indicar 90 minutos y cerrarla.
 
 ## Fase 7: Cierre y validación
 
-- [ ] T028 Comprobar que ninguna operación modifica órdenes cerradas ni permite ejecutar
+- [X] T028 Comprobar que ninguna operación modifica órdenes cerradas ni permite ejecutar
   órdenes ajenas (CA12/CA13) y que `UsoRepuestoVerificador.tieneConsumos` sigue coherente
   (el módulo `ejecucion` implementa el verificador de la interfaz de `activos`)
-- [ ] T029 Ejecutar en contenedores el backend completo y el frontend; todo en verde
-- [ ] T030 Recorrer `specs/005-registro-ejecucion-orden/quickstart.md` §3 (V1–V11) en el
+- [X] T029 Ejecutar en contenedores el backend completo y el frontend; todo en verde
+- [ ] T030 **BLOQUEADA por spec-003** (ver Desviaciones D3). Recorrer `specs/005-registro-ejecucion-orden/quickstart.md` §3 (V1–V11) en el
   navegador y anotar desviaciones en la guía o la spec
 - [ ] T031 Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
   de `spec.md` a «Implementado» y abrir PR de `spec-005` → `main` describiendo la
@@ -198,3 +198,44 @@ indicar 90 minutos y cerrarla.
   (avería RESUELTA, `RegistroEjecucion`) sin tocar esta spec.
 - Si `UsoRepuestoVerificador` de `activos` aún devuelve `true` fijo (Fase 0), no hay nada que
   hacer aquí: la interfaz vive en `activos` y se implementa cuando 001 lo permita.
+
+## Desviaciones y decisiones de implementación (2026-11-12)
+
+Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Registro en
+`memoria/04-implement-spec-005.md`.
+
+- **D1 · Orden pruebas/código**: como en spec-004, el servicio se escribió antes que
+  `EjecucionTest`; la regla «escribir primero, deben fallar» no se siguió al pie de la letra.
+  Las 26 pruebas del backend y las 14 del frontend se ejecutaron en verde contra el código ya
+  escrito.
+- **D2 · Dependencias reales y simulacros** (plan, decisión 8): spec-001 y spec-002 ya están
+  en `main`, así que `ActivosService`, `PlanesService` y `LecturasContadorService` son
+  **reales** en las pruebas y el servicio **no tolera** ninguna `UnsupportedOperationException`.
+  Solo se simulan con `@MockitoBean`: `OrdenesService` (spec-003, Izan), con un doble que
+  cumple su contrato (409 si el estado no permite la transición), y `AveriasService` (spec-006).
+- **D3 · BLOQUEO en la pila real**: `OrdenesService.obtener/marcarEnCurso/marcarCompletada`
+  siguen siendo stubs de Fase 0, así que **todas** las rutas `/api/ejecuciones/**` dan 500
+  («Pendiente de spec-003») en `docker compose up` (comprobado en navegador el 2026-11-12).
+  T030 queda bloqueada hasta que spec-003 entre en `main`; entonces se retira el doble de
+  `OrdenesService` de `EjecucionTest` y se recorre el quickstart. El cierre de correctivas
+  necesita además `AveriasService.resolverPorOrden` (spec-006).
+- **D4 · Repuesto vinculado**: se valida con `ActivosService.repuestosDe(activoId)` (equivale
+  a `repuestoVinculado` y además devuelve la entidad `Repuesto` sin usar `RepuestoRepository`
+  de otro módulo, principio II).
+- **D5 · Lectura de horas en el formulario** (clarify Q1): el técnico no puede consultar
+  `/api/planes` y ni `OrdenDetalle` (contrato 03) ni `EjecucionDto` (contrato 05) traen la
+  periodicidad del plan. El campo se muestra en **todas las preventivas** con el aviso «solo
+  para planes por horas», y el backend responde 400 (`campos.lecturaHoras`) si la orden no
+  viene de un plan por horas. **Propuesta de base común para Izan**: añadir
+  `planPorHoras: boolean` (o `tipoPeriodicidad`) a `OrdenDetalle` o a `EjecucionDto`.
+- **D6 · Formato de `campos` en el cierre** (HU-05-CA3): una clave `puntos[N]` por punto
+  pendiente, con «Punto crítico sin hacer: …» o «Punto sin marcar: …».
+- **D7 · Exceso de tiempo** (clarify Q3): se pide confirmación solo si los minutos superan
+  **estrictamente** 3 × la duración estimada (con 2 h, 360 min se aceptan y 361 no).
+- **D8 · Servicios públicos del módulo**: además de las 7 rutas se implementan
+  `EjecucionService.registroDeOrden` y `consumosDeActivo` (los usará spec-007) y el
+  `UsoRepuestoVerificador` real (T028): un repuesto con consumos ya no se puede borrar y uno
+  sin consumos sí (antes devolvía siempre `true`).
+- **D9 · Rama apilada**: `spec-004` se fusionó en `spec-005` porque la página usa
+  `GET /api/mis-ordenes/{id}` (plan, decisión 7). La PR de spec-005 solo mostrará sus cambios
+  cuando la de spec-004 esté aprobada.

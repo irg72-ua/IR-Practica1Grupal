@@ -49,6 +49,15 @@ Con sesión de `tecnico1` / `demo1234`:
 | V10 | Cerrar una preventiva cuyo plan es por horas | Pregunta por la lectura de contador; el plan actualiza su próxima intervención | CA10 |
 | V11 | Cerrar una correctiva (p. ej. OT-e tras asignarla) | La avería pasa a RESUELTA con la hora de fin y el activo vuelve a OPERATIVO | CA11 |
 
+### Resultado del recorrido (2026-11-12): bloqueado por spec-003
+
+Pila recién cargada con `main` (spec-001 y spec-002) y spec-004 fusionadas en la rama. Con
+`tecnico1`, «Iniciar» en el detalle de la orden #3 lleva a `/ejecucion/ordenes/3` (la ruta
+existe), pero `GET /api/ejecuciones/3` devuelve **500**: `OrdenesService.obtener` sigue siendo
+el stub de Fase 0 («Pendiente de spec-003», log del backend). V1–V11 se recorrerán cuando
+spec-003 esté en `main`. Hasta entonces, los criterios se verifican con `EjecucionTest` (26
+pruebas) y `EjecucionOrdenPagina.test.jsx` (14 pruebas).
+
 ## 4. Comprobaciones API directas (opcional)
 
 ```powershell
