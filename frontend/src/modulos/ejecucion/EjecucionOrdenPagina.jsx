@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import dayjs from 'dayjs'
 import { Link, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -33,6 +34,7 @@ import {
 // sus respuestas (mensaje y `campos`).
 
 const TEXTO_RESULTADO = { HECHO: 'Hecho', NO_APLICA: 'No aplica' }
+const fechaHora = (valor) => (valor ? dayjs(valor).format('DD/MM/YYYY HH:mm') : '—')
 
 export default function EjecucionOrdenPagina() {
   const { id } = useParams()
@@ -180,7 +182,7 @@ export default function EjecucionOrdenPagina() {
       <Result
         status="success"
         title={`Orden #${orden.id} completada`}
-        subTitle={`Fin: ${ejecucion.fin} · Tiempo empleado: ${ejecucion.minutosEmpleados} min`}
+        subTitle={`Fin: ${fechaHora(ejecucion.fin)} · Tiempo empleado: ${ejecucion.minutosEmpleados} min`}
         extra={<Link to="/mis-ordenes">Volver a mis órdenes</Link>}
       />
     )
@@ -197,7 +199,7 @@ export default function EjecucionOrdenPagina() {
           <Tag color={enCurso ? 'warning' : 'processing'}>{estado.replace('_', ' ')}</Tag>
         </Descriptions.Item>
         <Descriptions.Item label="Duración estimada">{`${orden.duracionEstimadaHoras} h`}</Descriptions.Item>
-        {ejecucion && <Descriptions.Item label="Inicio">{ejecucion.inicio}</Descriptions.Item>}
+        {ejecucion && <Descriptions.Item label="Inicio">{fechaHora(ejecucion.inicio)}</Descriptions.Item>}
         <Descriptions.Item label="Ubicación">
           {`${orden.activo.planta.nombre} › ${orden.activo.linea.nombre} · ${orden.activo.codigo} ${orden.activo.nombre} · ${orden.activo.ubicacion}`}
         </Descriptions.Item>

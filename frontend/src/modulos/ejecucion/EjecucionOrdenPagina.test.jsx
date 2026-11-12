@@ -100,7 +100,7 @@ describe('Ejecución de una orden (HU-05)', () => {
     await user.click(await screen.findByRole('button', { name: 'Iniciar ejecución' }))
 
     expect(iniciarEjecucion).toHaveBeenCalledWith('12')
-    expect(await screen.findByText('2026-03-10T10:00:00')).toBeInTheDocument()
+    expect(await screen.findByText('10/03/2026 10:00')).toBeInTheDocument()
     expect(within(screen.getByTestId('punto-1')).getByRole('button', { name: 'Hecho' })).toBeInTheDocument()
   })
 
@@ -247,7 +247,7 @@ describe('Ejecución de una orden (HU-05)', () => {
       })),
     )
     expect(await screen.findByText('Orden #12 completada')).toBeInTheDocument()
-    expect(screen.getByText('Fin: 2026-03-10T11:30:00 · Tiempo empleado: 90 min')).toBeInTheDocument()
+    expect(screen.getByText('Fin: 10/03/2026 11:30 · Tiempo empleado: 90 min')).toBeInTheDocument()
   })
 
   it('HU-05-CA10: una preventiva ofrece la lectura del contador y una correctiva no', async () => {
