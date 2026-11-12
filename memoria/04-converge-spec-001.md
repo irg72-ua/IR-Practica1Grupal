@@ -120,3 +120,18 @@ usuario) y T047 con el commit, el push y la fusión en `main` (2026-10-29). Prue
 1. ~~Comprobaciones N1–N10~~ hechas por el usuario: todo correcto.
 2. ~~`/speckit-implement` para T048–T050~~ hecho el 2026-10-29.
 3. ~~Commit, push y fusión~~ hechos el 2026-10-29 (base común en commit propio).
+
+## 7. Nota posterior: errores no controlados de las pruebas del frontend (2026-11-12, T051)
+
+Tras fusionar spec-003, `frontend-test` daba 53/53 pero salía a veces con exit 1 por
+`ReferenceError: window is not defined`, que se atribuía a `FormularioActivo.test.jsx` y
+`LecturasActivo.test.jsx`. Causa: los avisos `message` de Ant Design viven en una raíz de React
+que no desmonta `cleanup()` y se cierran con un temporizador de 3 s que se dispara con jsdom ya
+desmontado. Corrección en las pruebas de `modulos/activos`: `cerrarMensajes()` en `afterEach`
+(definido en `entornoPruebas.js`) y esperas al estado final de cada prueba. Rama
+`spec-001-pruebas-intermitentes` (tarea T051).
+
+| Medición (Docker, `docker compose --profile test run --rm frontend-test`) | Pasadas con exit 1 |
+|---|---|
+| Antes | 2 de 8 (en la sesión de la fusión de spec-003, 3 de 4) |
+| Después | 0 de 10 (53/53 en todas; backend 131/131) |

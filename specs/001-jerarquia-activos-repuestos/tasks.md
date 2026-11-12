@@ -408,3 +408,40 @@ Responsable de las tres: **Izan Ruzafa**; revisión: **Francisco Torres** (T049,
   Compresor lo usan 3 activos (TST-01 de V1 también es Compresor), y en V15 vincular TST-R a un
   activo operativo (p. ej. CNV-02), porque TST-01 queda de baja en V7, según plan: Validación
   (partial)
+
+---
+
+## Fase 10: Pruebas del frontend sin errores no controlados (2026-11-12)
+
+Añadida tras fusionar spec-003 en `main`: las 53 pruebas del frontend pasaban, pero Vitest
+capturaba de forma intermitente `ReferenceError: window is not defined` (desde
+`performWorkOnRootViaSchedulerTask` de React) atribuido a `FE/modulos/activos/FormularioActivo.test.jsx`
+y `LecturasActivo.test.jsx`, y `docker compose --profile test run --rm frontend-test` salía con
+código 1. Rama `spec-001-pruebas-intermitentes`. Responsable: **Izan Ruzafa**; revisor:
+**Francisco Torres**.
+
+- [X] T051 Eliminar los errores no controlados intermitentes de las pruebas de `FE/modulos/activos/`
+  - **Causa**: `message.*` de Ant Design (avisos de éxito, error y `avisos` del servidor) se pinta
+    en una raíz de React propia que `cleanup()` de Testing Library no desmonta, y cada aviso se
+    cierra solo con un temporizador de 3 s. Si el fichero de pruebas termina antes de esos 3 s, el
+    cierre programa un render que se ejecuta con jsdom ya desmontado. Por eso es intermitente:
+    depende de lo que tarde cada fichero con todos los workers en paralelo.
+  - **Corrección** (solo en ficheros del módulo `activos`; componentes sin cambios):
+    - `entornoPruebas.js`: nuevo `cerrarMensajes()`, que si hay avisos los cierra con
+      `message.destroy()` dentro de `act` y espera a que la lista `.ant-message` desaparezca del
+      DOM. Como jsdom aplica las clases de animación pero nunca emite `transitionend`, se emite a
+      mano sobre los avisos en su animación de salida (lo que haría el navegador).
+    - `afterEach(cerrarMensajes)` en `FormularioActivo`, `LecturasActivo`, `ArbolActivosPagina` y
+      `RepuestosPagina.test.jsx` (las cuatro muestran avisos).
+    - Esperas al estado final de cada prueba: recargas simuladas (`lecturas`, `detalleActivo`,
+      `repuestos`) y avisos de éxito no comprobados («Activo dado de baja.», «Repuesto RD-6204
+      eliminado.»), y la carga inicial de lecturas en CA6 y en la prueba del activo de baja.
+    - Sin `dangerouslyIgnoreUnhandledErrors`, `onUnhandledError`, consola silenciada ni tiempos de
+      espera mayores. No se tocan `test/setup.js`, `App.jsx`, `vite.config.js`, `Layout` ni el tema.
+  - **Cifras (Docker)**:
+    - antes: 2 de 8 pasadas con exit 1 (1 error cada una, de `FormularioActivo.test.jsx`); en la
+      sesión de la fusión de spec-003 fueron 3 de 4;
+    - después: 0 de 10 pasadas con exit 1 (53/53 en todas), sin avisos `act` nuevos (4, los de
+      `Layout.test.jsx`, como antes); backend 131/131; `oxlint` sin avisos en `modulos/activos`.
+  - **Aviso**: los módulos `planes` y `ordenes` también usan `message` en sus pruebas; no han dado
+    errores en las 10 pasadas, pero el mismo `cerrarMensajes()` les serviría si aparecieran.

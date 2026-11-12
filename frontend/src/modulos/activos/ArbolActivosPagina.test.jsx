@@ -1,4 +1,4 @@
-import './entornoPruebas.js'
+import { cerrarMensajes } from './entornoPruebas.js'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -37,6 +37,9 @@ const detalle = (estado) => ({
 })
 
 const comoRol = (rol) => vi.mocked(useAuth).mockReturnValue({ usuario: { id: 1, username: 'x', rol } })
+
+// Cierra los avisos de antd antes de que acabe cada prueba (ver entornoPruebas.js).
+afterEach(cerrarMensajes)
 
 describe('Árbol de activos', () => {
   beforeEach(() => {
@@ -126,12 +129,16 @@ describe('Ficha del activo', () => {
     })
     const alCambiar = vi.fn()
     render(<FichaActivo activoId={1} esAdmin alCerrar={vi.fn()} alCambiar={alCambiar} />)
+    const cargas = vi.mocked(api.detalleActivo).mock.calls.length
     await userEvent.click(await screen.findByRole('button', { name: 'Retirar' }))
     const botones = await screen.findAllByRole('button', { name: 'Retirar' })
     await userEvent.click(botones[botones.length - 1])
     expect(await screen.findByText(/2 orden\(es\) abierta\(s\)/)).toBeInTheDocument()
     expect(api.retirarActivo).toHaveBeenCalledWith(1)
     expect(alCambiar).toHaveBeenCalled()
+    // Espera al aviso de éxito y a la recarga de la ficha (última actualización de la prueba).
+    expect(await screen.findByText('Activo dado de baja.')).toBeInTheDocument()
+    await waitFor(() => expect(api.detalleActivo).toHaveBeenCalledTimes(cargas + 1))
   })
 
   it('HU-01-CA14: un usuario que no es administrador ve la ficha sin acciones', async () => {

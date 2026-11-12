@@ -1,5 +1,5 @@
-import './entornoPruebas.js'
-import { render, screen } from '@testing-library/react'
+import { cerrarMensajes } from './entornoPruebas.js'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import RepuestosPagina from './RepuestosPagina.jsx'
@@ -22,6 +22,9 @@ describe('Catálogo de repuestos', () => {
   beforeEach(() => {
     vi.mocked(api.repuestos).mockResolvedValue([RD])
   })
+
+  // Cierra los avisos de antd antes de que acabe la prueba (ver entornoPruebas.js).
+  afterEach(cerrarMensajes)
 
   it('HU-01-CA11: un código repetido muestra el error del servidor en el campo código', async () => {
     vi.mocked(api.crearRepuesto).mockRejectedValue(
@@ -50,8 +53,12 @@ describe('Catálogo de repuestos', () => {
       activosAfectados: 2,
       avisos: ['Se ha quitado el repuesto de 2 activo(s).'],
     })
+    const cargas = vi.mocked(api.repuestos).mock.calls.length
     await eliminarRD()
     expect(await screen.findByText('Se ha quitado el repuesto de 2 activo(s).')).toBeInTheDocument()
     expect(api.borrarRepuesto).toHaveBeenCalledWith(1)
+    // Espera al aviso de éxito y a la recarga del catálogo (última actualización de la prueba).
+    expect(await screen.findByText('Repuesto RD-6204 eliminado.')).toBeInTheDocument()
+    await waitFor(() => expect(api.repuestos).toHaveBeenCalledTimes(cargas + 2))
   })
 })
