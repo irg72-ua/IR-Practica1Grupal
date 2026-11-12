@@ -6,6 +6,11 @@ import RutaProtegida from './auth/RutaProtegida.jsx'
 import Layout from './componentes/Layout.jsx'
 import PaginaDeOpcion from './componentes/PaginaDeOpcion.jsx'
 import { OPCIONES_MENU, rutaInicial } from './componentes/menu.js'
+import MisOrdenesPagina from './modulos/mis-ordenes/MisOrdenesPagina.jsx'
+import MisOrdenDetalle from './modulos/mis-ordenes/MisOrdenDetalle.jsx'
+
+// Rutas ya implementadas por su spec (dejan de usar PaginaPendiente).
+const RUTAS_IMPLEMENTADAS = new Set(['/mis-ordenes'])
 
 // Lleva a cada usuario a la primera opción de su rol.
 function Inicio() {
@@ -27,7 +32,23 @@ export default function App() {
             </RutaProtegida>
           }
         >
-          {OPCIONES_MENU.map((opcion) => (
+          <Route
+            path="/mis-ordenes"
+            element={
+              <RutaProtegida roles={['TECNICO']}>
+                <MisOrdenesPagina />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/mis-ordenes/:id"
+            element={
+              <RutaProtegida roles={['TECNICO']}>
+                <MisOrdenDetalle />
+              </RutaProtegida>
+            }
+          />
+          {OPCIONES_MENU.filter((opcion) => !RUTAS_IMPLEMENTADAS.has(opcion.ruta)).map((opcion) => (
             <Route
               key={opcion.ruta}
               path={opcion.ruta}
