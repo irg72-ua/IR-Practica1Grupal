@@ -30,7 +30,7 @@ usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ← indica
 | `ChecklistService.checklistVigente(Long tipoActivoId): List<ChecklistItem>` | planes | 002 (I) | 003 | Copia en la orden |
 | `OrdenesService.crearCorrectiva(Averia a): OrdenTrabajo` | ordenes | 003 (I) | **006 (F)** | HU-06-CA2 |
 | `OrdenesService.obtener(Long id): OrdenTrabajo` | ordenes | 003 (I) | 005, 007 | Lectura |
-| `OrdenesService.marcarEnCurso(Long id)` (409 si no PENDIENTE) | ordenes | 003 (I) | **005 (F)** | HU-05-CA1 |
+| `OrdenesService.marcarEnCurso(Long id)` (409 si no PENDIENTE; 409 si el activo está DE_BAJA: una pendiente de un activo de baja solo se cancela, HU-03-CA22) | ordenes | 003 (I) | **005 (F)** | HU-05-CA1 |
 | `OrdenesService.marcarCompletada(Long id)` (409 si no EN_CURSO) | ordenes | 003 (I) | **005 (F)** | HU-05-CA2 |
 | `OrdenesService.cerradasDeActivo(Long activoId, filtros, Pageable)` | ordenes | 003 (I) | 007 | Histórico |
 | `AveriasService.resolverPorOrden(Long ordenId, LocalDateTime fin)` (+ activo a OPERATIVO si no quedan abiertas) | averias | 006 (F) | 005 | HU-05-CA11 |

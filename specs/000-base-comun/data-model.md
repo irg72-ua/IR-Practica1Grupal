@@ -201,8 +201,8 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 | descripcion | String(255) | Obl. (del plan o de la avería) |
 | prioridad | Prioridad | Obl.: `CRITICA`, `ALTA`, `MEDIA`, `BAJA` |
 | fechaProgramada | LocalDate | Obl. |
-| duracionEstimadaHoras | BigDecimal | Obl., > 0 (correctivas: valor por defecto 2 h, editable por el planificador) |
-| tecnico | Usuario | Nulo = sin asignar. Si no es nulo, debe tener rol `TECNICO` y estar activo |
+| duracionEstimadaHoras | BigDecimal | Obl., > 0 y ≤ 40, con 2 decimales como máximo (correctivas: valor por defecto 2 h, editable por el planificador) (HU-03-CA10/CA18) |
+| tecnico | Usuario | Nulo = sin asignar. **Al asignarlo** (generación o reajuste) debe tener rol `TECNICO` y estar activo; si después se desactiva, sus órdenes ya asignadas conservan el técnico |
 | estado | EstadoOrden | Obl.: `PENDIENTE`, `EN_CURSO`, `COMPLETADA`, `CANCELADA` |
 | motivoCancelacion | String(255) | Obl. si CANCELADA |
 | fechaCreacion | LocalDateTime | Obl. |
@@ -223,8 +223,17 @@ BAJA.
 
 **Valores calculados**: `retrasada = estado ∈ {PENDIENTE, EN_CURSO} ∧ fechaProgramada < hoy`
 (spec-004). **Carga** de un técnico en una semana = suma de `duracionEstimadaHoras` de sus
-órdenes PENDIENTE o EN_CURSO (preventivas y correctivas) con `fechaProgramada` en esa semana
-(lunes–domingo); ocupación = carga ÷ `capacidadSemanalHoras` (spec-003).
+órdenes EN_CURSO y de sus PENDIENTE cuyo activo **no** está `DE_BAJA` (preventivas y
+correctivas) con `fechaProgramada` en esa semana (lunes–domingo); ocupación = carga ÷
+`capacidadSemanalHoras` (spec-003, HU-03-CA6/CA22). `activoDeBaja = activo.estado == DE_BAJA`
+(calculado): una orden PENDIENTE de un activo de baja solo se puede cancelar.
+
+**Asignación automática** (spec-003, HU-03-CA5 y CA15–CA17): cada orden generada se asigna al
+técnico activo con menor ocupación en la semana de su `fechaProgramada`; si empatan, al de menos
+órdenes en esa semana y, después, por orden alfabético del nombre. Si todos superarían el
+100 %, se asigna igualmente al menos ocupado con un aviso de sobrecarga; sin técnicos activos,
+queda sin asignar con aviso. Las órdenes de una misma ejecución se asignan una a una, sumando
+cada una a la carga antes de asignar la siguiente.
 
 **Transiciones de estado de la orden**:
 
@@ -236,9 +245,9 @@ PENDIENTE ──iniciar (técnico asignado, spec-005)──▶ EN_CURSO ──ce
 
 | Operación | Estados permitidos | Si no, | Spec |
 |---|---|---|---|
-| Reasignar técnico / cambiar fecha | PENDIENTE | 409 | 003 |
+| Reasignar técnico / cambiar fecha / cambiar duración | PENDIENTE y activo no `DE_BAJA` | 409 | 003 |
 | Cancelar | PENDIENTE | 409 | 003 |
-| Iniciar | PENDIENTE con técnico = usuario actual | 409 / 403 | 005 |
+| Iniciar | PENDIENTE con técnico = usuario actual y activo no `DE_BAJA` | 409 / 403 | 005 |
 | Marcar checklist, consumos | EN_CURSO | 409 | 005 |
 | Cerrar | EN_CURSO | 409 («iníciela antes» si PENDIENTE) | 005 |
 
