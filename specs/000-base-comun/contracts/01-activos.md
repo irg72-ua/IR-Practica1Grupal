@@ -24,8 +24,9 @@ ADMIN = `ADMIN_DATOS_MAESTROS`; PLAN = `PLANIFICADOR`; TEC = `TECNICO`.
 | `GET /api/activos?texto=&incluirBaja=false&lineaId=` | autenticado | → `[ActivoResumen]` (búsqueda por código o nombre; la usan 006 y 007) | | |
 | `GET /api/activos/{id}` | autenticado | → `ActivoDetalle` | 404 | CA4, CA10, CA14 |
 | `POST /api/activos` | ADMIN | `{codigo, nombre, tipoId, lineaId, ubicacion}` → 201 | 400 `campos`, 409 código existe | CA1–CA3 |
-| `PUT /api/activos/{id}` | ADMIN | `{nombre, tipoId, lineaId, ubicacion}` → 200 | 400, 404, 409 si de baja | CA4 |
-| `DELETE /api/activos/{id}` | ADMIN | → 200 `{resultado: "BORRADO" \| "DADO_DE_BAJA"}` | 404 | CA6, CA7 |
+| `PUT /api/activos/{id}` | ADMIN | `{nombre, tipoId, lineaId, ubicacion}` → 200 `ActivoDetalle` (+ `avisos` si cambia el tipo y tiene planes activos) | 400, 404, 409 si de baja | CA4, CA15 |
+| `DELETE /api/activos/{id}` | ADMIN | → 200 `{resultado: "BORRADO" \| "DADO_DE_BAJA", avisos}` (`avisos` con las órdenes abiertas que quedan) | 404, 409 si ya está de baja | CA6, CA7 |
+| `POST /api/activos/{id}/reactivacion` | ADMIN | → 200 `ActivoDetalle` (estado OPERATIVO, `fechaBaja` nula) | 404, 409 si no está de baja | CA16 |
 
 `ActivoResumen` = `{id, codigo, nombre, tipo:{id,nombre}, estado, ubicacion}`.
 `ActivoDetalle` = resumen + `{planta:{id,nombre}, linea:{id,nombre}, horasUso, fechaAlta,
@@ -47,8 +48,9 @@ fechaBaja, repuestos:[RepuestoDto]}`.
 | `GET /api/repuestos` | autenticado | → `[RepuestoDto]` | | |
 | `POST /api/repuestos` | ADMIN | `{codigo, nombre, unidadMedida}` → 201 | 400, 409 código existe | CA11 |
 | `PUT /api/repuestos/{id}` | ADMIN | `{nombre, unidadMedida}` → 200 | 400, 404 | |
-| `PUT /api/activos/{id}/repuestos/{repuestoId}` | ADMIN | → 204 (idempotente: no duplica) | 404 | CA10 |
-| `DELETE /api/activos/{id}/repuestos/{repuestoId}` | ADMIN | → 204 (consumos se conservan) | 404 | CA12 |
+| `DELETE /api/repuestos/{id}` | ADMIN | → 200 `{activosAfectados, avisos}` (también borra sus vínculos con activos) | 404, 409 «tiene consumos» | CA17, CA18 |
+| `PUT /api/activos/{id}/repuestos/{repuestoId}` | ADMIN | → 204 (idempotente: no duplica) | 404, 409 si el activo está de baja | CA10, CA15 |
+| `DELETE /api/activos/{id}/repuestos/{repuestoId}` | ADMIN | → 204 (consumos se conservan) | 404, 409 si el activo está de baja | CA12, CA15 |
 | `GET /api/activos/{id}/repuestos` | autenticado | → `[RepuestoDto]` (los que ofrece 005) | 404 | CA10 |
 
 `RepuestoDto` = `{id, codigo, nombre, unidadMedida}`.
