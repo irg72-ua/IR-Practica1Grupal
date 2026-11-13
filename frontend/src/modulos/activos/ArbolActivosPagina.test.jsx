@@ -1,4 +1,4 @@
-import { cerrarMensajes } from './entornoPruebas.js'
+import './entornoPruebas.js'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -38,8 +38,6 @@ const detalle = (estado) => ({
 
 const comoRol = (rol) => vi.mocked(useAuth).mockReturnValue({ usuario: { id: 1, username: 'x', rol } })
 
-// Cierra los avisos de antd antes de que acabe cada prueba (ver entornoPruebas.js).
-afterEach(cerrarMensajes)
 
 describe('Árbol de activos', () => {
   beforeEach(() => {

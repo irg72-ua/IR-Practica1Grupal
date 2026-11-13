@@ -3,6 +3,30 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-13 · Pruebas del frontend · Limpieza común de avisos (ACEPTADO por Francisco el 2026-11-13)
+
+Rama `frontend-pruebas-mensajes`. Solo se tocan pruebas y su configuración; ningún componente.
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| M1 | `FE/test/setup.js` (común) | Añade `cerrarMensajes()` y un `afterEach` global que primero llama a `cleanup()` de Testing Library y después cierra los avisos `message` de Ant Design: `message.destroy()` en `act`, emite `transitionend` a mano y espera a que `.ant-message` desaparezca. El `cleanup()` explícito hace que el cierre vaya siempre después del desmontaje, sin depender del orden de los `afterEach` de Vitest. El `cleanup()` automático que viene detrás no hace nada | Con las 8 specs en `main`, el frontend salía a veces con exit 1 por `ReferenceError: window is not defined`, aunque pasaran las 121 pruebas. Lo provocaban avisos `message` con su temporizador de 3 s aún vivo cuando se desmontaba jsdom. Es la misma causa que la PR #3 arregló solo en `modulos/activos`, y ahora aparecía en `averias` (006) y `planes` (002) | Todas las pruebas del frontend (Izan y Francisco) |
+| M2 | `FE/modulos/activos/entornoPruebas.js` y 4 pruebas de `activos` (`ArbolActivosPagina`, `FormularioActivo`, `LecturasActivo`, `RepuestosPagina`) | Sale de aquí `cerrarMensajes` y se quitan sus `afterEach` locales, que ya sobran. Las pruebas importan `entornoPruebas.js` solo por `asyncUtilTimeout` y `ResizeObserver` | Evitar tener el mismo código dos veces | Solo spec-001 |
+
+No ha hecho falta añadir esperas al estado final en ninguna prueba.
+
+**Cifras en Docker (`frontend-test`)**:
+
+| Momento | Pasadas | Exit 1 | Origen de `window is not defined` |
+|---|---|---|---|
+| Antes, `main` `ab12630`, sesión anterior | 5 | 3 | `averias/ReportarAveriaPagina.test.jsx` (1 pasada) y `planes/PlanesPagina.test.jsx` (2 pasadas) |
+| Antes, esta rama sin el cambio (`227787a`) | 9 válidas | 1 | `planes/PlanesPagina.test.jsx` |
+| **Después**, con el cambio | 10 (+1 de prueba) | **0** | ninguno; 121/121 en todas |
+
+- La pasada 1 del «antes» de esta rama no cuenta: se editó `setup.js` mientras se ejecutaba,
+  porque el contenedor monta `./frontend` en vivo.
+- Además, con el cambio: backend 231/231 y `oxlint` con 0 errores. Hay 3 avisos que ya estaban
+  antes, en `OrdenesPagina.jsx`, `MisOrdenesPagina.jsx` y `AuthContext.jsx`, que no se han tocado.
+
 ## 2026-11-12 · spec-007 · Clarify (APLICADO; aceptación de Francisco pendiente de confirmar)
 
 Origen: `memoria/02-clarify-spec-007.md` (Q1, Q2, Q3 y Q5; tabla B1–B5). Francisco recibió el
