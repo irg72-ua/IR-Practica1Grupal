@@ -6,7 +6,9 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
+**Estado**: Implementado (2026-11-12; segundo analyze, plan y tareas corregidos el mismo día).
+Backend y frontend en verde en contenedores; quickstart V1–V12 recorrido en navegador; falta la
+revisión del PR por Izan
 
 **Entrada**: narrativa SI-12 (tercer párrafo, «a veces una máquina falla sin previo aviso…») e
 historia HU-06 de `docs/historias.md`.
@@ -161,7 +163,7 @@ el aviso y la orden de prioridad crítica.
 ## Supuestos
 
 - El aviso urgente se entrega dentro de la aplicación (bandeja de avisos); no se envían correos
-  ni SMS. Se confirmará en clarify.
+  ni SMS (confirmado en clarify Q1).
 - La orden correctiva la asigna el planificador desde HU-03 (reajuste de órdenes).
 - Las averías registradas son los «fallos» que usa HU-08 para MTBF y MTTR.
 - Depende de HU-01 (activos) y HU-03 (órdenes).
