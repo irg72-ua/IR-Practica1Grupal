@@ -51,9 +51,6 @@ transacción se deshace (la orden sigue EN_CURSO).
 | F3 | partial | BAJA | quickstart V1 y V6 | Inicio y fin con nanosegundos en la pantalla | T034 |
 | F4 | partial | MEDIA | HU-05-CA11, quickstart V11 | Cierre de correctivas depende de `AveriasService.resolverPorOrden` (spec-006) | T035 (pendiente) |
 
-## 5. Pendiente de acuerdo con Izan (no aplicado)
+## 5. Propuesta pendiente (no aplicada)
 
 - **D5 de `tasks.md`**: propuesta de añadir `planPorHoras` a `OrdenDetalle` o a `EjecucionDto`.
-- **B1 del clarify de spec-007** (`cambios-base-comun-izan.md`): 007 lee registros y consumos con
-  consultas propias, y `EjecucionService.registroDeOrden`/`consumosDeActivo` quedan sin
-  consumidor. Izan lo aplicó a la espera de la aceptación de Francisco; lo tiene que decidir él.

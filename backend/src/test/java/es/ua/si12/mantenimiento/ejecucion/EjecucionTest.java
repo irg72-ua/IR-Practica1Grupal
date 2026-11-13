@@ -4,10 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -31,7 +27,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
@@ -48,8 +43,8 @@ import es.ua.si12.mantenimiento.activos.repositorio.PlantaRepository;
 import es.ua.si12.mantenimiento.activos.repositorio.RepuestoRepository;
 import es.ua.si12.mantenimiento.activos.repositorio.TipoActivoRepository;
 import es.ua.si12.mantenimiento.averias.dominio.Averia;
+import es.ua.si12.mantenimiento.averias.dominio.EstadoAveria;
 import es.ua.si12.mantenimiento.averias.repositorio.AveriaRepository;
-import es.ua.si12.mantenimiento.averias.servicio.AveriasService;
 import es.ua.si12.mantenimiento.comun.Gravedad;
 import es.ua.si12.mantenimiento.comun.Prioridad;
 import es.ua.si12.mantenimiento.comun.error.NoEncontradoException;
@@ -73,8 +68,7 @@ import es.ua.si12.mantenimiento.usuarios.repositorio.UsuarioRepository;
  * HU-05 — ejecución de órdenes (CA1–CA14 de spec-005, contracts/05-ejecucion.md).
  * Reloj fijo: martes 10 de marzo de 2026, 10:00 (Europe/Madrid).
  *
- * <p>Orden, plan, lecturas y activos usan los servicios reales (spec-001, 002 y 003 ya en
- * {@code main}); solo {@link AveriasService} (spec-006, pendiente) se sustituye con Mockito.
+ * <p>Todos los servicios de otros módulos son los reales (spec-001, 002, 003 y 006 en la rama).
  */
 class EjecucionTest extends PruebaIntegracion {
 
@@ -91,8 +85,6 @@ class EjecucionTest extends PruebaIntegracion {
         }
     }
 
-    @MockitoBean
-    private AveriasService servicioAverias;
 
     @Autowired
     private UsuarioRepository usuarios;
@@ -462,18 +454,24 @@ class EjecucionTest extends PruebaIntegracion {
 
         cerrar(orden, "{\"minutosEmpleados\":120}", sesion).andExpect(status().isOk());
 
-        verify(servicioAverias).resolverPorOrden(orden.getId(), AHORA);
+        Averia averia = averias.findById(orden.getAveria().getId()).orElseThrow();
+        assertThat(averia.getEstado()).isEqualTo(EstadoAveria.RESUELTA);
+        assertThat(averia.getFechaResolucion()).isEqualTo(AHORA);
+        assertThat(activos.findById(activo.getId()).orElseThrow().getEstado()).isEqualTo(EstadoActivo.OPERATIVO);
     }
 
     @Test
-    @DisplayName("HU-05-CA11: una preventiva no toca averías y una correctiva no toca planes")
+    @DisplayName("HU-05-CA11: cerrar una preventiva no resuelve las averías abiertas del activo")
     void hu05_ca11_efectosSegunTipo() throws Exception {
+        OrdenTrabajo correctiva = correctiva(EstadoOrden.PENDIENTE);
         OrdenTrabajo preventiva = preventiva(EstadoOrden.PENDIENTE);
         MockHttpSession sesion = entrar("t_ejec");
         iniciar(preventiva, sesion);
         cerrar(preventiva, "{\"minutosEmpleados\":30}", sesion).andExpect(status().isOk());
 
-        verify(servicioAverias, never()).resolverPorOrden(anyLong(), any());
+        assertThat(averias.findById(correctiva.getAveria().getId()).orElseThrow().getEstado())
+                .isEqualTo(EstadoAveria.ABIERTA);
+        assertThat(activos.findById(activo.getId()).orElseThrow().getEstado()).isEqualTo(EstadoActivo.EN_AVERIA);
     }
 
     // ------------------------------------------------------------------ Escenario 4: estados y permisos
@@ -658,6 +656,7 @@ class EjecucionTest extends PruebaIntegracion {
         OrdenTrabajo orden = new OrdenTrabajo(TipoOrden.CORRECTIVA, activo, "Reparar fuga", Prioridad.ALTA,
                 LocalDate.of(2026, 3, 10), new BigDecimal("2.00"), LocalDateTime.of(2026, 3, 9, 8, 5));
         orden.setAveria(averia);
+        activo.setEstado(EstadoActivo.EN_AVERIA); // como lo deja el reporte de la avería (spec-006)
         return guardar(orden, estado);
     }
 

@@ -6,8 +6,9 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23, corregidos el 2026-11-12
-tras el segundo analyze; pendiente de implementar)
+**Estado**: Implementado (2026-11-12; segundo analyze, plan y tareas corregidos el mismo día).
+Backend y frontend en verde en contenedores; quickstart V1–V12 recorrido en navegador; falta la
+revisión del PR por Izan
 
 **Entrada**: narrativa SI-12 (tercer párrafo, «a veces una máquina falla sin previo aviso…») e
 historia HU-06 de `docs/historias.md`.

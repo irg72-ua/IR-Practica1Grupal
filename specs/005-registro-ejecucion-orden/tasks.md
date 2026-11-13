@@ -258,7 +258,7 @@ desbloqueada la T030 (registro en `memoria/05-converge-spec-005.md`). Responsabl
 - [X] T034 Mostrar `inicio` y `fin` con el formato `DD/MM/YYYY HH:mm` de la aplicación (en la
   pila real salían con nanosegundos: «2026-11-12T23:14:25.579026658»). Origen: quickstart V1 y
   V6 (partial)
-- [ ] T035 Recorrer V11 (cierre de una correctiva → avería RESUELTA y activo OPERATIVO) cuando
+- [X] T035 (hecha el 2026-11-12 con spec-006, ver su quickstart V12) Recorrer V11 (cierre de una correctiva → avería RESUELTA y activo OPERATIVO) cuando
   spec-006 implemente `AveriasService.resolverPorOrden`; entonces, retirar también su
   `@MockitoBean` de `EjecucionTest`. Origen: HU-05-CA11 y quickstart V11 (partial). Hoy da 500
   «Pendiente de spec-006» y la transacción se deshace

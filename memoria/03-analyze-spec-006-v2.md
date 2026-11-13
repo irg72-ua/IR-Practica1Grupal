@@ -50,8 +50,8 @@ tarea (sin tarea: CA11 y SC-003) · 1 ambigüedad · 0 duplicados · **4 crític
 ## Decisiones del responsable
 
 - U2: sin longitud mínima de la descripción.
-- U3: insignia de avisos no leídos en el menú (`Layout.jsx`), registrada como cambio de fichero
-  común para Izan.
+- U3: insignia de avisos no leídos en el menú (`Layout.jsx`). **Revisada el 2026-11-13**: el
+  número de no leídos se muestra solo en la bandeja `/avisos`, sin tocar ficheros comunes.
 - Aplicar todas las correcciones antes de `/speckit-implement`.
 
 ## Resultado

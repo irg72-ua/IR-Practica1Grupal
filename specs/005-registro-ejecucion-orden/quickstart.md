@@ -76,7 +76,7 @@ Pila recién cargada (`down -v` + `up --build -d`). En los datos de ejemplo, OT-
 | V8 | Por API: iniciar o cerrar la #1 (completada) → 409 «La orden está cerrada…»; cerrar la #3 (pendiente) → 409 «…iníciela antes de cerrarla.» | OK |
 | V9 | Cerrar sin tiempo → el formulario lo pide; con 30 min y puntos sin marcar → lista de los 3 puntos pendientes (2 críticos) | OK |
 | V10 | Orden #2 (plan por horas), por API: cierre con `lecturaHoras` 2185,5 → `horas_uso` de CMP-02 = 2185,50 y plan con `horas_ultima_ejecucion` = 2185,50 y fecha de hoy | OK |
-| V11 | `tecnico2`, orden #6 (correctiva): el cierre da 500 «Pendiente de spec-006» (`AveriasService.resolverPorOrden`); la transacción se deshace y la orden sigue EN_CURSO | Pendiente de spec-006 (T035) |
+| V11 | `tecnico2`, orden #6 (correctiva): el cierre da 500 «Pendiente de spec-006» (`AveriasService.resolverPorOrden`); la transacción se deshace y la orden sigue EN_CURSO | Pendiente de spec-006 (T035). **Hecho el 2026-11-12** en la rama `spec-006` (su quickstart V12): avería RESUELTA con `fechaResolucion` = fin y activo OPERATIVO |
 
 ## 4. Comprobaciones API directas (opcional)
 

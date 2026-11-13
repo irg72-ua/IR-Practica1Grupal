@@ -45,7 +45,7 @@ Validation); React 19 + Vite + Ant Design + dayjs; PostgreSQL 16 **sin migracion
 | V. Pruebas por criterio | Cada CA con prueba nombrada `HU-06-CAm`, en contenedores | ✅ | ✅ |
 | VI. Seguridad por roles | `POST /api/averias` y `GET /api/averias/**` TEC y PLAN; `/api/avisos/**` solo PLAN; 401/403 | ✅ | ✅ |
 | VII. Trabajo trazable | Rama `spec-006`; PR revisada por Izan antes de `main` | ✅ | ✅ |
-| VIII. Base común | Sin entidades nuevas; contratos 00/06 y firmas de `servicios-entre-modulos` tal cual. Ficheros comunes del frontend: +3 líneas en `PaginaDeOpcion.jsx` y la insignia de avisos en `Layout.jsx` (U3), registrados para la revisión de Izan | ✅ | ✅ |
+| VIII. Base común | Sin entidades nuevas; contratos 00/06 y firmas de `servicios-entre-modulos` tal cual. Único fichero común: una línea por ruta de 006 en `PaginaDeOpcion.jsx` (+3), el mecanismo previsto para que cada spec registre sus páginas | ✅ | ✅ |
 
 **Resultado**: puerta superada; sin complejidad que justificar.
 
@@ -85,7 +85,6 @@ frontend/src/modulos/averias/ReportarAveriaPagina.jsx (+ .test.jsx)       # NUEV
 frontend/src/modulos/averias/MisAveriasPagina.jsx (+ .test.jsx)           # NUEVO: /averias/mias
 frontend/src/modulos/avisos/AvisosPagina.jsx (+ .test.jsx)                # NUEVO: /avisos
 frontend/src/componentes/PaginaDeOpcion.jsx    # COMÚN: +3 líneas (rutas del menú de 006)
-frontend/src/componentes/Layout.jsx            # COMÚN: insignia de avisos no leídos (U3)
 ```
 
 ## Decisiones técnicas
@@ -117,13 +116,12 @@ frontend/src/componentes/Layout.jsx            # COMÚN: insignia de avisos no l
    desde, hasta)` y `averiasEnPeriodo(desde, hasta, plantaId?)` por `fechaDeteccion` en
    `[desde 00:00, hasta + 1 día)`. `VerificadorUsoActivoAverias.tieneDatosAsociados` = el activo
    tiene alguna avería.
-7. **Frontend** (U3, U4): menú común con las rutas ya reservadas. `/averias/nueva`: formulario
-   con activos de `GET /api/activos?incluirBaja=false` (CA5), gravedad, descripción y fecha y
-   hora de detección opcional (sin fechas futuras); al registrar, muestra la orden correctiva y
-   los `avisos`. `/averias/mias`: tabla. `/avisos`: bandeja, CRITICA en rojo, «Marcar como
-   leído» y «Ver orden correctiva» (abre el `DetalleOrden` de spec-003, sin modificarlo).
-   Insignia de no leídos en «Avisos» del menú (`Layout.jsx`) solo para PLANIFICADOR, consultada
-   al entrar, cada 30 s y al marcar un aviso (SC-002).
+7. **Frontend** (U3 revisada, U4): rutas ya reservadas en el menú común. `/averias/nueva`:
+   formulario con activos de `GET /api/activos?incluirBaja=false` (CA5), gravedad, descripción y
+   fecha y hora de detección opcional (sin fechas futuras); al registrar, muestra la orden
+   correctiva y los `avisos`. `/averias/mias`: tabla. `/avisos`: bandeja con el número de avisos
+   sin leer en su cabecera (CA7), CRITICA en rojo, «Marcar como leído» y el número de la orden
+   correctiva con un enlace a «Órdenes y carga» de spec-003 (CA8), sin usar componentes de esa spec.
 8. **Sin simulacros de otras specs** (O1): `ActivosService` y `OrdenesService` son los reales de
    `main`; no hay tolerancia a `UnsupportedOperationException`.
 
@@ -136,15 +134,15 @@ frontend/src/componentes/Layout.jsx            # COMÚN: insignia de avisos no l
 | HU-06-CA3, CA4 | 400 `campos` | validación del formulario, sin fechas futuras |
 | HU-06-CA5 | 409 activo de baja | solo activos no dados de baja |
 | HU-06-CA6, CA9 | `Aviso` solo si CRITICA | — |
-| HU-06-CA7 | `GET /api/avisos`, `no-leidos/total` | insignia del menú y bandeja |
-| HU-06-CA8 | `POST /api/avisos/{id}/lectura` | «Marcar como leído» y «Ver orden correctiva» |
+| HU-06-CA7 | `GET /api/avisos`, `no-leidos/total` | número sin leer en la bandeja |
+| HU-06-CA8 | `POST /api/avisos/{id}/lectura` | «Marcar como leído» y enlace a la orden en «Órdenes y carga» |
 | HU-06-CA10 | `GET /api/averias/mias` | `/averias/mias` |
 | HU-06-CA11, CA12 | `@PreAuthorize` (403) | `RutaProtegida` por rol del menú |
 
 ## Validación
 
 `quickstart.md` con recorridos de `tecnico1` (reportar, mis averías) y `planificador` (bandeja,
-lectura, insignia) y comprobaciones por API.
+lectura, contador de la bandeja) y comprobaciones por API.
 
 ## Seguimiento de complejidad
 
