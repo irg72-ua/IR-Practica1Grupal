@@ -1,4 +1,4 @@
-import { cerrarMensajes } from './entornoPruebas.js'
+import './entornoPruebas.js'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -17,8 +17,6 @@ describe('Horas de uso en la ficha del activo', () => {
     ])
   })
 
-  // Cierra los avisos de antd antes de que acabe la prueba (ver entornoPruebas.js).
-  afterEach(cerrarMensajes)
 
   it('HU-02-CA5: el técnico registra una lectura y se refresca la ficha', async () => {
     const alCambiar = vi.fn()

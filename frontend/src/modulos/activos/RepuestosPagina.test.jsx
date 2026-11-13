@@ -1,4 +1,4 @@
-import { cerrarMensajes } from './entornoPruebas.js'
+import './entornoPruebas.js'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -23,8 +23,6 @@ describe('Catálogo de repuestos', () => {
     vi.mocked(api.repuestos).mockResolvedValue([RD])
   })
 
-  // Cierra los avisos de antd antes de que acabe la prueba (ver entornoPruebas.js).
-  afterEach(cerrarMensajes)
 
   it('HU-01-CA11: un código repetido muestra el error del servidor en el campo código', async () => {
     vi.mocked(api.crearRepuesto).mockRejectedValue(

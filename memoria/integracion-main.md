@@ -262,6 +262,10 @@ seguían en `b69c0d6`, `9ea85e4` y `a118456`. Las ramas se conservan.
   También se podría mover `cerrarMensajes` a un sitio común, pero eso es un cambio de base común
   y hay que acordarlo.
 
+- **Corregido después** en la rama `frontend-pruebas-mensajes`: `cerrarMensajes()` pasa a ser un
+  `afterEach` global en `test/setup.js`, de acuerdo con Francisco. Antes, 1 de 9 pasadas con exit 1
+  en esa rama; después, 0 de 10. Detalle en `memoria/cambios-base-comun-izan.md` (M1, M2).
+
 **App en :8080** con `docker compose down -v` y `up --build`: `recorrido_integracion.py` da
 **19/19** (A 11/11 y B 8/8). En total, 3 ejecuciones con datos limpios: 57/57.
 
