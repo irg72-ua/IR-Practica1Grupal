@@ -110,10 +110,10 @@ public class EjecucionService {
         if (orden.getEstado() != EstadoOrden.PENDIENTE || registros.findByOrdenId(ordenId).isPresent()) {
             throw new ConflictoEstadoException("La orden ya está en curso.");
         }
+        ordenes.marcarEnCurso(ordenId); // primero la transición: 409 si el activo está de baja (B4)
         Usuario tecnico = usuarios.usuarioActual();
         RegistroEjecucion registro = registros.save(
                 new RegistroEjecucion(orden, tecnico, tecnico.getNombreCompleto(), LocalDateTime.now(reloj)));
-        ordenes.marcarEnCurso(ordenId);
         return dto(registro);
     }
 
