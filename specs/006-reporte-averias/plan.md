@@ -1,10 +1,11 @@
 # Plan técnico: Reporte de averías
 
-**Identificador**: spec-006 · **Rama**: `spec-006` · **Fecha**: 2026-10-23 ·
+**Identificador**: spec-006 · **Rama**: `spec-006` · **Fecha**: 2026-10-23 (revisado el
+2026-11-12 tras el segundo analyze, `memoria/03-analyze-spec-006-v2.md`) ·
 **Responsable**: Francisco Torres
 
 **Entrada**: `specs/006-reporte-averias/spec.md` (clarificado el 2026-10-23) · constitución
-v1.2.0 · base común `specs/000-base-comun/` (`data-model.md` §«averia», `contracts/06-averias.md`,
+v1.2.0 · base común `specs/000-base-comun/` (`data-model.md` §«averias», `contracts/06-averias.md`,
 `contracts/00-convenciones-api.md`, `servicios-entre-modulos.md`).
 
 **Nota**: este plan solo concreta la base común y no la contradice (principio VIII). Sin
@@ -12,40 +13,39 @@ v1.2.0 · base común `specs/000-base-comun/` (`data-model.md` §«averia», `co
 
 ## Resumen
 
-Pantallas de aviso de avería (menú «Avisos» con contador de no leídos), de reporte de avería
-(modal desde el detalle del activo) y de bandeja de avisos para planificadores. Backend:
-`POST /api/averias` valida y crea la avería, cambia el activo a EN_AVERIA (salvo que ya lo
-esté: aviso en `avisos`), y si es CRITICA crea además `Aviso` + orden correctiva (prioridad =
-gravedad) en la misma transacción; `GET /api/averias/mias` lista las del técnico;
-`GET /api/avisos` (PLAN) lista los avisos con estado de lectura y contador.
+Reporte de averías por técnicos y planificadores, bandeja de avisos urgentes para
+planificadores y «Mis averías». Backend: `POST /api/averias` valida, crea la avería ABIERTA,
+pasa el activo a EN_AVERIA (si estaba OPERATIVO), crea **siempre** la orden correctiva
+(prioridad = gravedad, vía `OrdenesService.crearCorrectiva(Averia)`) y, **solo si es CRITICA**,
+el `Aviso` urgente; todo en una transacción. Además, el módulo implementa los servicios públicos
+que usan otras specs: `resolverPorOrden` (spec-005), consultas por activo y periodo (spec-008)
+y `UsoActivoVerificador` (spec-001).
 
-Enfoque: módulo `averias` (de Francisco) con `AveriasService` (los métodos de Fase 0 se
-sustituyen por la implementación real y se añaden los del contrato 06) +
-`AveriasController`; entidades `Averia` y `Aviso` **ya existentes en V1**; transiciones del
-activo vía `ActivosService.cambiarEstado` (spec-001) y creación de la orden correctiva vía
-`OrdenesService.crearCorrectiva` (spec-003). En el frontend, `modulos/averias/` +
-`modulos/avisos/`.
+Enfoque: módulo `averias` (de Francisco) con `AveriasService` + `AveriasController` y
+`AvisosController`; entidades `Averia` y `Aviso` **ya existentes en V1**; el estado del activo
+solo vía `ActivosService` (spec-001) y la orden solo vía `OrdenesService` (spec-003), ambos ya en
+`main`. Frontend en `modulos/averias/` y `modulos/avisos/`.
 
 ## Contexto técnico
 
 Heredado de la base común; nada nuevo: Java 21 + Spring Boot 4 (Web, Data JPA, Security,
-Validation); React 19 + Vite + Ant Design + dayjs; PostgreSQL 16 **sin migraciones** (las
-tablas `averia` y `avisos` ya están en `V1__esquema_base.sql`); pruebas JUnit 5 + MockMvc
-contra `db-test` y Vitest + Testing Library, siempre en contenedores (R15); una sola zona
-horaria (`Europe/Madrid`); sin notificaciones externas ni stock.
+Validation); React 19 + Vite + Ant Design + dayjs; PostgreSQL 16 **sin migraciones** (las tablas
+`averia` y `aviso` ya están en `V1__esquema_base.sql`); pruebas JUnit 5 + MockMvc contra
+`db-test` y Vitest + Testing Library, siempre en contenedores (R15); una sola zona horaria
+(`Europe/Madrid`, bean `Clock`); sin notificaciones externas.
 
 ## Comprobación de la constitución
 
 | Principio | Cómo lo cumple spec-006 | Antes | Después |
 |---|---|---|---|
-| I. Idioma español | DTOs, mensajes («Aviso urgente», «no se puede reportar»), UI y comentarios en español; rutas `/api/averias`, `/api/avisos` | ✅ | ✅ |
-| II. Pila obligatoria | Spring Boot dentro del módulo `averias`; React + Ant Design; sin dependencias nuevas; activo y ordenes solo vía `ActivosService`/`OrdenesService` | ✅ | ✅ |
-| III. Capas | `AveriasController` valida entrada, `@PreAuthorize` y delega; reglas (gravedad, estado del activo, aviso crítico, orden correctiva) en `AveriasService`; repositorios solo persisten | ✅ | ✅ |
-| IV. SDD | Spec → plan → tareas → código; CAs `HU-06-CA1…CA13` trazadas a endpoints y pruebas | ✅ | ✅ |
+| I. Idioma español | DTOs, mensajes, UI y comentarios en español; rutas `/api/averias`, `/api/avisos` | ✅ | ✅ |
+| II. Pila obligatoria | Spring Boot en el módulo `averias`; React + Ant Design; sin dependencias nuevas; activo y órdenes solo vía `ActivosService`/`OrdenesService` | ✅ | ✅ |
+| III. Capas | Controladores: entrada, `@PreAuthorize` y delegación; reglas en `AveriasService`; repositorios solo persisten | ✅ | ✅ |
+| IV. SDD | Spec → plan → tareas → código; `HU-06-CA1…CA12` trazados a tareas y pruebas con la numeración de la spec | ✅ | ✅ |
 | V. Pruebas por criterio | Cada CA con prueba nombrada `HU-06-CAm`, en contenedores | ✅ | ✅ |
-| VI. Seguridad por roles | `@PreAuthorize("hasAnyRole('TECNICO','PLANIFICADOR')")` en averías; avisos solo PLAN; 401/403 | ✅ | ✅ |
+| VI. Seguridad por roles | `POST /api/averias` y `GET /api/averias/**` TEC y PLAN; `/api/avisos/**` solo PLAN; 401/403 | ✅ | ✅ |
 | VII. Trabajo trazable | Rama `spec-006`; PR revisada por Izan antes de `main` | ✅ | ✅ |
-| VIII. Base común | Sin entidades nuevas; contratos 00/06 intactos; clases propias de `averias`, `avisos` y UI | ✅ | ✅ |
+| VIII. Base común | Sin entidades nuevas; contratos 00/06 y firmas de `servicios-entre-modulos` tal cual. Único fichero común: una línea por ruta de 006 en `PaginaDeOpcion.jsx` (+3), el mecanismo previsto para que cada spec registre sus páginas | ✅ | ✅ |
 
 **Resultado**: puerta superada; sin complejidad que justificar.
 
@@ -53,82 +53,96 @@ horaria (`Europe/Madrid`); sin notificaciones externas ni stock.
 
 | Punto | Base común | spec-006 |
 |---|---|---|
-| Endpoints y roles | `contracts/06-averias.md` (POST /averias TEC+PLAN; GET /averias/mias TEC; GET /avisos PLAN; POST /avisos/{id}/lectura PLAN) | Tal cual, con los errores del contrato (400 `campos`, 404 activo) |
-| DTOs | `AveriaDto`, `AvisoDto` (contrato 06) | Campos exactos; `avisos` del reporte es solo el aviso de «ya tiene avería abierta» (HU-06-CA8) |
-| Entidades | `Averia`, `Aviso` (`data-model.md` §averia, ya en V1) | Se usan tal cual |
-| Prioridad de la orden | data-model §«Reglas de prioridad»: gravedad→prioridad (clarify Q3) | Se pasa a `OrdenesService.crearCorrectiva` |
-| Activo | `ActivosService.cambiarEstado`/`exigirNoDeBaja` (servicios-entre-modulos) | Cambios de estado SOLO por esa vía (principio II) |
-| Cierre | `AveriasService.resolverPorOrden` (spec-005 lo llama) | Se mantiene como API de HU-05; no cambia aquí |
-| Consultas | `abiertasDeActivo`, `deActivoEnPeriodo`, `averiasEnPeriodo` (para 008) | Firmas ya fijadas; 008 no las duplica |
+| Endpoints y roles | `contracts/06-averias.md`: `POST /api/averias`, `GET /api/averias/mias`, `GET /api/averias/{id}` (TEC solo las suyas), `GET /api/avisos/no-leidos/total`, `GET /api/avisos?soloNoLeidos=`, `POST /api/avisos/{id}/lectura` | Las 6 rutas tal cual; listas sin paginar |
+| Errores del reporte | 400 `campos` o fecha futura; **409 activo de baja** | Igual (409 lo da `ActivosService.exigirNoDeBaja`) |
+| DTOs | `AveriaDto`, `AvisoDto`, `ActivoResumen` (contratos 01 y 06) | Campos exactos; la respuesta del `POST` añade `avisos: [String]` (contrato: «+ avisos») |
+| Orden correctiva | `OrdenesService.crearCorrectiva(Averia)` para HU-06-CA2; prioridad = gravedad (data-model §«Reglas de prioridad») | Se llama para **toda** avería, en la misma transacción |
+| Activo | `ActivosService.cambiarEstado` / `exigirNoDeBaja` | OPERATIVO → EN_AVERIA al reportar; EN_AVERIA → OPERATIVO al resolver la última abierta |
+| Servicios que implementa 006 | `resolverPorOrden` (005), `abiertasDeActivo`, `deActivoEnPeriodo`, `averiasEnPeriodo` (008), `UsoActivoVerificador` (001) | Implementados con sus pruebas |
+| Avería abierta | `estado = ABIERTA` (E3 de spec-007) | Igual |
 
 ## Estructura del proyecto
 
 ```text
 specs/006-reporte-averias/
-├── spec.md                       # ya existente (clarificado)
-├── checklists/requirements.md    # ya existente
-├── plan.md                       # ESTE fichero
-├── quickstart.md                 # validación de la historia
-└── tasks.md                      # /speckit-tasks (siguiente fase)
+├── spec.md, checklists/requirements.md   # ya existentes
+├── plan.md                               # ESTE fichero
+├── quickstart.md                         # validación de la historia
+└── tasks.md                              # tareas (regeneradas el 2026-11-12)
 
 backend/src/main/java/es/ua/si12/mantenimiento/averias/
-├── dominio/Averia.java, Aviso.java           # ya existen (Fase 0); sin cambios
-├── repositorio/AveriaRepository.java         # ya existe; se añaden consultas si faltan
-├── repositorio/AvisoRepository.java          # ya existe; contador de no leídos
-├── servicio/AveriasService.java              # MODIFICA: implementa métodos Fase 0 + contrato 06
-└── web/AveriasController.java                # NUEVO: 4 endpoints del contrato 06
-    (web/AveriaDto.java, web/AvisoDto.java)
+├── dominio/Averia.java, Aviso.java                # ya existen (Fase 0); sin cambios
+├── repositorio/AveriaRepository.java              # MODIFICA: consultas
+├── repositorio/AvisoRepository.java               # MODIFICA: consultas y contador
+├── servicio/AveriasService.java                   # MODIFICA: implementa Fase 0 + contrato 06
+├── servicio/VerificadorUsoActivoAverias.java      # MODIFICA: true si el activo tiene averías
+└── web/AveriasController.java, AvisosController.java, AveriasDtos.java   # NUEVOS
 
-backend/src/test/java/es/ua/si12/mantenimiento/averias/
-└── AveriasTest.java                          # NUEVO: HU-06-CA1…CA13
+backend/src/test/java/es/ua/si12/mantenimiento/averias/AveriasTest.java   # NUEVO
 
-frontend/src/api/averias.js, frontend/src/api/avisos.js    # NUEVO
-frontend/src/modulos/averias/ReportarAveriaModal.jsx       # NUEVO (desde detalle del activo)
-frontend/src/modulos/avisos/AvisosPagina.jsx               # NUEVO (menú PLAN)
-frontend/src/modulos/avisos/AvisosPagina.test.jsx          # NUEVO
-frontend/src/App.jsx                                       # MODIFICA: +ruta /avisos
+frontend/src/api/averias.js, frontend/src/api/avisos.js                   # NUEVOS
+frontend/src/modulos/averias/ReportarAveriaPagina.jsx (+ .test.jsx)       # NUEVO: /averias/nueva
+frontend/src/modulos/averias/MisAveriasPagina.jsx (+ .test.jsx)           # NUEVO: /averias/mias
+frontend/src/modulos/avisos/AvisosPagina.jsx (+ .test.jsx)                # NUEVO: /avisos
+frontend/src/componentes/PaginaDeOpcion.jsx    # COMÚN: +3 líneas (rutas del menú de 006)
 ```
 
 ## Decisiones técnicas
 
-1. **Reporte de avería** (HU-06-CA1–CA5): `POST /api/averias` con `@Valid` (activoId,
-   descripcion ≥ 10, gravedad enum); `fechaDeteccion` = ahora si llega vacía (clarify Q6);
-   valida `ActivosService.exigirNoDeBaja(activoId)` (activo dado de baja → 400 con `campos`);
-   si el activo ya está EN_AVERIA, NO se crea fila duplicada (uniqueness de BD) y se
-   responde con `avisos` (clarify Q4).
-2. **Orden correctiva por gravedad** (HU-06-CA5–CA8, clarify Q3): si gravedad = CRITICA,
-   además de `Averia`: `Aviso` (urgente, 1:1) y `OrdenesService.crearCorrectiva(averiaId,
-   prioridad=gravedad)` en la **misma transacción**; si la orden no se puede crear (p. ej.
-   stub de 003 aún sin implementar), la avería queda creada y se devuelve un aviso de error
-   en `avisos` (tolerancia documentada); el activo pasa a EN_AVERIA.
-3. **Bandeja de avisos** (HU-06-CA6, CA9–CA12): `GET /api/avisos?leidos=false&pagina=…` solo
-   PLAN (contador de no leídos para el menú); `POST /api/avisos/{id}/lectura` idempotente
-   marca `leido`/`leidoPor`/`leidoEn` (HU-06-CA12).
-4. **Consultas propias** (HU-06-CA2): `GET /api/averias/mias` (TEC) con paginación por
-   defecto de `contracts/00` (página 0, tamaño 20).
-5. **Frontend**: modal «Reportar avería» desde el detalle del activo (spec-001), con
-   contador de 10 caracteres en `descripcion`; menú «Avisos» (solo rol PLAN) con contador de
-   no leídos (polling de 30 s con `setInterval` + limpieza en un `useEffect`); la página de
-   avisos marca como leído al abrir; los mensajes de gravedad CRITICA destacan en rojo.
-6. **Dependencias entre specs**: mientras 001/003 no estén en `main`, las pruebas usan
-   `@MockitoBean` para `ActivosService` y `OrdenesService` (mismo patrón que 004/005) y el
-   servicio tolera `UnsupportedOperationException` solo en `crearCorrectiva` y en los avisos
-   de error; `exigirNoDeBaja`/`cambiarEstado` se exigen (marcador de stub si es necesario).
+1. **Reporte** (HU-06-CA1, CA3, CA4, CA5; clarify Q2, Q4, Q6): `POST /api/averias` con
+   `activoId`, `descripcion` y `gravedad` obligatorios (400 `campos` si faltan; la descripción
+   admite hasta 1000 caracteres y **no tiene mínimo**, decisión U2) y `fechaDeteccion`
+   opcional (= ahora con `Clock`; futura → 400 `campos.fechaDeteccion`). El activo se valida con
+   `ActivosService.exigirNoDeBaja` (409). Si el activo ya tiene otra avería ABIERTA, la nueva
+   se registra igual y la respuesta incluye `avisos` («El activo ya tiene una avería abierta»);
+   el activo sigue EN_AVERIA.
+2. **Efectos del reporte** (HU-06-CA1, CA2, CA6, CA9): en una transacción, avería ABIERTA →
+   `ActivosService.cambiarEstado(EN_AVERIA)` → `OrdenesService.crearCorrectiva(averia)`
+   (PENDIENTE, sin técnico, prioridad = gravedad) **para cualquier gravedad** → si es CRITICA,
+   `Aviso` no leído con `fechaHora` = ahora. BAJA, MEDIA y ALTA no generan aviso.
+3. **Mis averías y detalle** (HU-06-CA10): `GET /api/averias/mias` devuelve las del usuario
+   actual, la detección más reciente primero, con su orden correctiva (`{id, estado,
+   prioridad}`); `GET /api/averias/{id}`: el técnico solo las suyas (403), el planificador
+   cualquiera; 404 si no existe.
+4. **Avisos** (HU-06-CA6–CA8, CA12; clarify Q5): `GET /api/avisos?soloNoLeidos=` (más
+   recientes primero) con activo, ubicación (línea y planta), avería y `ordenCorrectivaId`;
+   `GET /api/avisos/no-leidos/total` → `{total}`; `POST /api/avisos/{id}/lectura` idempotente
+   (`leido`, `leidoPor`, `fechaLectura` solo la primera vez). Todo solo PLANIFICADOR.
+5. **Resolución** (HU-05-CA11, para spec-005): `resolverPorOrden(ordenId, fin)` pone la avería
+   de esa orden RESUELTA con `fechaResolucion = fin` y, si el activo ya no tiene averías
+   abiertas, `cambiarEstado(OPERATIVO)` (un activo DE_BAJA no cambia: lo garantiza
+   `cambiarEstado`). Si la orden no es de ninguna avería, no hace nada.
+6. **Consultas para spec-008**: `abiertasDeActivo(activoId)`, `deActivoEnPeriodo(activoId,
+   desde, hasta)` y `averiasEnPeriodo(desde, hasta, plantaId?)` por `fechaDeteccion` en
+   `[desde 00:00, hasta + 1 día)`. `VerificadorUsoActivoAverias.tieneDatosAsociados` = el activo
+   tiene alguna avería.
+7. **Frontend** (U3 revisada, U4): rutas ya reservadas en el menú común. `/averias/nueva`:
+   formulario con activos de `GET /api/activos?incluirBaja=false` (CA5), gravedad, descripción y
+   fecha y hora de detección opcional (sin fechas futuras); al registrar, muestra la orden
+   correctiva y los `avisos`. `/averias/mias`: tabla. `/avisos`: bandeja con el número de avisos
+   sin leer en su cabecera (CA7), CRITICA en rojo, «Marcar como leído» y el número de la orden
+   correctiva con un enlace a «Órdenes y carga» de spec-003 (CA8), sin usar componentes de esa spec.
+8. **Sin simulacros de otras specs** (O1): `ActivosService` y `OrdenesService` son los reales de
+   `main`; no hay tolerancia a `UnsupportedOperationException`.
 
 ## Trazabilidad
 
 | Criterio | Backend | Frontend |
 |---|---|---|
-| HU-06-CA1, CA2 | `POST /api/averias`, `GET /api/averias/mias` | modal + lista |
-| HU-06-CA3, CA4 | validaciones 400 | validación en formulario |
-| HU-06-CA5 | `crearCorrectiva` con prioridad | mensaje de éxito |
-| HU-06-CA6–CA8 | `Aviso` + `avisos` en la respuesta | aviso urgente en bandeja |
-| HU-06-CA9–CA13 | `GET /api/avisos`, lectura, 403/401 | `AvisosPagina` + `RutaProtegida` |
+| HU-06-CA1 | `POST /api/averias` (avería ABIERTA, activo EN_AVERIA) | `/averias/nueva` |
+| HU-06-CA2 | `crearCorrectiva` en todas las gravedades | mensaje con la orden creada |
+| HU-06-CA3, CA4 | 400 `campos` | validación del formulario, sin fechas futuras |
+| HU-06-CA5 | 409 activo de baja | solo activos no dados de baja |
+| HU-06-CA6, CA9 | `Aviso` solo si CRITICA | — |
+| HU-06-CA7 | `GET /api/avisos`, `no-leidos/total` | número sin leer en la bandeja |
+| HU-06-CA8 | `POST /api/avisos/{id}/lectura` | «Marcar como leído» y enlace a la orden en «Órdenes y carga» |
+| HU-06-CA10 | `GET /api/averias/mias` | `/averias/mias` |
+| HU-06-CA11, CA12 | `@PreAuthorize` (403) | `RutaProtegida` por rol del menú |
 
 ## Validación
 
-`quickstart.md` con recorridos de `tecnico1` (reportar avería) y `planificador1` (bandeja,
-lectura, contador) y comprobaciones API con curl. Sin «NEEDS CLARIFICATION» pendientes.
+`quickstart.md` con recorridos de `tecnico1` (reportar, mis averías) y `planificador` (bandeja,
+lectura, contador de la bandeja) y comprobaciones por API.
 
 ## Seguimiento de complejidad
 

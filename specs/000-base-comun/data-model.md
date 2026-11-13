@@ -105,12 +105,13 @@ datos de ejemplo (§4).
 | estado | EstadoActivo | Obl.: `OPERATIVO`, `EN_AVERIA`, `DE_BAJA` |
 | horasUso | BigDecimal | Obl., ≥ 0, por defecto 0. Valor de la última lectura |
 | fechaAlta | LocalDateTime | Obl. Instante de alta (lo usa el MTBF de spec-008) |
-| fechaBaja | LocalDateTime | Nulo salvo `DE_BAJA` |
+| fechaBaja | LocalDateTime | Nulo salvo `DE_BAJA` (vuelve a nulo al reactivar) |
 | repuestos | Set\<Repuesto\> | N:M vía `activo_repuesto(activo_id, repuesto_id)`, PK compuesta → sin duplicados |
 | lecturas | List\<LecturaContador\> | Colección incrustada, ver abajo |
 
 **LecturaContador** (incrustada, tabla `activo_lectura_contador`): `fechaHora` (Obl.),
-`valorHoras` (Obl., ≥ última lectura, HU-02-CA6), `usuarioId` (Obl., quién la registra).
+`valorHoras` (Obl., ≥ última lectura —una igual se acepta—, ≤ 9.999.999 y con 2 decimales
+como máximo; HU-02-CA6/CA18), `usuarioId` (Obl., quién la registra).
 
 **Transiciones de estado del activo**:
 
@@ -121,9 +122,14 @@ datos de ejemplo (§4).
 | EN_AVERIA | OPERATIVO | Se resuelve la última avería abierta del activo | 005 (vía `averias`) |
 | OPERATIVO / EN_AVERIA | DE_BAJA | Retirada de un activo con datos asociados | 001 |
 | — | (borrado) | Retirada de un activo SIN datos asociados | 001 |
+| DE_BAJA | OPERATIVO | Reactivación por el administrador (HU-01-CA16) | 001 |
 
 Un activo `DE_BAJA` no admite planes nuevos (HU-02-CA3) ni averías (HU-06-CA5), pero se
-sigue mostrando en histórico, órdenes abiertas e indicadores.
+sigue mostrando en histórico, órdenes abiertas e indicadores. Mientras está de baja es de solo
+lectura: no se modifica ni cambia su vínculo con repuestos (HU-01-CA15). La baja no cancela
+sus órdenes abiertas, que se pueden ejecutar y cerrar (HU-01-CA6). Sus planes `ACTIVO` no
+cambian de estado pero quedan **en suspenso**: no generan órdenes, no se modifican ni se
+activan (sí se desactivan) y se reanudan solos al reactivar el activo (HU-02-CA13/CA14).
 
 #### Repuesto (`repuesto`)
 
@@ -135,7 +141,9 @@ sigue mostrando en histórico, órdenes abiertas e indicadores.
 | unidadMedida | String(20) | Obl. («ud», «l», «kg», «m») |
 
 No hay stock ni compras. Desvincular un repuesto de un activo no afecta a los consumos ya
-registrados (HU-01-CA12) porque `ConsumoRepuesto` apunta al repuesto, no al vínculo.
+registrados (HU-01-CA12) porque `ConsumoRepuesto` apunta al repuesto, no al vínculo. Un
+repuesto solo se puede eliminar si no tiene consumos (`UsoRepuestoVerificador`); al eliminarlo
+se borran también sus filas de `activo_repuesto` (HU-01-CA17/CA18).
 
 ### Módulo `planes` (spec-002)
 
@@ -160,10 +168,10 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 | activo | Activo | Obl. (N:1); al crear, el activo no puede estar `DE_BAJA` |
 | descripcion | String(255) | Obl. |
 | tipoPeriodicidad | TipoPeriodicidad | Obl.: `TIEMPO`, `HORAS` |
-| intervalo | int | Obl., > 0 (días si TIEMPO, horas si HORAS) |
+| intervalo | int | Obl., entero > 0: de 1 a 3.650 si TIEMPO (días), de 1 a 100.000 si HORAS (HU-02-CA17) |
 | fechaInicio | LocalDate | Obl. si TIEMPO; nulo si HORAS. Puede estar en el pasado |
 | horasReferencia | BigDecimal | Obl. si HORAS (horas del activo al crear el plan); nulo si TIEMPO |
-| duracionEstimadaHoras | BigDecimal | Obl., > 0 |
+| duracionEstimadaHoras | BigDecimal | Obl., > 0 y ≤ 40, con 2 decimales como máximo (HU-02-CA17) |
 | prioridad | Prioridad | Obl.: solo `ALTA`, `MEDIA`, `BAJA` |
 | estado | EstadoPlan | Obl.: `ACTIVO`, `INACTIVO` |
 | fechaUltimaEjecucion | LocalDate | Nulo hasta la primera ejecución (lo fija spec-005) |
@@ -176,6 +184,8 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 - HORAS: `proximasHoras = (horasUltimaEjecucion ?? horasReferencia) + intervalo`;
   `horasRestantes = proximasHoras − activo.horasUso`.
 - Cambiar el intervalo recalcula la próxima intervención (HU-02-CA9) porque no se guarda.
+- `suspendido = estado == ACTIVO && activo.estado == DE_BAJA` (HU-02-CA13). Un plan
+  suspendido no lo devuelve `planesActivos()`, así que no genera órdenes.
 
 ### Módulo `ordenes` (spec-003; consultas del técnico: spec-004)
 
@@ -191,8 +201,8 @@ El checklist vigente de un tipo = sus puntos con `vigente=true` ordenados por `p
 | descripcion | String(255) | Obl. (del plan o de la avería) |
 | prioridad | Prioridad | Obl.: `CRITICA`, `ALTA`, `MEDIA`, `BAJA` |
 | fechaProgramada | LocalDate | Obl. |
-| duracionEstimadaHoras | BigDecimal | Obl., > 0 (correctivas: valor por defecto 2 h, editable por el planificador) |
-| tecnico | Usuario | Nulo = sin asignar. Si no es nulo, debe tener rol `TECNICO` y estar activo |
+| duracionEstimadaHoras | BigDecimal | Obl., > 0 y ≤ 40, con 2 decimales como máximo (correctivas: valor por defecto 2 h, editable por el planificador) (HU-03-CA10/CA18) |
+| tecnico | Usuario | Nulo = sin asignar. **Al asignarlo** (generación o reajuste) debe tener rol `TECNICO` y estar activo; si después se desactiva, sus órdenes ya asignadas conservan el técnico |
 | estado | EstadoOrden | Obl.: `PENDIENTE`, `EN_CURSO`, `COMPLETADA`, `CANCELADA` |
 | motivoCancelacion | String(255) | Obl. si CANCELADA |
 | fechaCreacion | LocalDateTime | Obl. |
@@ -213,8 +223,17 @@ BAJA.
 
 **Valores calculados**: `retrasada = estado ∈ {PENDIENTE, EN_CURSO} ∧ fechaProgramada < hoy`
 (spec-004). **Carga** de un técnico en una semana = suma de `duracionEstimadaHoras` de sus
-órdenes PENDIENTE o EN_CURSO (preventivas y correctivas) con `fechaProgramada` en esa semana
-(lunes–domingo); ocupación = carga ÷ `capacidadSemanalHoras` (spec-003).
+órdenes EN_CURSO y de sus PENDIENTE cuyo activo **no** está `DE_BAJA` (preventivas y
+correctivas) con `fechaProgramada` en esa semana (lunes–domingo); ocupación = carga ÷
+`capacidadSemanalHoras` (spec-003, HU-03-CA6/CA22). `activoDeBaja = activo.estado == DE_BAJA`
+(calculado): una orden PENDIENTE de un activo de baja solo se puede cancelar.
+
+**Asignación automática** (spec-003, HU-03-CA5 y CA15–CA17): cada orden generada se asigna al
+técnico activo con menor ocupación en la semana de su `fechaProgramada`; si empatan, al de menos
+órdenes en esa semana y, después, por orden alfabético del nombre. Si todos superarían el
+100 %, se asigna igualmente al menos ocupado con un aviso de sobrecarga; sin técnicos activos,
+queda sin asignar con aviso. Las órdenes de una misma ejecución se asignan una a una, sumando
+cada una a la carga antes de asignar la siguiente.
 
 **Transiciones de estado de la orden**:
 
@@ -226,9 +245,9 @@ PENDIENTE ──iniciar (técnico asignado, spec-005)──▶ EN_CURSO ──ce
 
 | Operación | Estados permitidos | Si no, | Spec |
 |---|---|---|---|
-| Reasignar técnico / cambiar fecha | PENDIENTE | 409 | 003 |
+| Reasignar técnico / cambiar fecha / cambiar duración | PENDIENTE y activo no `DE_BAJA` | 409 | 003 |
 | Cancelar | PENDIENTE | 409 | 003 |
-| Iniciar | PENDIENTE con técnico = usuario actual | 409 / 403 | 005 |
+| Iniciar | PENDIENTE con técnico = usuario actual y activo no `DE_BAJA` | 409 / 403 | 005 |
 | Marcar checklist, consumos | EN_CURSO | 409 | 005 |
 | Cerrar | EN_CURSO | 409 («iníciela antes» si PENDIENTE) | 005 |
 

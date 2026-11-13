@@ -6,7 +6,8 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Planificado (clarify 2026-10-23; plan y tareas 2026-10-23; pendiente de implementar)
+**Estado**: Implementado (2026-11-12; PR #5 en `main`). Converge del 2026-11-12: quickstart
+V1–V11 recorrido en navegador (V11 con spec-006, `tasks.md` T035)
 
 **Entrada**: narrativa SI-12 (segundo párrafo, «Al ejecutar cada orden, el técnico tiene que
 documentar lo que ha hecho…») e historia HU-05 de `docs/historias.md`.
