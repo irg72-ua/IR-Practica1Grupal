@@ -3,6 +3,12 @@
 Registro para la revisión cruzada (principio VII) de lo que Francisco Torres hace fuera de sus
 módulos o que cambia el comportamiento visto por otras specs. Más reciente arriba.
 
+## 2026-11-13 · spec-008 (rama `spec-008`)
+
+| # | Fichero o comportamiento | Qué cambia | A quién afecta |
+|---|---|---|---|
+| F9 | `FE/componentes/PaginaDeOpcion.jsx` | +1 línea de registro de ruta (`/indicadores`) | Común (solo registro) |
+
 ## 2026-11-12 · spec-006 (rama `spec-006`)
 
 | # | Fichero o comportamiento | Qué cambia | Por qué | A quién afecta |
