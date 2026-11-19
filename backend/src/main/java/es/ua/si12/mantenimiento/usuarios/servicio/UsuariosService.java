@@ -34,6 +34,15 @@ public class UsuariosService {
                 .orElseThrow(() -> new NoEncontradoException("El usuario de la sesión no existe."));
     }
 
+    /**
+     * Usuario por id, activo o no (U1 de spec-002: nombre de quien registró una lectura).
+     * 404 ({@link NoEncontradoException}) si no existe.
+     */
+    public Usuario obtener(Long id) {
+        return usuarios.findById(id)
+                .orElseThrow(() -> new NoEncontradoException("El usuario no existe."));
+    }
+
     /** Técnicos que pueden recibir órdenes (rol TECNICO y activos), por nombre. */
     public List<Usuario> tecnicosActivos() {
         return usuarios.findByRolAndActivoTrueOrderByNombreCompletoAsc(Rol.TECNICO);
