@@ -3,6 +3,19 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-19 · spec-002 · `UsuariosService.obtener` (U1 de spec-002, aceptado por Francisco el 2026-11-19)
+
+Origen: hallazgo U1 de `memoria/03-analyze-spec-002.md`. Se aplica en un commit de base común
+**anterior** al de spec-002 (T060 lo necesita para compilar), rama `spec-002`, fusionada
+directamente en `main` por decisión de Izan (revisión de Francisco a posteriori, principio VII).
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| U1 | `BE/usuarios/servicio/UsuariosService.java` y `contracts/servicios-entre-modulos.md` (fila nueva de `usuarios`) | Método nuevo de solo lectura `obtener(Long id): Usuario`: devuelve el usuario esté activo o no; `NoEncontradoException` (404) si no existe. No cambia ninguna firma existente | `LecturaContador` solo guarda `usuarioId`, y `GET /api/activos/{id}/lecturas` debe dar `usuario: {id, nombre}` (T060 de spec-002) | Solo spec-002 lo usa; disponible para cualquier módulo (todos pueden usar `usuarios`, research R9) |
+
+También se actualiza `contracts/01-activos.md` §Lecturas (`usuario: {id, nombre}`); es contrato
+de Izan (módulo `activos`) y compatible hacia atrás: solo añade el campo `nombre`.
+
 ## 2026-11-13 · Pruebas del frontend · Limpieza común de avisos (ACEPTADO por Francisco el 2026-11-13)
 
 Rama `frontend-pruebas-mensajes`. Solo se tocan pruebas y su configuración; ningún componente.

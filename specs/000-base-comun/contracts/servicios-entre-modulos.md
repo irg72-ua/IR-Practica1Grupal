@@ -18,6 +18,7 @@ usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ← indica
 |---|---|---|---|---|
 | `UsuariosService.usuarioActual(): Usuario` | usuarios | Base común | todas | Saber quién actúa |
 | `UsuariosService.tecnicosActivos(): List<Usuario>` | usuarios | Base común | 003 | Asignación y carga |
+| `UsuariosService.obtener(Long id): Usuario` (activo o no; 404 si no existe; U1 de spec-002) | usuarios | Base común | 002 | Nombre de quien registró una lectura (HU-02-CA5) |
 | `ActivosService.obtener(Long id): Activo` (404 si no existe) | activos | 001 (I) | 002–008 | Lectura |
 | `ActivosService.exigirNoDeBaja(Long id): Activo` (409 si de baja) | activos | 001 (I) | 002, **006 (F)** | HU-02-CA3, HU-06-CA5 |
 | `ActivosService.cambiarEstado(Long id, EstadoActivo e)` (no modifica un activo DE_BAJA: solo sale de la baja con la reactivación, HU-01-CA16) | activos | 001 (I) | **006 (F)**, 005 | EN_AVERIA / OPERATIVO |
