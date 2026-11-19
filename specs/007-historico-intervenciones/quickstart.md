@@ -6,8 +6,8 @@ aquí solo está lo propio de esta spec.
 - Contrato: [`contracts/07-historico.md`](../000-base-comun/contracts/07-historico.md).
 - Reglas: [`data-model.md`](../000-base-comun/data-model.md) §OrdenTrabajo, §RegistroEjecucion,
   §Averia y §4.4.
-- Diferencias provisionales B1–B5 (pendientes de acuerdo con Francisco):
-  [`plan.md`](plan.md) §«Cambios de base común pendientes de acuerdo con Francisco».
+- Cambios de base común B1–B5 (aceptados por Francisco el 2026-11-19):
+  [`plan.md`](plan.md) §«Cambios de base común acordados con Francisco».
 
 ## 1. Arranque
 

@@ -152,10 +152,12 @@ Al terminar el converge: 29/38 hechas (T001–T028 y T038). Cierre del 2026-11-1
 - Batería final antes del commit (2026-11-12, Docker): backend 157/157 y frontend 71/71
   (18 ficheros), exit 0, sin errores `window is not defined`.
 - Abiertas: T034–T037 (Fase 8: base común B1–B5), pendientes del acuerdo con Francisco.
+- Actualización (2026-11-19): T035–T037 se hicieron el 2026-11-12 y T034 se cerró el 2026-11-19,
+  cuando Francisco aceptó B1–B5. Tareas 38/38.
 
 ## Siguiente paso
 
 1. Hecho (2026-11-12): Izan confirmó las 5 respuestas del clarify y decidió no hacer el
    recorrido N1–N20 (T030 cerrada con la nota de la §3.2); commit y push de spec-007 (T033).
-2. Con Francisco: aviso de B1–B5 y E1–E3 (T032, lo envía Izan) y acuerdo (T034).
+2. Con Francisco: aviso de B1–B5 y E1–E3 (T032, lo envía Izan) y acuerdo (T034, hecho el 2026-11-19).
 3. Después: la Fase 8 (T035–T037) y la PR a `main`.

@@ -27,17 +27,17 @@ No ha hecho falta añadir esperas al estado final en ninguna prueba.
 - Además, con el cambio: backend 231/231 y `oxlint` con 0 errores. Hay 3 avisos que ya estaban
   antes, en `OrdenesPagina.jsx`, `MisOrdenesPagina.jsx` y `AuthContext.jsx`, que no se han tocado.
 
-## 2026-11-12 · spec-007 · Clarify (APLICADO; aceptación de Francisco pendiente de confirmar)
+## 2026-11-12 · spec-007 · Clarify (APLICADO; aceptados por Francisco el 2026-11-19)
 
 Origen: `memoria/02-clarify-spec-007.md` (Q1, Q2, Q3 y Q5; tabla B1–B5). Francisco recibió el
-aviso (T032), pero aún no ha contestado. Por decisión de Izan, para integrar todo en `main`, se
+aviso (T032) y **aceptó B1–B5 el 2026-11-19** (T034 de spec-007 cerrada). Por decisión de Izan, para integrar todo en `main`, se
 aplicaron en la Fase 8 de `specs/007-historico-intervenciones/tasks.md` (T035–T037), en un commit
 de base común **posterior** al de spec-007 (`5e1d2e2`). El código de spec-007 ya los seguía, así
 que no hubo que tocarlo. **Si Francisco rechaza alguno, se ajusta con un commit nuevo.**
 
 | # | Fichero | Qué cambia | Por qué | A quién afecta |
 |---|---|---|---|---|
-| B1 | `contracts/servicios-entre-modulos.md` (filas de `AveriasService.abiertasDeActivo`/`deActivoEnPeriodo`, `EjecucionService.registroDeOrden` y `consumosDeActivo`, más una nota) y `plan.md` común (D8, D9) | 007 lee registros de ejecución, resultados del checklist, consumos y averías abiertas con **consultas propias de solo lectura** en `indicadores.historico`, sobre las entidades comunes; los cuatro métodos dejan de tener a 007 como consumidor | Encargo de no implementar partes de Francisco; research R2 y R3 (`indicadores` es de solo lectura sobre el modelo común) | **spec-005** (E1: `registroDeOrden`/`consumosDeActivo` ya no hacen falta para 007; Francisco ya los implementó, hay que decidir si 007 pasa a usarlos) y **spec-006/008** (`abiertasDeActivo`/`deActivoEnPeriodo` solo si los quiere 008) |
+| B1 | `contracts/servicios-entre-modulos.md` (filas de `AveriasService.abiertasDeActivo`/`deActivoEnPeriodo`, `EjecucionService.registroDeOrden` y `consumosDeActivo`, más una nota) y `plan.md` común (D8, D9) | 007 lee registros de ejecución, resultados del checklist, consumos y averías abiertas con **consultas propias de solo lectura** en `indicadores.historico`, sobre las entidades comunes; los cuatro métodos dejan de tener a 007 como consumidor | Encargo de no implementar partes de Francisco; research R2 y R3 (`indicadores` es de solo lectura sobre el modelo común) | **spec-005** (E1: `registroDeOrden`/`consumosDeActivo` ya no hacen falta para 007; Francisco ya los implementó; decidido el 2026-11-19: 007 no los usa (R3 cerrado) y Francisco los conserva) y **spec-006/008** (`abiertasDeActivo`/`deActivoEnPeriodo` solo si los quiere 008) |
 | B2 | `contracts/07-historico.md` («Resumen») | Solo las COMPLETADAS del filtro; averías de origen de esas correctivas (4 gravedades siempre); top 3 por `cantidadTotal` desc. y código | Q1 | Solo spec-007 |
 | B3 | `contracts/07-historico.md` («Filtros») | `tipo`, `desde` y `hasta` opcionales e independientes; `tamano` 20 por defecto; 400 con `campos` por rango invertido, `tipo` desconocido, fecha mal formada, `pagina` negativa o `tamano` fuera de 1–100 | Q2 | Solo spec-007 |
 | B4 | `contracts/07-historico.md` («Canceladas») | Técnico asignado o `null`, `minutosEmpleados = null`; detalle sin `inicio`, `fin`, observaciones, puntos ni consumos | Q5 | Solo spec-007 |

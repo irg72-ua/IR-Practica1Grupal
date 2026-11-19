@@ -14,7 +14,8 @@ description: "Tareas de spec-007 — Histórico de intervenciones de un activo (
 **Requisitos previos**: `plan.md` y `spec.md`. No hay `data-model.md` ni `contracts/` propios:
 las entidades y tablas existen desde la Fase 0 (V1). Los cambios de base común **B1–B5** del
 clarify se dan por aceptados de forma **provisional**: el código se hace como si estuvieran
-aplicados, pero `specs/000-base-comun/` no se toca hasta la **Fase 8** (acuerdo con Francisco).
+aplicados, pero `specs/000-base-comun/` no se toca hasta la **Fase 8** (acuerdo con Francisco,
+del 2026-11-19).
 Las respuestas del clarify las eligió Claude y están **confirmadas por Izan el 2026-11-12**.
 
 **Responsable**: Izan Ruzafa. **Revisión**: Francisco Torres (PR a `main`, principio VII).
@@ -359,15 +360,19 @@ antigua, y sus averías abiertas.
 ## Fase 8: Base común B1–B5 (final)
 
 Responsable: **Izan Ruzafa**. Revisión: **Francisco Torres**. Los cambios están descritos en
-`plan.md` §«Cambios de base común pendientes de acuerdo con Francisco» y en
+`plan.md` §«Cambios de base común acordados con Francisco» y en
 `memoria/02-clarify-spec-007.md` (tabla B1–B5). Hasta esta fase, `specs/000-base-comun/` no se
 toca.
 
-- [ ] T034 Confirmar con Francisco el acuerdo sobre B1–B5, sobre todo B1: 007 no usa
+- [X] T034 Confirmar con Francisco el acuerdo sobre B1–B5, sobre todo B1: 007 no usa
   `EjecucionService.registroDeOrden`/`consumosDeActivo` ni `AveriasService.abiertasDeActivo`/
   `deActivoEnPeriodo`. Si rechaza alguno, ajustar antes el código y las pruebas afectados y
   anotar la decisión en `plan.md`.
-  - **Abierta (2026-11-12)**: Francisco aún no ha contestado al aviso. Por decisión de Izan, para
+  - **Hecho (2026-11-19)**: Francisco aceptó B1–B5 el 2026-11-19. No hay que tocar código,
+    pruebas ni base común (ya estaban aplicados en `main`, commit `7d6dda8`). Con B1, el
+    histórico mantiene sus consultas propias de solo lectura en `indicadores.historico` (R3 de
+    `memoria/integracion-main.md`, cerrado); Francisco conserva `registroDeOrden`/`consumosDeActivo`.
+  - Situación anterior (2026-11-12): Francisco aún no había contestado al aviso. Por decisión de Izan, para
     integrar todo en `main`, B1–B5 se aplican sin esperar (T035–T037) con la **aceptación de Francisco pendiente de confirmar**.
     Si Francisco rechaza alguno, se ajusta con un commit nuevo (código, pruebas y base común).
 - [X] T035 Aplicar los cambios aceptados en la base común:
@@ -383,6 +388,7 @@ toca.
   (clarify Q1, Q2, Q3 y Q5 de spec-007), a quién afecta (B1 a spec-005, 006 y 008) y la fecha
   del acuerdo. Marcar B1–B5 como aplicados en `memoria/02-clarify-spec-007.md` y en `plan.md`.
   - **Hecho (2026-11-12)**, con «aceptación de Francisco pendiente de confirmar» en lugar de la fecha del acuerdo.
+    Fecha del acuerdo: 2026-11-19.
 - [X] T037 Hacer un **commit aparte de base común** («base común: … de spec-007») que vaya
   **después** del commit de spec-007 (T033), como en spec-002 y spec-003. Así cada commit
   compila. Después, push y PR de `spec-007` a `main` con los dos commits, revisada por Francisco.
@@ -412,7 +418,8 @@ Responsable: **Izan Ruzafa**; revisión: **Francisco Torres**.
     anteriores: `OrdenesPagina.jsx` de spec-003 y `AuthContext`).
   En las pasadas del frontend de esta fase no ha salido ningún error `window is not defined` de
   `modulos/activos`.
-- **Pendientes**: T034 (acuerdo con Francisco; B1–B5 ya aplicados, T035–T037). T029–T033 se cerraron el
+- **Pendientes**: ninguna. **Tareas 38/38** desde el 2026-11-19, cuando se cerró T034 (Francisco
+  aceptó B1–B5 el 2026-11-19; ya estaban aplicados con T035–T037). T029–T033 se cerraron el
   2026-11-12 (T030 sin recorrido en el navegador, por decisión de Izan).
 - **Desviaciones respecto al plan** (sin efecto en contratos ni base común):
   - Los records de respuesta están en `HI/servicio/HistoricoDtos.java` y no en `HI/web/`:
