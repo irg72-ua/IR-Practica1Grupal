@@ -7,8 +7,7 @@
 **Creada**: 2026-10-22
 
 **Estado**: Implementado (2026-11-12; en `main` con la PR #8). Converge del 2026-11-19: T032
-hecha; T031 (aviso visible al entrar, HU-06-CA7) bloqueada hasta decidir si se toca un fichero
-común
+hecha y T031 cerrada por aclaración de HU-06-CA7
 
 **Entrada**: narrativa SI-12 (tercer párrafo, «a veces una máquina falla sin previo aviso…») e
 historia HU-06 de `docs/historias.md`.
@@ -42,6 +41,12 @@ que las averías graves se atiendan cuanto antes.
   (`data-model.md` §«Aviso»).
 - Q: ¿Qué fecha tiene la avería por defecto? → A: `fechaDeteccion` = ahora (`Clock`); si el
   técnico indica otra, no puede ser futura (HU-06-CA4); `fechaRegistro` la pone el backend.
+
+### Session 2026-11-19
+
+- Q: ¿Dónde ve el planificador el número de avisos no leídos (HU-06-CA7)? → A: En la bandeja
+  «Avisos» del menú, destacado en su cabecera junto a la lista. El menú y la estructura comunes
+  (`Layout.jsx`) no se modifican desde esta spec. Cierra la T031 (converge del 2026-11-19).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -91,9 +96,9 @@ el aviso y la orden de prioridad crítica.
 - **HU-06-CA6**: **Dado** un activo operativo, **cuando** el técnico reporta una avería
   crítica, **entonces** se crea un aviso urgente «no leído» para los planificadores con el
   activo, su ubicación, la descripción y la hora, y la orden correctiva tiene prioridad crítica.
-- **HU-06-CA7**: **Dado** un aviso urgente no leído, **cuando** un planificador entra en el
-  sistema, **entonces** ve destacado el número de avisos no leídos y la lista de avisos con los
-  más recientes primero.
+- **HU-06-CA7**: **Dado** un aviso urgente no leído, **cuando** un planificador abre «Avisos»
+  en el menú, **entonces** ve destacado el número de avisos no leídos y la lista de avisos con
+  los más recientes primero.
 - **HU-06-CA8**: **Dado** un aviso urgente, **cuando** el planificador lo abre y lo marca como
   leído, **entonces** deja de contar como no leído y puede ir directamente a la orden
   correctiva asociada.

@@ -57,3 +57,16 @@ transacción se deshace (la orden sigue EN_CURSO).
 ## 5. Propuesta pendiente (no aplicada)
 
 - **D5 de `tasks.md`**: propuesta de añadir `planPorHoras` a `OrdenDetalle` o a `EjecucionDto`.
+
+---
+
+## Segunda iteración (2026-11-19): acuerdo R4
+
+| ID | Tipo | Gravedad | Origen | Evidencia | Tarea |
+|---|---|---|---|---|---|
+| F5 | partial | MEDIA | clarify Q1 («el campo se muestra solo cuando el plan de origen es HORAS»), desviación D5, acuerdo R4 de `memoria/integracion-main.md` §12 | «Lectura del contador» salía en todas las preventivas, porque la pantalla no conocía la periodicidad del plan | T036 |
+
+**Implementación**: `planPorHoras` (calculado) en `EjecucionDto` y en el contrato 05; la pantalla
+de ejecución muestra el campo solo cuando es `true`. Pruebas: `EjecucionTest` comprueba el valor
+en preventivas por horas y por tiempo; `EjecucionOrdenPagina.test.jsx` añade el caso de un plan
+por tiempo sin el campo. Registro del cambio de contrato en `memoria/cambios-base-comun-francisco.md`.

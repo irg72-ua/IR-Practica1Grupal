@@ -12,6 +12,8 @@ import es.ua.si12.mantenimiento.ejecucion.dominio.ResultadoChecklist;
 import es.ua.si12.mantenimiento.ejecucion.dominio.ResultadoPunto;
 import es.ua.si12.mantenimiento.ordenes.dominio.EstadoOrden;
 import es.ua.si12.mantenimiento.ordenes.dominio.OrdenTrabajo;
+import es.ua.si12.mantenimiento.ordenes.dominio.TipoOrden;
+import es.ua.si12.mantenimiento.planes.dominio.TipoPeriodicidad;
 
 /**
  * `EjecucionDto` de contracts/05-ejecucion.md. Los puntos salen del checklist copiado en la
@@ -25,6 +27,7 @@ public record EjecucionDto(
         Integer minutosEmpleados,
         String observaciones,
         String tecnicoNombre,
+        boolean planPorHoras,
         List<Punto> puntos,
         List<ConsumoDto> consumos) {
 
@@ -45,7 +48,14 @@ public record EjecucionDto(
                 })
                 .toList();
         return new EjecucionDto(orden.getId(), orden.getEstado(), registro.getInicio(), registro.getFin(),
-                registro.getMinutosEmpleados(), registro.getObservaciones(), registro.getTecnicoNombre(), puntos,
+                registro.getMinutosEmpleados(), registro.getObservaciones(), registro.getTecnicoNombre(),
+                porHoras(orden), puntos,
                 consumos.stream().map(ConsumoDto::de).toList());
+    }
+
+    /** Contrato 05 (R4): preventiva cuyo plan es por horas; solo entonces el cierre admite lectura. */
+    private static boolean porHoras(OrdenTrabajo orden) {
+        return orden.getTipo() == TipoOrden.PREVENTIVA && orden.getPlan() != null
+                && orden.getPlan().getTipoPeriodicidad() == TipoPeriodicidad.HORAS;
     }
 }

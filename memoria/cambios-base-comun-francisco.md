@@ -3,6 +3,12 @@
 Registro para la revisión cruzada (principio VII) de lo que Francisco Torres hace fuera de sus
 módulos o que cambia el comportamiento visto por otras specs. Más reciente arriba.
 
+## 2026-11-19 · spec-005 · acuerdo R4 (rama `cierre-francisco`)
+
+| # | Fichero o comportamiento | Qué cambia | A quién afecta |
+|---|---|---|---|
+| F11 | `contracts/05-ejecucion.md` (`EjecucionDto`) | Campo nuevo `planPorHoras` (boolean, calculado), compatible hacia atrás. Aplica la propuesta P1, aceptada por Izan el 2026-11-19 (R4) | Solo la pantalla de ejecución (spec-005) |
+
 ## 2026-11-13 · spec-008 (rama `spec-008`)
 
 | # | Fichero o comportamiento | Qué cambia | A quién afecta |
@@ -25,9 +31,7 @@ módulos o que cambia el comportamiento visto por otras specs. Más reciente arr
 | F7 | `FE/App.jsx` | +1 ruta `/ejecucion/ordenes/:id` (fuera del menú, como `/mis-ordenes/:id`); ya en `main` (PR #5) | Común (solo registro) |
 | F8 | `EjecucionService.registroDeOrden` y `consumosDeActivo` | Implementados (solo cuentan órdenes cerradas), según servicios-entre-modulos | Quien los use |
 
-## Propuestas de Francisco (no aplicadas)
+## Propuestas de Francisco
 
-- **P1 (D5 de spec-005)**: añadir `planPorHoras: boolean` (o `tipoPeriodicidad`) a la respuesta que
-  lee la pantalla de ejecución, para mostrar la lectura de horas solo en planes por horas
-  (clarify Q1 de spec-005). Hoy el campo aparece en todas las preventivas y el backend rechaza la
-  lectura si el plan no es por horas.
+- **P1 (D5 de spec-005)**: `planPorHoras` en la respuesta de la ejecución. **Aplicada el
+  2026-11-19** (F11), tras aceptarla Izan (R4).

@@ -354,11 +354,11 @@ export default function EjecucionOrdenPagina() {
             <Form.Item label="Observaciones" name="observaciones">
               <Input.TextArea rows={3} maxLength={1000} />
             </Form.Item>
-            {orden.tipo === 'PREVENTIVA' && (
+            {ejecucion.planPorHoras && (
               <Form.Item
                 label="Lectura del contador (h)"
                 name="lecturaHoras"
-                extra="Opcional y solo para planes por horas: actualiza las horas de uso del activo."
+                extra="Opcional: actualiza las horas de uso del activo y la referencia del plan."
               >
                 <InputNumber style={{ width: '100%' }} min={0} precision={2} />
               </Form.Item>

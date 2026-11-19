@@ -390,7 +390,9 @@ class EjecucionTest extends PruebaIntegracion {
         MockHttpSession sesion = entrar("t_ejec");
         iniciar(orden, sesion);
 
-        cerrar(orden, "{\"minutosEmpleados\":60}", sesion).andExpect(status().isOk());
+        cerrar(orden, "{\"minutosEmpleados\":60}", sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planPorHoras").value(false));
 
         PlanPreventivo plan = planes.findById(orden.getPlan().getId()).orElseThrow();
         assertThat(plan.getFechaUltimaEjecucion()).isEqualTo(LocalDate.of(2026, 3, 10));
@@ -404,7 +406,9 @@ class EjecucionTest extends PruebaIntegracion {
         MockHttpSession sesion = entrar("t_ejec");
         iniciar(orden, sesion);
 
-        cerrar(orden, "{\"minutosEmpleados\":60,\"lecturaHoras\":1250.5}", sesion).andExpect(status().isOk());
+        cerrar(orden, "{\"minutosEmpleados\":60,\"lecturaHoras\":1250.5}", sesion)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.planPorHoras").value(true));
 
         Activo actualizado = activos.findById(activo.getId()).orElseThrow();
         assertThat(actualizado.getHorasUso()).isEqualByComparingTo("1250.5");
