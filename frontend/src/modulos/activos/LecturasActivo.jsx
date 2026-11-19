@@ -76,8 +76,8 @@ export default function LecturasActivo({ activo, rol, alCambiar }) {
           columns={[
             { title: 'Fecha', key: 'fecha', render: (_, l) => dayjs(l.fechaHora).format('DD/MM/YYYY HH:mm') },
             { title: 'Lectura', key: 'valor', align: 'right', render: (_, l) => `${numero.format(l.valorHoras)} h` },
-            // Solo el id mientras no se acuerde con Francisco el nombre del usuario (analyze U1).
-            { title: 'Registrada por', key: 'usuario', render: (_, l) => `Usuario n.º ${l.usuario?.id}` },
+            // Nombre de quien registró la lectura (T060; U1 de spec-002).
+            { title: 'Registrada por', key: 'usuario', render: (_, l) => l.usuario?.nombre ?? `Usuario n.º ${l.usuario?.id}` },
           ]}
         />
       </Flex>

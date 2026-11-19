@@ -479,13 +479,20 @@ checklist desde el plan de un activo de ese tipo.
     400;
   - `registrarEjecucion` funciona con el activo de baja;
   - la regla de suspensión de los planes de activos de baja.
-- [ ] T059 Marcar el estado real de todas las tareas de este fichero, cambiar el `Estado` de
+- [X] T059 Marcar el estado real de todas las tareas de este fichero, cambiar el `Estado` de
   `spec.md` a «Implementado» y abrir la PR de `spec-002` → `main` con la trazabilidad criterio
   → tarea → prueba; espera la revisión de Francisco (principio VII)
+  **Hecha**: la PR #1 fusionó `spec-002` en `main` el 2026-11-05 (`d292cbe`); marcada y
+  `spec.md` en «Implementado» el 2026-11-19.
 
 ---
 
-## Estado de la implementación (2026-11-05)
+## Estado de la implementación (2026-11-05; actualizado el 2026-11-19)
+
+- **2026-11-19**: hechas T059, T060 y T061 → **60/61**; solo queda **T057** (recorrido en el
+  navegador). Las notas de abajo sobre `horasUltimaEjecucion` y `usuario: {id}` son del
+  2026-11-05: el plan §5 ya recoge lo primero (T061) y las lecturas devuelven
+  `usuario: {id, nombre}` (T060, con U1 aplicado en la base común).
 
 - **Hechas**: T001–T056 y T058 (57/59). Pruebas en contenedores:
   - backend 83/83 (30 nuevas de spec-002: `ServiciosPublicosPlanesTest` 6,
@@ -588,12 +595,15 @@ T012 HU-02-CA1 · T013 HU-02-CA2 · T014 HU-02-CA3 · T015 HU-02-CA17
 Añadida por `/speckit-converge` el 2026-11-05 (registro en `memoria/04-converge-spec-002.md`).
 Responsable: **Izan Ruzafa**. Revisión: **Francisco Torres**.
 
-- [ ] T060 Mostrar el nombre de quien registró cada lectura en `GET /api/activos/{id}/lecturas`
+- [X] T060 Mostrar el nombre de quien registró cada lectura en `GET /api/activos/{id}/lecturas`
   (`usuario: {id, nombre}`) y en `FE/modulos/activos/LecturasActivo.jsx`. Usa el método de
   lectura por id de `UsuariosService`, que antes hay que **acordar con Francisco** y aplicar en
   la base común (analyze U1); añadir la comprobación del nombre a `LecturasContadorTest` (CA5).
-  Origen: contracts/01-activos.md §Lecturas y plan §4 (partial). **Bloqueada hasta el
-  acuerdo.**
-- [ ] T061 Actualizar `specs/002-planes-preventivos/plan.md` §Decisiones 5 para que diga que
+  Origen: contracts/01-activos.md §Lecturas y plan §4 (partial). **Hecha el 2026-11-19**: U1
+  aceptado por Francisco ese día; `UsuariosService.obtener(id)`, el controlador lee cada
+  usuario una sola vez por petición, la ficha muestra el nombre y lo comprueban
+  `LecturasContadorTest` (CA5) y `LecturasActivo.test.jsx` (CA5).
+- [X] T061 Actualizar `specs/002-planes-preventivos/plan.md` §Decisiones 5 para que diga que
   `horasUltimaEjecucion` se descarta al cambiar la periodicidad, como hace
-  `GestionPlanesService.modificar` (lo exige HU-02-CA19). Origen: plan §5 (partial)
+  `GestionPlanesService.modificar` (lo exige HU-02-CA19). Origen: plan §5 (partial).
+  **Hecha el 2026-11-19.**

@@ -189,16 +189,20 @@ con spec-004: se añade una línea por ruta y no se toca `App.jsx`.
    - Añade la `LecturaContador` (`fechaHora = ahora`, usuario) y pone `horasUso = valor`.
 
    El controlador la usa con `usuarioActual()`, y spec-005 la llama al cerrar. `GET` devuelve
-   las lecturas más recientes primero. Para dar el nombre del usuario hace falta un método de
-   lectura por id en `UsuariosService`, que no existe: ver §«Cambios de base común». La
+   las lecturas más recientes primero, con `usuario: {id, nombre}`; el nombre sale de
+   `UsuariosService.obtener(id)` (U1, aplicado el 2026-11-19; ver §«Cambios de base común»). La
    validación numérica de la lectura vive en `activos`, no en `ReglasPlan` (grafo R9).
 5. **Modificación de plan** (CA9, CA19, CA20; FR-007; clarify Q4):
    - `PUT` con `PlanEntrada` sin `activoId`; 409 si el activo del plan está de baja (CA13).
    - Paso a HORAS: `horasReferencia = activo.horasUso` y `fechaInicio = null`.
    - Paso a TIEMPO: `fechaInicio` obligatoria y `horasReferencia = null`. Así se cumple el
      `CHECK` de V1.
-   - Si sigue en HORAS, `horasReferencia` no cambia. `fechaUltimaEjecucion` y
-     `horasUltimaEjecucion` se conservan.
+   - Si sigue en HORAS, `horasReferencia` y `horasUltimaEjecucion` no cambian.
+   - Al **cambiar la periodicidad** (a TIEMPO o a HORAS) se descarta `horasUltimaEjecucion`
+     (`null`), como hace `GestionPlanesService.modificar`: si se conservara, un plan
+     HORAS → TIEMPO → HORAS seguiría contando desde la ejecución antigua y no desde las horas
+     actuales del activo, como pide HU-02-CA19. `fechaUltimaEjecucion` se conserva siempre
+     (T061, 2026-11-19).
    - No se toca ninguna orden: `planes` no conoce `ordenes`, y la orden guarda su copia de
      prioridad, duración y descripción.
 6. **Estados y suspensión** (CA10, CA13, CA14; FR-009; clarify Q1):
@@ -267,12 +271,12 @@ con spec-004: se añade una línea por ruta y no se toca `App.jsx`.
 
 ## Cambios de base común
 
-**Pendiente de acordar con Francisco** (analyze U1): añadir a `UsuariosService` un método de
-lectura `nombresPorId(Collection<Long> ids): Map<Long, String>` (o `obtener(Long id)`) para el
-campo `usuario` de `GET /api/activos/{id}/lecturas`, porque `LecturaContador` solo guarda el
-`usuarioId`. Afecta a `servicios-entre-modulos.md` (fila nueva de `usuarios`, base común). No
-cambia ninguna firma existente ni afecta a las specs de Francisco. Mientras no se acuerde, el
-endpoint devuelve `usuario: {id}`.
+**U1 (analyze), aceptado por Francisco el 2026-11-19 y aplicado**: `UsuariosService` tiene un
+método de lectura `obtener(Long id): Usuario` (404 si no existe) para el campo `usuario` de
+`GET /api/activos/{id}/lecturas`, porque `LecturaContador` solo guarda el `usuarioId`. Está en
+`servicios-entre-modulos.md` (fila nueva de `usuarios`, base común) y registrado en
+`memoria/cambios-base-comun-izan.md`. No cambia ninguna firma existente ni afecta a las specs de
+Francisco. El endpoint devuelve `usuario: {id, nombre}` (T060).
 
 Para comprobar que existe el tipo de activo en el checklist (§8), `planes` usa el método
 público ya existente `CatalogoService.tipos()` de `activos`: no es un cambio de base común.

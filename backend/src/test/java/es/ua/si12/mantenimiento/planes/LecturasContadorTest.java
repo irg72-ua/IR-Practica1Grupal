@@ -60,7 +60,9 @@ class LecturasContadorTest extends PruebaPlanes {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].valorHoras").value(1450.0))
                 .andExpect(jsonPath("$[0].fechaHora").exists())
-                .andExpect(jsonPath("$[0].usuario.id").value(idPlanificador));
+                .andExpect(jsonPath("$[0].usuario.id").value(idPlanificador))
+                .andExpect(jsonPath("$[0].usuario.nombre").value("Usuario t_planificador"))
+                .andExpect(jsonPath("$[1].usuario.nombre").value("Usuario t_tecnico"));
     }
 
     @Test
