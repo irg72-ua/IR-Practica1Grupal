@@ -166,7 +166,7 @@ export default function ChecklistsPagina() {
                     <Card key={p.id} size="small" data-testid={`punto-${p.id}`}>
                       <Flex justify="space-between" align="center" gap={8} wrap>
                         <Space>
-                          <Avatar size="small" style={{ backgroundColor: p.critico ? '#cf1322' : '#1677ff' }}>
+                          <Avatar size="small" style={{ backgroundColor: p.critico ? '#cf1322' : '#323f4b' }}>
                             {p.posicion}
                           </Avatar>
                           <span>{p.texto}</span>
