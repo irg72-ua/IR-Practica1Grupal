@@ -1,0 +1,406 @@
+/* Detalles comunes del tema «industrial oscuro» (base común). Solo presentación: ningún módulo
+   depende de estas clases para funcionar. Los tokens de Ant Design están en tema.js. */
+
+:root {
+  --si12-acero: #1f2933;
+  --si12-acero-medio: #323f4b;
+  --si12-acero-claro: #52606d;
+  --si12-naranja: #f97316;
+  --si12-naranja-texto: #c2410c;
+  --si12-fondo: #eef1f4;
+  --si12-exito: #389e0d;
+  --si12-aviso: #d48806;
+  --si12-error: #cf1322;
+  --si12-info: #0958d9;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--si12-fondo);
+  color: var(--si12-acero);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Números tabulares en estadísticas, tablas y etiquetas: las cifras no «bailan» al cambiar. */
+.ant-statistic-content,
+.ant-table,
+.ant-progress-text,
+.ant-badge-count,
+.si12-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Estructura (Layout.jsx)                                                                     */
+/* ------------------------------------------------------------------------------------------ */
+
+.si12-sider {
+  position: sticky !important;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  box-shadow: 2px 0 10px rgba(15, 23, 42, 0.18);
+  z-index: 20;
+}
+
+/* Rejilla de acero muy tenue en el fondo del menú. */
+.si12-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.si12-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.si12-marca__texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.si12-marca__codigo {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.si12-marca__nombre {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Franja de seguridad al pie del menú. */
+.si12-sider__franja {
+  margin-top: auto;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--si12-naranja) 0 10px, var(--si12-acero) 10px 20px);
+  opacity: 0.85;
+}
+
+/* Elemento activo del menú: barra naranja a la izquierda. */
+.si12-sider .ant-menu-dark .ant-menu-item-selected {
+  box-shadow: inset 3px 0 0 var(--si12-naranja);
+  font-weight: 600;
+}
+
+.si12-cuerpo {
+  min-width: 0;
+}
+
+.si12-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid #e1e5ea;
+  box-shadow: 0 1px 4px rgba(31, 41, 51, 0.06);
+}
+
+.si12-cabecera__boton-menu {
+  display: none !important;
+}
+
+.si12-cabecera__marca {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--si12-acero);
+}
+
+.si12-cabecera__usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.si12-cabecera__nombre {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.si12-cabecera__rol {
+  margin-inline-end: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: var(--si12-naranja-texto) !important;
+  font-weight: 500;
+}
+
+.si12-contenido {
+  padding: 24px;
+  min-width: 0;
+}
+
+.si12-velo {
+  display: none;
+}
+
+/* Móvil (< md = 768 px): el menú se pliega a 0 y se abre encima del contenido. */
+@media (max-width: 767.98px) {
+  .si12-sider {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 1001;
+  }
+
+  .si12-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1000;
+  }
+
+  .si12-cabecera {
+    padding-inline: 12px !important;
+    gap: 8px;
+  }
+
+  .si12-cabecera__boton-menu {
+    display: inline-flex !important;
+  }
+
+  .si12-cabecera__marca {
+    display: inline-flex;
+  }
+
+  .si12-cabecera__usuario {
+    gap: 6px;
+  }
+
+  .si12-cabecera__rol,
+  .si12-cabecera__salir-texto {
+    display: none !important;
+  }
+
+  .si12-contenido {
+    padding: 16px;
+  }
+
+  .si12-contenido .ant-statistic-content {
+    font-size: 20px;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Cabecera de página uniforme: el primer título (h3 o h4) de cada página.                     */
+/* ------------------------------------------------------------------------------------------ */
+
+.si12-contenido > * > h3.ant-typography:first-child,
+.si12-contenido > * > h4.ant-typography:first-child,
+.si12-contenido > * > .ant-flex:first-child > h3.ant-typography:first-child,
+.si12-contenido > * > .ant-flex:first-child > h4.ant-typography:first-child,
+.si12-contenido > * > .ant-space-item:first-child > h3.ant-typography,
+.si12-contenido > * > .ant-space-item:first-child > h4.ant-typography {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--si12-acero);
+  margin: 0 0 8px;
+  padding-left: 12px;
+  border-left: 4px solid var(--si12-naranja);
+  line-height: 1.25;
+}
+
+.si12-contenido > * > .ant-flex:first-child > h3.ant-typography:first-child,
+.si12-contenido > * > .ant-flex:first-child > h4.ant-typography:first-child {
+  margin-bottom: 0;
+}
+
+.si12-contenido > * > .ant-flex:first-child > h3.ant-typography:first-child .anticon,
+.si12-contenido > * > .ant-flex:first-child > h4.ant-typography:first-child .anticon {
+  color: var(--si12-naranja-texto);
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Tarjetas                                                                                    */
+/* ------------------------------------------------------------------------------------------ */
+
+.si12-contenido .ant-card {
+  box-shadow: 0 1px 2px rgba(31, 41, 51, 0.06), 0 2px 8px rgba(31, 41, 51, 0.05);
+  border-color: #e1e5ea;
+}
+
+.si12-contenido .ant-card-head {
+  background: linear-gradient(#fafbfc, #f5f7f9);
+}
+
+/* Borde de acento a la izquierda según el estado: lo marca la etiqueta de estado que la propia
+   tarjeta muestra en su cabecera (extra). Así no hace falta tocar la lógica de los módulos. */
+.si12-contenido .ant-card:has(> .ant-card-head .ant-card-extra .ant-tag) {
+  border-left: 4px solid var(--si12-acero-claro);
+}
+
+.si12-contenido .ant-card:has(> .ant-card-head .ant-card-extra :is(.ant-tag-green, .ant-tag-success)) {
+  border-left-color: var(--si12-exito);
+}
+
+.si12-contenido .ant-card:has(> .ant-card-head .ant-card-extra :is(.ant-tag-orange, .ant-tag-gold, .ant-tag-warning)) {
+  border-left-color: var(--si12-aviso);
+}
+
+.si12-contenido .ant-card:has(> .ant-card-head .ant-card-extra :is(.ant-tag-red, .ant-tag-volcano, .ant-tag-error)) {
+  border-left-color: var(--si12-error);
+}
+
+.si12-contenido .ant-card:has(> .ant-card-head .ant-card-extra :is(.ant-tag-blue, .ant-tag-geekblue, .ant-tag-processing)) {
+  border-left-color: var(--si12-info);
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Pantalla de inicio de sesión (LoginPage.jsx)                                                */
+/* ------------------------------------------------------------------------------------------ */
+
+.si12-login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: var(--si12-fondo);
+}
+
+.si12-login__marca {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 56px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.18), transparent 45%),
+    linear-gradient(160deg, var(--si12-acero-medio), var(--si12-acero) 70%);
+}
+
+/* Motivo industrial: rejilla de chapa y franja de seguridad. */
+.si12-login__marca::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.si12-login__marca::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, var(--si12-naranja) 0 14px, var(--si12-acero) 14px 28px);
+  opacity: 0.9;
+}
+
+.si12-login__marca > * {
+  position: relative;
+}
+
+.si12-login__engranaje {
+  position: absolute !important;
+  right: -90px;
+  bottom: -90px;
+  width: 380px;
+  height: 380px;
+  color: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.si12-login__lema {
+  max-width: 440px;
+}
+
+.si12-login__lema h2 {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.si12-login__lema h2 span {
+  color: var(--si12-naranja);
+}
+
+.si12-login__lema p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.si12-login__formulario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.si12-login__tarjeta {
+  width: 100%;
+  max-width: 380px;
+  border-top: 4px solid var(--si12-naranja) !important;
+  box-shadow: 0 10px 30px rgba(31, 41, 51, 0.12) !important;
+}
+
+@media (max-width: 767.98px) {
+  .si12-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .si12-login__marca {
+    padding: 24px 20px 28px;
+    gap: 16px;
+  }
+
+  .si12-login__lema h2 {
+    font-size: 24px;
+  }
+
+  .si12-login__engranaje {
+    width: 220px;
+    height: 220px;
+    right: -60px;
+    bottom: -70px;
+  }
+
+  .si12-login__formulario {
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+}

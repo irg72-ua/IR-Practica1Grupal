@@ -60,7 +60,7 @@ export default function CargaTecnicos({ cargas, sinAsignar = 0, filtroSinTecnico
           hoverable
           data-testid="carga-sin-asignar"
           onClick={() => alFiltrarSinTecnico?.(!filtroSinTecnico)}
-          style={{ height: '100%', borderStyle: 'dashed', borderColor: filtroSinTecnico ? '#1677ff' : undefined }}
+          style={{ height: '100%', borderStyle: 'dashed', borderColor: filtroSinTecnico ? '#c2410c' : undefined }}
         >
           <Flex gap={12} align="center">
             <Badge count={sinAsignar} showZero color={sinAsignar > 0 ? '#fa8c16' : '#bfbfbf'}>

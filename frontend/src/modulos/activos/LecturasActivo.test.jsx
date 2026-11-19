@@ -13,7 +13,7 @@ const ACTIVO = { id: 4, codigo: 'CMP-01', estado: 'OPERATIVO', horasUso: 5260 }
 describe('Horas de uso en la ficha del activo', () => {
   beforeEach(() => {
     vi.mocked(api.lecturas).mockResolvedValue([
-      { fechaHora: '2026-11-05T10:00:00', valorHoras: 5260, usuario: { id: 2 } },
+      { fechaHora: '2026-11-05T10:00:00', valorHoras: 5260, usuario: { id: 2, nombre: 'Ana Planificadora' } },
     ])
   })
 
@@ -22,7 +22,9 @@ describe('Horas de uso en la ficha del activo', () => {
     const alCambiar = vi.fn()
     vi.mocked(api.registrarLectura).mockResolvedValue({ horasUso: 5300 })
     render(<LecturasActivo activo={ACTIVO} rol="TECNICO" alCambiar={alCambiar} />)
-    expect(await screen.findByText('Usuario n.º 2')).toBeInTheDocument()
+    // T060: la tabla muestra el nombre de quien registró la lectura, no su id.
+    expect(await screen.findByText('Ana Planificadora')).toBeInTheDocument()
+    expect(screen.queryByText('Usuario n.º 2')).not.toBeInTheDocument()
     const cargas = vi.mocked(api.lecturas).mock.calls.length
     await userEvent.type(screen.getByLabelText('Nueva lectura (h)'), '5300')
     await userEvent.click(screen.getByRole('button', { name: /registrar lectura/i }))
@@ -39,7 +41,7 @@ describe('Horas de uso en la ficha del activo', () => {
       new ErrorApi({ estado: 400, codigo: 'VALIDACION', mensaje: 'El contador no puede disminuir.' }),
     )
     render(<LecturasActivo activo={ACTIVO} rol="PLANIFICADOR" />)
-    await screen.findByText('Usuario n.º 2')
+    await screen.findByText('Ana Planificadora')
     await userEvent.type(screen.getByLabelText('Nueva lectura (h)'), '5100')
     await userEvent.click(screen.getByRole('button', { name: /registrar lectura/i }))
     expect(await screen.findByText('El contador no puede disminuir.')).toBeInTheDocument()
@@ -58,6 +60,6 @@ describe('Horas de uso en la ficha del activo', () => {
     expect(await screen.findByText(/no admite lecturas nuevas/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Nueva lectura (h)')).not.toBeInTheDocument()
     // La tabla de lecturas se sigue cargando: se espera a que termine antes de acabar.
-    expect(await screen.findByText('Usuario n.º 2')).toBeInTheDocument()
+    expect(await screen.findByText('Ana Planificadora')).toBeInTheDocument()
   })
 })

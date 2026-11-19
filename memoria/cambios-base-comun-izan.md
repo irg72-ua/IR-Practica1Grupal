@@ -3,6 +3,52 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-19 · Frontend · Tema «industrial oscuro», `Layout` común y arreglo de N10 (PENDIENTE de la revisión de Francisco)
+
+Rama `frontend-tema-industrial` (desde `main` `369d782`), **con PR y revisor Francisco
+(`fte4-ua`); no se fusiona sin su revisión**. Encargo de Izan: dar a la app una identidad visual
+propia. Solo presentación: no cambia la API, los roles, los textos de los módulos, los
+`aria-label` existentes ni la estructura de los formularios.
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| T1 | `FE/src/estilos/tema.js` (nuevo) y `FE/src/main.jsx` | `ConfigProvider theme={TEMA}`: base gris acero (`#1f2933`/`#323f4b`), primario naranja `#c2410c` (contraste AA 5,2:1 sobre blanco; el naranja vivo `#f97316` solo como adorno), fondo `#eef1f4`, radios 8/10, sombras algo más marcadas, Menu oscuro y Table/Card ajustados. Éxito, aviso y error siguen siendo los semánticos de Ant Design | Identidad visual común; antes era el tema por defecto | Todos los módulos (el azul primario pasa a naranja en botones, enlaces, pestañas e interruptores) |
+| T2 | `FE/package.json` y `package-lock.json` | Dependencia nueva `@fontsource/inter` (^5.3.0), importada en `main.jsx` (pesos 400–800). Se sirve desde el propio bundle, sin CDN: funciona sin internet | Tipografía Inter | Nadie más (las pruebas no cargan `main.jsx`) |
+| T3 | `FE/src/estilos/tema.css` (nuevo) | Fuente del `body`, números tabulares (`Statistic`, tablas, `Progress`, `Badge`), cabecera de página uniforme (el primer `h3`/`h4` de cada página con barra naranja), tarjetas con sombra y **borde de acento a la izquierda según la etiqueta de estado** de su cabecera (`:has()` sobre `.ant-card-extra .ant-tag-*`: verde, aviso, error, informativo), estilos del `Layout` y del login | Detalles comunes sin tocar la lógica de los módulos | Todos los módulos, solo en lo visual |
+| T4 | `FE/src/componentes/Layout.jsx` y `Logotipo.jsx` (nuevo) | `Sider` oscuro (`theme="dark"`, acero, rejilla tenue y franja de seguridad), elemento activo en naranja con barra a la izquierda, logotipo SVG en línea (engranaje + llave) con «SI-12 / Mantenimiento». Cabecera con avatar, nombre y **etiqueta (`Tag`) de rol** (antes «nombre · rol» en texto), y «Cerrar sesión» con icono. **Arreglo de N10** (recorrido T057 de spec-002): `breakpoint="md"`, `collapsedWidth={0}`, `trigger={null}` y botón «Abrir menú» en la cabecera; por debajo de 768 px el menú se abre encima del contenido con un velo y se cierra al elegir una opción | N10: a 390 px había desplazamiento horizontal en todas las páginas | Todos los módulos (estructura común); `Layout.test.jsx` pasa sin cambios |
+| T5 | `FE/src/auth/LoginPage.jsx` | Panel de marca con fondo de acero, rejilla, engranaje y franja de seguridad (CSS + SVG) y el formulario en una tarjeta con borde naranja; en móvil el panel pasa arriba. El formulario, sus etiquetas y el botón «Entrar» no cambian | Pantalla de entrada con más presencia | Nadie (fichero común de la base) |
+| T6 | `FE/src/modulos/planes/ChecklistsPagina.jsx`, `modulos/ordenes/CargaTecnicos.jsx`, `modulos/ordenes/VistaSemana.jsx` | Solo 3 colores fijos que eran el azul primario antiguo: número de punto no crítico (`#1677ff` → acero `#323f4b`), borde del filtro «Sin asignar» activo (`#1677ff` → `#c2410c`) y fondo del día de hoy (`#e6f4ff` → `#fff7ed`). Los colores semánticos (prioridades, urgencia, errores) no se tocan | Chocaban con el primario naranja | Solo módulos de Izan (spec-002/003) |
+
+Comprobación (2026-11-19):
+- Pruebas en Docker: frontend 121/121 y backend 231/231, exit 0, sin `window is not defined`
+  (frontend en 2 pasadas). `oxlint`: 0 errores, los 3 avisos que ya había. `vite build` correcto (imagen
+  de `docker compose up --build`).
+- Navegador (Playwright, 1440×900 y 390×844; capturas revisadas por Izan, fuera del repo): login, Activos,
+  Planes (PRN-01), Checklists, Mis órdenes (`tecnico1`) e Indicadores. En móvil,
+  `document.documentElement.scrollWidth <= clientWidth` en todas (390 = 390), y el menú se
+  abre con el botón y se cierra al navegar. **N10 queda resuelto.**
+
+**Aviso a Francisco**: «Francisco: en la rama `frontend-tema-industrial` (PR con tu revisión) he
+cambiado el tema global y el `Layout` común: tema "industrial oscuro" (acero y naranja) en
+`main.jsx` con `src/estilos/tema.js`, CSS común en `src/estilos/tema.css`, fuente Inter con
+`@fontsource` (dependencia nueva), `Sider` oscuro plegable en móvil (arreglo de N10) y login
+nuevo. No cambian textos, roles ni `aria-label`, y tus pruebas pasan sin tocarlas. Si en tus
+módulos no hay colores fijos que choquen (solo rojos y grises semánticos); en lo nuevo, mejor
+los del tema (`theme.useToken()`) que el azul `#1677ff`. ¿Me la revisas?»
+
+## 2026-11-19 · spec-002 · `UsuariosService.obtener` (U1 de spec-002, aceptado por Francisco el 2026-11-19)
+
+Origen: hallazgo U1 de `memoria/03-analyze-spec-002.md`. Se aplica en un commit de base común
+**anterior** al de spec-002 (T060 lo necesita para compilar), rama `spec-002`, fusionada
+directamente en `main` por decisión de Izan (revisión de Francisco a posteriori, principio VII).
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| U1 | `BE/usuarios/servicio/UsuariosService.java` y `contracts/servicios-entre-modulos.md` (fila nueva de `usuarios`) | Método nuevo de solo lectura `obtener(Long id): Usuario`: devuelve el usuario esté activo o no; `NoEncontradoException` (404) si no existe. No cambia ninguna firma existente | `LecturaContador` solo guarda `usuarioId`, y `GET /api/activos/{id}/lecturas` debe dar `usuario: {id, nombre}` (T060 de spec-002) | Solo spec-002 lo usa; disponible para cualquier módulo (todos pueden usar `usuarios`, research R9) |
+
+También se actualiza `contracts/01-activos.md` §Lecturas (`usuario: {id, nombre}`); es contrato
+de Izan (módulo `activos`) y compatible hacia atrás: solo añade el campo `nombre`.
+
 ## 2026-11-13 · Pruebas del frontend · Limpieza común de avisos (ACEPTADO por Francisco el 2026-11-13)
 
 Rama `frontend-pruebas-mensajes`. Solo se tocan pruebas y su configuración; ningún componente.
@@ -27,17 +73,17 @@ No ha hecho falta añadir esperas al estado final en ninguna prueba.
 - Además, con el cambio: backend 231/231 y `oxlint` con 0 errores. Hay 3 avisos que ya estaban
   antes, en `OrdenesPagina.jsx`, `MisOrdenesPagina.jsx` y `AuthContext.jsx`, que no se han tocado.
 
-## 2026-11-12 · spec-007 · Clarify (APLICADO; aceptación de Francisco pendiente de confirmar)
+## 2026-11-12 · spec-007 · Clarify (APLICADO; aceptados por Francisco el 2026-11-19)
 
 Origen: `memoria/02-clarify-spec-007.md` (Q1, Q2, Q3 y Q5; tabla B1–B5). Francisco recibió el
-aviso (T032), pero aún no ha contestado. Por decisión de Izan, para integrar todo en `main`, se
+aviso (T032) y **aceptó B1–B5 el 2026-11-19** (T034 de spec-007 cerrada). Por decisión de Izan, para integrar todo en `main`, se
 aplicaron en la Fase 8 de `specs/007-historico-intervenciones/tasks.md` (T035–T037), en un commit
 de base común **posterior** al de spec-007 (`5e1d2e2`). El código de spec-007 ya los seguía, así
 que no hubo que tocarlo. **Si Francisco rechaza alguno, se ajusta con un commit nuevo.**
 
 | # | Fichero | Qué cambia | Por qué | A quién afecta |
 |---|---|---|---|---|
-| B1 | `contracts/servicios-entre-modulos.md` (filas de `AveriasService.abiertasDeActivo`/`deActivoEnPeriodo`, `EjecucionService.registroDeOrden` y `consumosDeActivo`, más una nota) y `plan.md` común (D8, D9) | 007 lee registros de ejecución, resultados del checklist, consumos y averías abiertas con **consultas propias de solo lectura** en `indicadores.historico`, sobre las entidades comunes; los cuatro métodos dejan de tener a 007 como consumidor | Encargo de no implementar partes de Francisco; research R2 y R3 (`indicadores` es de solo lectura sobre el modelo común) | **spec-005** (E1: `registroDeOrden`/`consumosDeActivo` ya no hacen falta para 007; Francisco ya los implementó, hay que decidir si 007 pasa a usarlos) y **spec-006/008** (`abiertasDeActivo`/`deActivoEnPeriodo` solo si los quiere 008) |
+| B1 | `contracts/servicios-entre-modulos.md` (filas de `AveriasService.abiertasDeActivo`/`deActivoEnPeriodo`, `EjecucionService.registroDeOrden` y `consumosDeActivo`, más una nota) y `plan.md` común (D8, D9) | 007 lee registros de ejecución, resultados del checklist, consumos y averías abiertas con **consultas propias de solo lectura** en `indicadores.historico`, sobre las entidades comunes; los cuatro métodos dejan de tener a 007 como consumidor | Encargo de no implementar partes de Francisco; research R2 y R3 (`indicadores` es de solo lectura sobre el modelo común) | **spec-005** (E1: `registroDeOrden`/`consumosDeActivo` ya no hacen falta para 007; Francisco ya los implementó; decidido el 2026-11-19: 007 no los usa (R3 cerrado) y Francisco los conserva) y **spec-006/008** (`abiertasDeActivo`/`deActivoEnPeriodo` solo si los quiere 008) |
 | B2 | `contracts/07-historico.md` («Resumen») | Solo las COMPLETADAS del filtro; averías de origen de esas correctivas (4 gravedades siempre); top 3 por `cantidadTotal` desc. y código | Q1 | Solo spec-007 |
 | B3 | `contracts/07-historico.md` («Filtros») | `tipo`, `desde` y `hasta` opcionales e independientes; `tamano` 20 por defecto; 400 con `campos` por rango invertido, `tipo` desconocido, fecha mal formada, `pagina` negativa o `tamano` fuera de 1–100 | Q2 | Solo spec-007 |
 | B4 | `contracts/07-historico.md` («Canceladas») | Técnico asignado o `null`, `minutosEmpleados = null`; detalle sin `inicio`, `fin`, observaciones, puntos ni consumos | Q5 | Solo spec-007 |

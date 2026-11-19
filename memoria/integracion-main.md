@@ -270,3 +270,16 @@ seguían en `b69c0d6`, `9ea85e4` y `a118456`. Las ramas se conservan.
 **19/19** (A 11/11 y B 8/8). En total, 3 ejecuciones con datos limpios: 57/57.
 
 Las 8 specs están en `main`.
+
+## 12. Acuerdos del 2026-11-19
+
+Francisco aceptó las recomendaciones que le pasó Izan sobre los riesgos que seguían abiertos
+(§3, §7 y §10). Las secciones anteriores se dejan como estaban, con la situación de su fecha.
+
+| Riesgo | Estado | Decisión | Quién y qué falta |
+|---|---|---|---|
+| **B1–B5** de spec-007 | **Aceptados** | Ya estaban aplicados en `main` (`7d6dda8`); T034 de spec-007 cerrada y registro actualizado en `memoria/cambios-base-comun-izan.md` | Nada |
+| **R3** / B1 | **Cerrado** | El histórico (spec-007) mantiene sus **consultas propias** de solo lectura en `indicadores.historico`. Alternativa descartada: usar `EjecucionService.registroDeOrden`/`consumosDeActivo` de spec-005 (sus reglas no coinciden del todo con las del resumen: filtro de tipo y solo COMPLETADAS, B2). Francisco conserva esos métodos. Se explica en la memoria final como decisión | Nada |
+| **R4** / D5 | **Aceptada, pendiente de aplicar** | Añadir `planPorHoras` (boolean) a `OrdenDetalle` o `EjecucionDto`, para que `EjecucionOrdenPagina.jsx` muestre «Lectura del contador» solo en preventivas de planes por horas. Cambio de base común (contratos 03/05) que hay que registrar | Francisco (spec-005) |
+| **R6** / E2 | **Parcialmente acordado** | `activoDeBaja` en `OrdenResumen` (para que `/api/mis-ordenes` cumpla B3 de spec-003): en una PR pequeña de Francisco. La unificación de `OrdenResumen`/`OrdenDetalle` con `OrdenesDtos` queda como **deuda técnica**, explicada en la memoria final | Francisco (PR de `activoDeBaja`) |
+| **U1** de spec-002 | **Aceptado, pendiente de aplicar** | Método de lectura de usuario por id en `UsuariosService` (base común), para devolver el nombre del usuario en `GET /api/activos/{id}/lecturas` | Izan (T060 de spec-002) |

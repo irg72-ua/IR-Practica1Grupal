@@ -6,7 +6,7 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Implementado
 
 **Entrada**: narrativa SI-12 (párrafos del planificador y de la lista de comprobación por tipo
 de activo) e historia HU-02 de `docs/historias.md`.

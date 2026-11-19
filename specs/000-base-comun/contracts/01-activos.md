@@ -59,5 +59,5 @@ fechaBaja, repuestos:[RepuestoDto]}`.
 
 | Método y ruta | Roles | Entrada → Respuesta | Errores | Criterios |
 |---|---|---|---|---|
-| `GET /api/activos/{id}/lecturas` | PLAN, TEC | → `[{fechaHora, valorHoras, usuario}]` (más reciente primero) | 404 | |
+| `GET /api/activos/{id}/lecturas` | PLAN, TEC | → `[{fechaHora, valorHoras, usuario: {id, nombre}}]` (más reciente primero; `nombre` = `nombreCompleto`, vía `UsuariosService.obtener`, U1) | 404 | |
 | `POST /api/activos/{id}/lecturas` | PLAN, TEC | `{valorHoras}` → 201 `{horasUso}` | 400 «el contador no puede disminuir», 409 activo de baja | HU-02-CA5, CA6 |

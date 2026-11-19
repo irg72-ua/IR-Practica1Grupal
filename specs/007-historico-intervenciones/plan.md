@@ -15,7 +15,7 @@ spec-001/002/003 ya en `main` (`ActivosService.obtener`, `OrdenesService.cerrada
 **Nota**: este plan solo concreta la base común y no la contradice (principio VIII), salvo en
 los cambios **B1–B5** del clarify, que se dan por aceptados de forma **provisional**: el plan se
 diseña como si estuvieran aplicados, pero `specs/000-base-comun/` no se toca hasta el acuerdo
-con Francisco (§«Cambios de base común pendientes de acuerdo con Francisco» y Fase final de
+con Francisco (§«Cambios de base común acordados con Francisco» y Fase final de
 `tasks.md`). Igual que spec-001, 002 y 003, no tiene `research.md`, `data-model.md` ni
 `contracts/` propios: no queda ningún «NEEDS CLARIFICATION» y las decisiones de implementación
 están en §«Decisiones técnicas».
@@ -87,7 +87,7 @@ Heredado de la base común; nada nuevo:
 | V. Pruebas por criterio | Cada CA con al menos una prueba JUnit o Vitest con su id en el nombre; todo en contenedores | ✅ | ✅ |
 | VI. Seguridad por roles | `hasAnyRole('PLANIFICADOR','RESPONSABLE_FIABILIDAD')` en los 3 métodos de `HistoricoController`; 403 a TEC y ADMIN_DATOS_MAESTROS y 401 sin sesión (CA12, CA13). El frontend oculta la opción y el enlace (CA19) | ✅ | ✅ |
 | VII. Trabajo trazable | Rama `spec-007`; PR revisada por Francisco; el commit de base común (B1–B5) va aparte y **después** del de spec-007, como en spec-002 y spec-003 | ✅ | ✅ |
-| VIII. Base común | Sin entidades ni migraciones nuevas; ninguna firma pública cambia (`cerradasDeActivo` mantiene la suya). B1–B5 se diseñan como aceptados **provisionalmente** y quedan **pendientes de acuerdo con Francisco**; no se aplican hasta entonces (Fase final) | ✅ | ✅ (con B1–B5 pendientes) |
+| VIII. Base común | Sin entidades ni migraciones nuevas; ninguna firma pública cambia (`cerradasDeActivo` mantiene la suya). B1–B5 se diseñan como aceptados **provisionalmente** y quedan **pendientes de acuerdo con Francisco**; no se aplican hasta entonces (Fase final). Aplicados el 2026-11-12 y **aceptados por Francisco el 2026-11-19** | ✅ | ✅ (B1–B5 aceptados el 2026-11-19) |
 
 **Resultado**: puerta superada sin incumplimientos; no hay tabla de complejidad que justificar.
 
@@ -335,9 +335,9 @@ Revisado `git diff --stat main...origin/spec-004` (20 ficheros) el 2026-11-12.
     Otros activos: PRN-03 (de baja) tiene una correctiva y una preventiva; CNV-02 tiene una
     orden en curso y ninguna cerrada (CA4); CMP-02 tiene una avería abierta (AV-5).
 
-## Cambios de base común pendientes de acuerdo con Francisco
+## Cambios de base común acordados con Francisco
 
-> **Aplicados el 2026-11-12** (Fase 8, T035–T037) por decisión de Izan, con la **aceptación de Francisco pendiente de confirmar**.
+> **Aplicados el 2026-11-12** (Fase 8, T035–T037) por decisión de Izan y **aceptados por Francisco el 2026-11-19** (T034).
 > Registro en `memoria/cambios-base-comun-izan.md`.
 
 Vienen del clarify (`memoria/02-clarify-spec-007.md`, tabla B1–B5). Se dan por **aceptados de
