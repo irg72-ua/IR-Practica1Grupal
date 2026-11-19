@@ -3,6 +3,39 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-19 · Frontend · Tema «industrial oscuro», `Layout` común y arreglo de N10 (PENDIENTE de la revisión de Francisco)
+
+Rama `frontend-tema-industrial` (desde `main` `369d782`), **con PR y revisor Francisco
+(`fte4-ua`); no se fusiona sin su revisión**. Encargo de Izan: dar a la app una identidad visual
+propia. Solo presentación: no cambia la API, los roles, los textos de los módulos, los
+`aria-label` existentes ni la estructura de los formularios.
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| T1 | `FE/src/estilos/tema.js` (nuevo) y `FE/src/main.jsx` | `ConfigProvider theme={TEMA}`: base gris acero (`#1f2933`/`#323f4b`), primario naranja `#c2410c` (contraste AA 5,2:1 sobre blanco; el naranja vivo `#f97316` solo como adorno), fondo `#eef1f4`, radios 8/10, sombras algo más marcadas, Menu oscuro y Table/Card ajustados. Éxito, aviso y error siguen siendo los semánticos de Ant Design | Identidad visual común; antes era el tema por defecto | Todos los módulos (el azul primario pasa a naranja en botones, enlaces, pestañas e interruptores) |
+| T2 | `FE/package.json` y `package-lock.json` | Dependencia nueva `@fontsource/inter` (^5.3.0), importada en `main.jsx` (pesos 400–800). Se sirve desde el propio bundle, sin CDN: funciona sin internet | Tipografía Inter | Nadie más (las pruebas no cargan `main.jsx`) |
+| T3 | `FE/src/estilos/tema.css` (nuevo) | Fuente del `body`, números tabulares (`Statistic`, tablas, `Progress`, `Badge`), cabecera de página uniforme (el primer `h3`/`h4` de cada página con barra naranja), tarjetas con sombra y **borde de acento a la izquierda según la etiqueta de estado** de su cabecera (`:has()` sobre `.ant-card-extra .ant-tag-*`: verde, aviso, error, informativo), estilos del `Layout` y del login | Detalles comunes sin tocar la lógica de los módulos | Todos los módulos, solo en lo visual |
+| T4 | `FE/src/componentes/Layout.jsx` y `Logotipo.jsx` (nuevo) | `Sider` oscuro (`theme="dark"`, acero, rejilla tenue y franja de seguridad), elemento activo en naranja con barra a la izquierda, logotipo SVG en línea (engranaje + llave) con «SI-12 / Mantenimiento». Cabecera con avatar, nombre y **etiqueta (`Tag`) de rol** (antes «nombre · rol» en texto), y «Cerrar sesión» con icono. **Arreglo de N10** (recorrido T057 de spec-002): `breakpoint="md"`, `collapsedWidth={0}`, `trigger={null}` y botón «Abrir menú» en la cabecera; por debajo de 768 px el menú se abre encima del contenido con un velo y se cierra al elegir una opción | N10: a 390 px había desplazamiento horizontal en todas las páginas | Todos los módulos (estructura común); `Layout.test.jsx` pasa sin cambios |
+| T5 | `FE/src/auth/LoginPage.jsx` | Panel de marca con fondo de acero, rejilla, engranaje y franja de seguridad (CSS + SVG) y el formulario en una tarjeta con borde naranja; en móvil el panel pasa arriba. El formulario, sus etiquetas y el botón «Entrar» no cambian | Pantalla de entrada con más presencia | Nadie (fichero común de la base) |
+| T6 | `FE/src/modulos/planes/ChecklistsPagina.jsx`, `modulos/ordenes/CargaTecnicos.jsx`, `modulos/ordenes/VistaSemana.jsx` | Solo 3 colores fijos que eran el azul primario antiguo: número de punto no crítico (`#1677ff` → acero `#323f4b`), borde del filtro «Sin asignar» activo (`#1677ff` → `#c2410c`) y fondo del día de hoy (`#e6f4ff` → `#fff7ed`). Los colores semánticos (prioridades, urgencia, errores) no se tocan | Chocaban con el primario naranja | Solo módulos de Izan (spec-002/003) |
+
+Comprobación (2026-11-19):
+- Pruebas en Docker: frontend 121/121 y backend 231/231, exit 0, sin `window is not defined`
+  (frontend en 2 pasadas). `oxlint`: 0 errores, los 3 avisos que ya había. `vite build` correcto (imagen
+  de `docker compose up --build`).
+- Navegador (Playwright, 1440×900 y 390×844; capturas revisadas por Izan, fuera del repo): login, Activos,
+  Planes (PRN-01), Checklists, Mis órdenes (`tecnico1`) e Indicadores. En móvil,
+  `document.documentElement.scrollWidth <= clientWidth` en todas (390 = 390), y el menú se
+  abre con el botón y se cierra al navegar. **N10 queda resuelto.**
+
+**Aviso a Francisco**: «Francisco: en la rama `frontend-tema-industrial` (PR con tu revisión) he
+cambiado el tema global y el `Layout` común: tema "industrial oscuro" (acero y naranja) en
+`main.jsx` con `src/estilos/tema.js`, CSS común en `src/estilos/tema.css`, fuente Inter con
+`@fontsource` (dependencia nueva), `Sider` oscuro plegable en móvil (arreglo de N10) y login
+nuevo. No cambian textos, roles ni `aria-label`, y tus pruebas pasan sin tocarlas. Si en tus
+módulos no hay colores fijos que choquen (solo rojos y grises semánticos); en lo nuevo, mejor
+los del tema (`theme.useToken()`) que el azul `#1677ff`. ¿Me la revisas?»
+
 ## 2026-11-19 · spec-002 · `UsuariosService.obtener` (U1 de spec-002, aceptado por Francisco el 2026-11-19)
 
 Origen: hallazgo U1 de `memoria/03-analyze-spec-002.md`. Se aplica en un commit de base común

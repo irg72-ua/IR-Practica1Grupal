@@ -51,7 +51,7 @@ export default function VistaSemana({ lunes, ordenes, hoy = dayjs(), alAbrir }) 
                   </Text>
                 </Flex>
               }
-              style={{ height: '100%', background: esHoy ? '#e6f4ff' : undefined }}
+              style={{ height: '100%', background: esHoy ? '#fff7ed' : undefined }}
               styles={{ body: { padding: 8 } }}
             >
               <Flex vertical gap={6}>
