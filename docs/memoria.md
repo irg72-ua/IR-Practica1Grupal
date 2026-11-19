@@ -4,7 +4,7 @@
 
 Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
 19 de noviembre de 2026 · Estado del código: rama `main` (`ac605cd`) más la PR de cierre de
-Francisco (`cierre-francisco`, `614035f`)
+Francisco (`cierre-francisco`, `436f1b3`)
 
 ---
 
@@ -49,7 +49,7 @@ en una aplicación React + Spring Boot + PostgreSQL que se arranca con un solo
 `docker compose up --build`. Todos los criterios de aceptación (134 en total) tienen al menos una
 prueba automática que lleva su identificador en el nombre. A fecha de esta memoria pasan
 **232 pruebas del backend** (JUnit + Spring Boot Test contra PostgreSQL) y
-**123 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
+**124 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
 historia se recorrió además a mano en el navegador siguiendo su `quickstart.md`, y una revisión
 de integración comprobó por API el flujo completo que cruza historias (38/38 pasos).
 
@@ -355,11 +355,11 @@ Ejecutadas en contenedores sobre el estado final (`main` + `cierre-francisco`):
 | HU-02 Planes y checklists | 30 | 9 |
 | HU-03 Generación, carga y reajuste de órdenes | 49 | 20 |
 | HU-04 Mis órdenes | 14 | 15 |
-| HU-05 Ejecución de órdenes | 27 | 14 |
+| HU-05 Ejecución de órdenes | 27 | 15 |
 | HU-06 Averías y avisos | 19 | 15 |
 | HU-07 Histórico (incluye la pestaña de la ficha del activo) | 25 | 18 |
 | HU-08 Indicadores | 15 | 8 |
-| **Total** | **232 / 232** | **123 / 123** |
+| **Total** | **232 / 232** | **124 / 124** |
 
 Comandos: `docker compose --profile test run --rm backend-test` y
 `docker compose --profile test run --rm frontend-test` (19 de noviembre de 2026, rama de esta
@@ -473,11 +473,11 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 | 002 | 60 | 1 | T057: recorrido V1–V20 en navegador (hecho por API) |
 | 003 | 53 | 0 | — |
 | 004 | 39 | 0 | — |
-| 005 | 35 | 0 | — |
-| 006 | 31 | 1 | T031: número de avisos visible al entrar (requiere un fichero común) |
+| 005 | 36 | 0 | — |
+| 006 | 32 | 0 | — |
 | 007 | 38 | 0 | — |
 | 008 | 24 | 0 | — |
-| **Total** | **392** | **3** | |
+| **Total** | **394** | **2** | Las dos son de Izan |
 
 ### 9.3 Iteraciones
 
@@ -490,12 +490,12 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 | 5 nov | HU-02 | spec-002 completa (PR #1) |
 | 12 nov | Integración I | 003, 004, 005 y 007 en `main` (PR #2–#6); converge de 004 y 005 |
 | 13 nov | Integración II | segundo analyze e implementación de 006 y 008 (PR #7–#9); revisión de integración y arreglo de pruebas intermitentes (PR #10–#11) |
-| 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, validación Fase 0 (`cierre-francisco`) |
+| 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 (`cierre-francisco`) |
 
 ### 9.4 Historial de commits
 
-- 53 commits en total (`main` + `cierre-francisco`), de los que 24 son de fusión. Sin contar las
-  fusiones: **17 de Izan Ruzafa y 12 de Francisco Torres**. Mensajes en español con el prefijo de
+- 54 commits en total (`main` + `cierre-francisco`), de los que 24 son de fusión. Sin contar las
+  fusiones: **17 de Izan Ruzafa y 13 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit
@@ -531,7 +531,7 @@ recoge `memoria/integracion-main.md` §1 y §11.
 | #12 | `spec-007-cierre-base-comun` | Izan | cierre de T034 de 007 y acuerdos del 19-11 | `35f228e` | 19 nov |
 | — | `spec-002` | Izan | U1 y T059–T061 de 002 | `369d782` | 19 nov |
 | #13 | `frontend-tema-industrial` | Izan | tema visual común y menú plegable en móvil | `ac605cd` | 19 nov |
-| (abierta) | `cierre-francisco` | Francisco | converge de 006 y 008, `activoDeBaja`, validación Fase 0 | — | 19 nov |
+| (abierta) | `cierre-francisco` | Francisco | converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 | — | 19 nov |
 
 No se usaron issues ni etiquetas: el seguimiento se hizo con `tasks.md` y con los registros de
 `memoria/`.
@@ -578,11 +578,11 @@ No se usaron issues ni etiquetas: el seguimiento se hizo con `tasks.md` y con lo
 
 ### 10.4 Trabajo futuro y deuda técnica
 
-- **R4** (acordado el 19-11, pendiente): añadir `planPorHoras` a la respuesta de la orden para
-  mostrar la lectura de horas solo en planes por horas (spec-005).
 - **R6** (deuda técnica acordada): unificar los DTO de órdenes de spec-004 (`OrdenResumen`,
   `OrdenDetalle`) con los de spec-003 (`OrdenesDtos`).
-- **T031 de spec-006**: mostrar el número de avisos sin leer en el menú al entrar el planificador.
+- Mostrar el número de avisos sin leer en el menú común al entrar el planificador: HU-06-CA7 se
+  aclaró (clarify del 19-11) para que se vea en la bandeja «Avisos», sin tocar el `Layout` común;
+  llevarlo al menú sería una mejora de la base común.
 - Integración continua con GitHub Actions y etiquetas por hito, que no se usaron en esta parte.
 
 ### 10.5 Uso responsable de la IA
@@ -668,6 +668,7 @@ contracts/06-averias.md, data-model.md, servicios-entre-modulos.md y los avisos 
 | Plan y tareas de 006 y 008 en contradicción con la spec | Segundo analyze y corrección documental antes del código |
 | Fecha con nanosegundos en la pantalla de ejecución | Formato común `DD/MM/YYYY HH:mm` (T034 de 005) |
 | Aviso de componente obsoleto (`List` de Ant Design 6.6) | Sustitución por tarjetas (T032 de 006) |
+| La lectura de horas se pedía en todas las preventivas | `planPorHoras` en el contrato 05 (R4, T036 de 005) |
 
 ### 12.5 Glosario
 
