@@ -31,3 +31,10 @@ Resultado: `tasks_appended` (Fase 9, T031–T032). La T030 (PR) ya está cumplid
 
 Ver la sección «Implementación» al final de `tasks.md` y la memoria de este cierre en
 `memoria/cierre-francisco-2026-11-19.md`.
+
+## Cierre de T031 (2026-11-19)
+
+T031 se cierra por aclaración de la spec (clarify, sesión 2026-11-19): HU-06-CA7 pasa a decir
+que el planificador ve el número de avisos no leídos al abrir «Avisos», que es lo implementado y
+probado (`hu06_ca7_bandejaYTotal`, `AvisosPagina` HU-06-CA7). Así no se modifica el menú común
+(`Layout.jsx`) desde esta spec. Resultado: spec-006 sin tareas abiertas.

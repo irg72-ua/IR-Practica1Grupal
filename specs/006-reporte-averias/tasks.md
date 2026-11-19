@@ -167,7 +167,8 @@ Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Re
 Añadida por `/speckit-converge` el 2026-11-19 sobre `main` tras las PR #7–#11 (registro en
 `memoria/04-converge-spec-006.md`). Responsable: **Francisco Torres**. Revisión: **Izan Ruzafa**.
 
-- [ ] T031 Hacer visible el número de avisos no leídos al entrar el planificador, no solo dentro
+- [X] T031 (cerrada el 2026-11-19 por aclaración de HU-06-CA7 en `spec.md`, sesión de clarify
+  2026-11-19; lo implementado ya lo cumple) Hacer visible el número de avisos no leídos al entrar el planificador, no solo dentro
   de `/avisos`: requiere un fichero común (`Layout.jsx`), así que se propone a Izan o se aclara
   HU-06-CA7 en la spec; **bloqueada hasta esa decisión**. Origen: HU-06-CA7 (partial)
 - [X] T032 Sustituir en `FE/modulos/avisos/AvisosPagina.jsx` el componente `List`, obsoleto en
