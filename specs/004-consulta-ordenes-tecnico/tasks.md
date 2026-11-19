@@ -222,7 +222,7 @@ preventivas y correctivas de los datos de ejemplo); pruebas T018–T020, T025, T
 - [X] T034 Recorrer `specs/004-consulta-ordenes-tecnico/quickstart.md` §3 (V1–V11) en el
   navegador con los usuarios de prueba y anotar cualquier desviación en la propia guía o en la
   spec (si cambia la spec, se refleja antes que en el código)
-- [ ] T035 Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
+- [X] T035 (PR #4, fusionada el 2026-11-12) Marcar el estado real de todas las tareas de este fichero, actualizar el `Estado`
   de `spec.md` a «Implementado» y abrir PR de `spec-004` → `main` describiendo la trazabilidad
   criterio → tarea → prueba; espera la revisión de Izan (principio VII)
 
@@ -326,3 +326,21 @@ rama y recorrer el quickstart V1–V11 en el navegador (registro en
   `error.message`) y añadir las pruebas de componente `HU-04-CA9` (detalle de orden ajena) y
   `HU-04-CA10` (lista rechazada con 403). Origen: HU-04-CA9 y quickstart V8 (contradicts: la
   alerta salía vacía)
+
+---
+
+## Fase 8: Convergencia
+
+Añadida por `/speckit-converge` el 2026-11-19 sobre `main` (registro en
+`memoria/04-converge-spec-004.md`, segunda iteración). Responsable: **Francisco Torres**.
+Revisión: **Izan Ruzafa**.
+
+- [X] T038 Añadir `activoDeBaja` (calculado: `activo.estado == DE_BAJA`) a `OrdenResumen` y, por
+  tanto, a `OrdenDetalle` de `/api/mis-ordenes`, y mostrar la marca «Activo de baja» en la lista y
+  en el detalle, con pruebas. Origen: `contracts/03-ordenes.md` (`OrdenResumen` con
+  `activoDeBaja`, B3 de spec-003 aceptado el 2026-11-12) y riesgo R6 de
+  `memoria/integracion-main.md` (missing)
+- [X] T039 Quitar el `setState` llamado desde un efecto en `FE/modulos/mis-ordenes/MisOrdenesPagina.jsx`
+  (aviso `react(set-state-in-effect)` de `oxlint`) sin cambiar el comportamiento. Origen:
+  constitución, puertas de calidad (partial)
+

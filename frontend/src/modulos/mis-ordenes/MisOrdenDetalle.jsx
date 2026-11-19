@@ -65,7 +65,10 @@ export default function MisOrdenDetalle() {
         </Descriptions.Item>
         <Descriptions.Item label="Duración estimada">{`${orden.duracionEstimadaHoras} h`}</Descriptions.Item>
         <Descriptions.Item label="Ubicación">
-          {`${orden.activo.planta.nombre} › ${orden.activo.linea.nombre} · ${orden.activo.codigo} ${orden.activo.nombre} · ${orden.activo.ubicacion}`}
+          <Space wrap>
+            <span>{`${orden.activo.planta.nombre} › ${orden.activo.linea.nombre} · ${orden.activo.codigo} ${orden.activo.nombre} · ${orden.activo.ubicacion}`}</span>
+            {orden.activoDeBaja && <Tag color="default">Activo de baja</Tag>}
+          </Space>
         </Descriptions.Item>
       </Descriptions>
 
@@ -114,7 +117,12 @@ export default function MisOrdenDetalle() {
       <Space>
         <Button onClick={() => navegar('/mis-ordenes')}>Volver</Button>
         {orden.estado === 'PENDIENTE' && (
-          <Button type="primary" onClick={() => navegar(`/ejecucion/ordenes/${orden.id}`)}>
+          <Button
+            type="primary"
+            disabled={orden.activoDeBaja}
+            title={orden.activoDeBaja ? 'El activo está dado de baja: la orden no se puede iniciar' : undefined}
+            onClick={() => navegar(`/ejecucion/ordenes/${orden.id}`)}
+          >
             Iniciar
           </Button>
         )}

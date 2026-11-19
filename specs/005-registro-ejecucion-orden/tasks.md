@@ -245,7 +245,7 @@ Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Re
 ## Fase 8: Convergencia
 
 Añadida por `/speckit-converge` el 2026-11-12, al entrar spec-003 en `main` (PR #2) y quedar
-desbloqueada la T030 (registro en `memoria/05-converge-spec-005.md`). Responsable:
+desbloqueada la T030 (registro en `memoria/04-converge-spec-005.md`). Responsable:
 **Francisco Torres**. Revisión: **Izan Ruzafa**.
 
 - [X] T032 Retirar de `BT/ejecucion/EjecucionTest.java` el doble de `OrdenesService` y su

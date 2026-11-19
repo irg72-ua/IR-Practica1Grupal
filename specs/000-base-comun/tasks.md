@@ -246,7 +246,7 @@ añade lógica.
 - [X] T058 [P] (Francisco) Revisar que no hay credenciales reales: `git status` no muestra `.env`, `git check-ignore .env` lo confirma y una búsqueda en el repositorio de `password`/`contrasena` solo encuentra los valores de prueba documentados
 - [X] T059 [P] (Izan) Guardar en `memoria/01-analyze-base-comun.md` el informe de `/speckit-analyze` de la base común (hallazgos con id, gravedad, evidencia, decisión, responsable y estado) y las correcciones aplicadas, como evidencia del refinamiento (constitución, flujo punto 4)
 - [X] T060 (Izan) Validar `quickstart.md` Q1–Q14 desde un clon limpio (sin `.env`, solo `docker compose up --build`) en la máquina de Izan y guardar el resultado (fecha, comprobación, OK/fallo, evidencia) en `memoria/fase0-validacion.md`
-- [ ] T061 (Francisco) Repetir Q1–Q14 en la máquina de Francisco y añadir su columna a `memoria/fase0-validacion.md`
+- [X] T061 (Francisco; hecha el 2026-11-19) Repetir Q1–Q14 en la máquina de Francisco y añadir su columna a `memoria/fase0-validacion.md`
 - [ ] T062 (Izan) Marcar en este `tasks.md` el estado real de cada tarea, actualizar `estado_proyecto.md` y subir la base común a `main` (commits de cada autor con sus propias tareas); después crear las ramas `spec-001`…`spec-008`
 
 ---

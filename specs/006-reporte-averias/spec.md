@@ -6,9 +6,9 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Implementado (2026-11-12; segundo analyze, plan y tareas corregidos el mismo día).
-Backend y frontend en verde en contenedores; quickstart V1–V12 recorrido en navegador; falta la
-revisión del PR por Izan
+**Estado**: Implementado (2026-11-12; en `main` con la PR #8). Converge del 2026-11-19: T032
+hecha; T031 (aviso visible al entrar, HU-06-CA7) bloqueada hasta decidir si se toca un fichero
+común
 
 **Entrada**: narrativa SI-12 (tercer párrafo, «a veces una máquina falla sin previo aviso…») e
 historia HU-06 de `docs/historias.md`.

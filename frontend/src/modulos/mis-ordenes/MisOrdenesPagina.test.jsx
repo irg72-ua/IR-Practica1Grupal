@@ -69,6 +69,12 @@ describe('Mis órdenes del técnico (HU-04)', () => {
     expect(getMisOrdenes).toHaveBeenCalledWith({ filtro: 'TODAS', pagina: 0, tamano: 20 })
   })
 
+  it('HU-04-CA3 (contrato 03, B3): marca la orden cuyo activo está dado de baja', async () => {
+    getMisOrdenes.mockResolvedValue({ ...PAGINA, contenido: [{ ...ORDEN, activoDeBaja: true }] })
+    montar()
+    expect(await screen.findByText('Activo de baja')).toBeInTheDocument()
+  })
+
   it('HU-04-CA5: muestra la insignia «Retrasada» en la orden con fecha anterior a hoy', async () => {
     montar()
     await screen.findByText('Ruido en rodamiento')

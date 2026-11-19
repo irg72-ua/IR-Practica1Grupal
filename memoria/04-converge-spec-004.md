@@ -62,3 +62,23 @@ Sin cambios en la base común ni en ficheros de Izan: solo `ordenes/servicio/Mis
 
 Backend 96/96 y frontend 46/46 en contenedores; T036 y T037 hechas. Queda la T035: commit de la
 rama y PR `spec-004` → `main` para la revisión de Izan (principio VII).
+
+---
+
+## Segunda iteración (2026-11-19, `/speckit-converge` sobre `main` tras las PR #4–#11)
+
+| ID | Tipo | Gravedad | Origen | Evidencia | Tarea |
+|---|---|---|---|---|---|
+| F3 | missing | ALTA | `contracts/03-ordenes.md` (`OrdenResumen` con `activoDeBaja`, B3 de spec-003, aceptado el 2026-11-12); riesgo R6 de `memoria/integracion-main.md` | `OrdenResumen` y `OrdenDetalle` de `/api/mis-ordenes` no llevaban `activoDeBaja`: el técnico no veía la marca y «Iniciar» acababa en 409 | T038 |
+| F4 | partial | BAJA | constitución (puertas de calidad) | `oxlint`: `react(set-state-in-effect)` en `MisOrdenesPagina.jsx` | T039 |
+
+**Implementación** (rama `cierre-francisco`): `activoDeBaja` calculado en `OrdenResumen` (y en
+`OrdenDetalle`, que lo reutiliza); etiqueta «Activo de baja» en la lista y en el detalle, con
+«Iniciar» deshabilitado y su explicación; efecto de la lista sin `setState` síncrono.
+
+| Comprobación | Resultado |
+|---|---|
+| `MisOrdenesTest` (+ `hu04_ca3_activoDeBaja`) | 14 / 14 |
+| Backend completo | 232 / 232 |
+| Frontend completo (+2 pruebas HU-04-CA3) | 123 / 123; `oxlint` sin avisos en `mis-ordenes` |
+| Navegador (CNV-01 dado de baja en la BD local) | La orden de `tecnico1` sobre CNV-01 sale con «Activo de baja»; en el detalle, «Iniciar» deshabilitado con «El activo está dado de baja: la orden no se puede iniciar» |

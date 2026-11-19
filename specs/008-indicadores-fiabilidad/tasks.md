@@ -85,7 +85,7 @@ spec-006 en la rama).
 
 - [X] T022 Baterías completas en contenedores, build y lint
 - [X] T023 Recorrer `quickstart.md` §3 (V1–V11) en el navegador
-- [ ] T024 Marcar el estado real de las tareas, actualizar `spec.md` y abrir la PR `spec-008` →
+- [X] T024 (PR #9, fusionada el 2026-11-13) Marcar el estado real de las tareas, actualizar `spec.md` y abrir la PR `spec-008` →
   `main` (apilada sobre la de `spec-006`) con la trazabilidad
 
 ## Dependencias y orden

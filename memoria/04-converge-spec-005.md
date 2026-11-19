@@ -1,5 +1,8 @@
 # Converge de spec-005 (`/speckit-converge`)
 
+*Renombrado el 2026-11-19 de `05-converge-spec-005.md` a `04-converge-spec-005.md` para seguir la
+convención de `memoria/` (petición 4 de `memoria/integracion-main.md`).*
+
 **Fecha**: 2026-11-12 · **Ámbito**: `specs/005-registro-ejecucion-orden/` frente al código de
 `main` tras las PR #2 (spec-003), #4 (spec-004), #5 (spec-005) y #6 (spec-007) ·
 **Responsable**: Francisco Torres (con Claude Code, siguiendo `.claude/skills/speckit-converge`
