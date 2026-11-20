@@ -597,25 +597,60 @@ pruebas a la vez que el código, se han documentado en lugar de ocultarlas.
 
 ## 11. Demo
 
-> **Pendiente (Izan).** La demo la prepara Izan con el mismo formato que la de referencia de la
-> asignatura: una página `demo/index.html` estática con un vídeo `.mp4` por escenario y uno con el
-> flujo completo, entregada en un zip aparte. Al terminarla, sustituir este bloque por la lista
-> de vídeos y cómo abrir la página.
+La demo está en la carpeta `demo/` del repositorio y sigue el formato de la de referencia de la
+asignatura: una página estática `demo/index.html` (con `demo/datos.js`) que reproduce los vídeos
+de `demo/video/`. Se abre con doble clic, sin servidor ni conexión. Tiene tres modos:
 
-Escenarios propuestos, uno por historia más el flujo completo que ya se verificó por API
-(§7.4):
+- **Demo completa** (21:52): todos los vídeos seguidos, con un índice que salta a
+  cada historia y a cada escenario;
+- **Por historia**: un vídeo por historia, con la lista de escenarios y el criterio
+  HU-0N-CAm que cubre cada uno;
+- **Vídeo corto** (18 s): cuatro historias seguidas (HU-03, HU-04,
+  HU-05 y HU-07), como pide `readme_video.pdf`.
 
-| Vídeo | Rol | Escenario |
-|---|---|---|
-| 01 | Administrador | Árbol de activos, alta de un activo y vínculo de repuestos (HU-01) |
-| 02 | Planificador | Plan por tiempo y por horas, checklist del tipo (HU-02) |
-| 03 | Planificador | Generar órdenes, ver la carga y reajustar fecha o técnico (HU-03) |
-| 04 | Técnico | «Mis órdenes» por prioridad, filtros y detalle (HU-04) |
-| 05 | Técnico | Iniciar, marcar el checklist, añadir repuestos y cerrar (HU-05) |
-| 06 | Técnico y planificador | Avería crítica, aviso en la bandeja y orden correctiva (HU-06) |
-| 07 | Planificador | Histórico de un activo con su resumen (HU-07) |
-| 08 | Responsable de fiabilidad | MTBF y MTTR por activo y por línea (HU-08) |
-| 09 | Todos | Flujo completo: avería → correctiva → cierre → histórico → indicadores |
+Cada escenario empieza con un rótulo («HU-0N-CAm — título»), así que los vídeos se entienden sin
+voz. Hay casos correctos y casos de error, permiso o estado. En total son 9 vídeos y
+90 escenarios:
+
+| Vídeo | Historia | Rol | Escenarios | Duración |
+|---|---|---|---:|---:|
+| `01-activos.mp4` | Jerarquía de activos y catálogo de repuestos | Administrador de datos maestros (consulta: todos los roles) | 10 | 2:56 |
+| `02-planes.mp4` | Planes preventivos por tiempo o por horas de uso | Planificador (lecturas: también el técnico) | 10 | 3:20 |
+| `03-ordenes.mp4` | Generación automática de OT y reparto de la carga | Planificador | 12 | 2:22 |
+| `04-mis-ordenes.mp4` | El técnico consulta sus órdenes | Técnico de mantenimiento | 10 | 1:35 |
+| `05-ejecucion.mp4` | El técnico registra la ejecución de una orden | Técnico de mantenimiento | 11 | 2:21 |
+| `06-averias.mp4` | Reporte de averías y aviso urgente | Técnico (también el planificador); avisos: planificador | 7 | 1:49 |
+| `07-historico.mp4` | Histórico de intervenciones de un activo | Planificador y responsable de fiabilidad | 13 | 2:29 |
+| `08-indicadores.mp4` | Indicadores MTBF y MTTR por activo y por línea | Responsable de fiabilidad (también el planificador) | 8 | 1:27 |
+| `09-flujo.mp4` | Flujo completo: de la generación al indicador | Planificador, técnico, responsable de fiabilidad y administrador | 9 | 3:30 |
+| `corto.mp4` | Generar, consultar, ejecutar y ver en el histórico | Planificador y técnico | 4 | 0:18 |
+
+El vídeo `09-flujo` es la versión en pantalla del recorrido A y del caso B8 de
+`memoria/recorridos/recorrido_integracion.py` (§7.4). Sigue un mismo activo, CMP-01:
+
+1. se genera su preventiva y se asigna a la técnica menos ocupada;
+2. la técnica la ejecuta y la cierra;
+3. reporta una avería crítica;
+4. el planificador recibe el aviso y asigna la correctiva;
+5. la técnica cierra la correctiva: la avería se resuelve y el activo vuelve a estar operativo;
+6. el histórico muestra las dos intervenciones y los indicadores cuentan el fallo con su MTTR.
+
+Termina con un activo dado de baja que tiene una orden pendiente: la orden no se puede iniciar ni
+reajustar, pero sí cancelar.
+
+**Cómo se grabó** (reproducible; los scripts están en `demo/grabacion/`):
+
+- `grabar.py` graba cada vídeo con Playwright (Chromium, 1280×720, `locale es-ES`), guiado por
+  `historias.py`.
+  - Antes de cada vídeo reinicia los datos (`docker compose down -v` + `up -d`), así que todos
+    empiezan con los datos de ejemplo (`V1_1` + `V1_2`) recién cargados.
+  - Apunta el segundo en que empieza cada escenario.
+- `montar.py` convierte la grabación a MP4 H.264 y saca un póster por vídeo. También concatena
+  el vídeo completo, recorta el corto y escribe `datos.js`.
+- En ninguna grabación hubo errores de JavaScript en la consola.
+
+Grabado el 20 de noviembre de 2026 sobre `main` con los datos de ejemplo ampliados (Planta
+Valencia). Las fechas que se ven son relativas a ese día.
 
 ---
 

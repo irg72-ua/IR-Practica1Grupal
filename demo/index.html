@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI-12 · Demo del sistema de mantenimiento preventivo</title>
+<style>
+  :root {
+    --fondo: #eef1f4; --panel: #ffffff; --texto: #1f2933; --suave: #52606d; --linea: #d9e2ec;
+    --acento: #c2410c; --acento-fondo: #fff1e6; --vivo: #f97316; --acero: #1f2933;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #12171d; --panel: #1b222b; --texto: #e4e7eb; --suave: #9aa5b1; --linea: #2c3743;
+      --acento: #fb923c; --acento-fondo: #2b2017; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .cabecera { background: var(--acero); color: #fff; border-bottom: 4px solid var(--vivo); }
+  header { padding: 22px 28px 18px; max-width: 1400px; margin: 0 auto; }
+  h1 { font: 700 28px/1.2 inherit; margin: 0 0 4px; }
+  h1 small { font-size: 15px; font-weight: 600; color: #fdba74; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  header p { margin: 0; color: #cbd2d9; max-width: 80ch; }
+  .modos { display: inline-flex; gap: 4px; margin: 16px 0 0; padding: 4px; background: rgba(255,255,255,.08); border-radius: 999px; }
+  .modos button { border: 0; background: none; color: #cbd2d9; font: 600 14px inherit; padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .modos button[aria-pressed="true"] { background: var(--vivo); color: #1f2933; }
+  main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto; padding: 20px 28px 56px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 12px 16px 40px; } header { padding: 18px 16px; } }
+  nav.indice { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 8px; max-height: calc(100vh - 32px); overflow: auto; position: sticky; top: 16px; }
+  @media (max-width: 960px) { nav.indice { position: static; max-height: 320px; } }
+  .grupo { margin: 10px 8px 4px; font: 700 11px/1.3 inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+  .item { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+  .item:hover { background: var(--acento-fondo); }
+  .item[aria-current="true"] { background: var(--acento-fondo); box-shadow: inset 3px 0 0 var(--acento); }
+  .item b { display: block; font-weight: 600; font-size: 14.5px; }
+  .item small { color: var(--suave); font-size: 12.5px; }
+  .escena { min-width: 0; }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; display: block; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 0; color: var(--suave); font-size: 14px; }
+  .barra button, .barra select { font: inherit; font-size: 14px; color: var(--texto); background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .barra .actual { margin-left: auto; font-weight: 600; color: var(--texto); }
+  .ficha { background: var(--panel); border: 1px solid var(--linea); border-left: 5px solid var(--vivo); border-radius: 12px; padding: 20px 24px; margin-top: 18px; }
+  .ficha .k { font: 700 12px/1 inherit; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
+  .ficha h2 { font: 700 24px/1.25 inherit; margin: 6px 0 8px; }
+  .ficha p { margin: 0; max-width: 80ch; }
+  .ficha p em { font-style: normal; font-weight: 600; color: var(--acento); }
+  .ficha .meta { margin-top: 10px; color: var(--suave); font-size: 14px; }
+  ol.caps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; }
+  ol.caps button { width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  ol.caps button:hover { background: var(--acento-fondo); }
+  ol.caps button[aria-current="true"] { background: var(--acento-fondo); font-weight: 600; }
+  ol.caps .n { color: var(--acento); font-weight: 700; }
+  ol.caps .ca { display: block; font: 600 11.5px/1.4 inherit; color: var(--suave); letter-spacing: .04em; }
+  ol.caps .t { color: var(--suave); font-variant-numeric: tabular-nums; font-size: 13px; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 28px 40px; color: var(--suave); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="cabecera">
+<header>
+  <h1><small>SI-12 · Práctica Grupal I</small>Mantenimiento preventivo de activos industriales · Demo</h1>
+  <p>Las ocho historias de usuario y sus escenarios (casos correctos y de error, permiso o estado), grabados sobre la
+    aplicación real con los datos de ejemplo. Mira la demo completa, elige una historia y salta a cada escenario, o
+    mira el vídeo corto de 18 segundos.</p>
+  <div class="modos" role="group" aria-label="Qué ver">
+    <button id="m-completa" aria-pressed="true">Demo completa</button>
+    <button id="m-historia" aria-pressed="false">Por historia</button>
+    <button id="m-corto" aria-pressed="false">Vídeo corto (18 s)</button>
+  </div>
+</header>
+</div>
+<main>
+  <nav class="indice" id="indice" aria-label="Historias"></nav>
+  <section class="escena">
+    <video id="v" controls preload="metadata" playsinline></video>
+    <div class="barra">
+      <button id="ant">⏮ Escenario anterior</button>
+      <button id="sig">Escenario siguiente ⏭</button>
+      <label>Velocidad <select id="vel"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+      <span class="actual" id="actual"></span>
+    </div>
+    <div class="ficha" id="ficha"></div>
+  </section>
+</main>
+<footer id="pie"></footer>
+<script src="datos.js"></script>
+<script>
+(() => {
+  const D = window.DEMO;
+  const $ = (id) => document.getElementById(id);
+  const v = $('v');
+  let modo = 'completa';
+  let actual = 0; // índice de historia
+
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const por = {};
+  D.historias.forEach((h, i) => (por[h.spec] ??= []).push(i));
+
+  function pintarIndice() {
+    const ind = $('indice');
+    ind.innerHTML = '';
+    Object.entries(por).forEach(([spec, idxs]) => {
+      const g = document.createElement('div');
+      g.className = 'grupo';
+      g.textContent = spec;
+      ind.append(g);
+      idxs.forEach((i) => {
+        const h = D.historias[i];
+        const b = document.createElement('button');
+        b.className = 'item';
+        b.dataset.i = i;
+        b.innerHTML = `<b>${h.titulo}</b><small>${h.rol} · ${h.escenarios.length} escenarios · ${mmss(h.duracion)}</small>`;
+        b.onclick = () => { if (modo === 'corto') poner('historia', i); else elegir(i, 0, true); };
+        ind.append(b);
+      });
+    });
+  }
+
+  function escenarios(i) {
+    const h = modo === 'corto' ? D.corto : D.historias[i];
+    const inicio = modo === 'corto' ? [] : [{ titulo: 'Presentación de la historia', criterio: '', t: 0 }];
+    return [...inicio, ...h.escenarios].map((e, k) => ({ ...e, n: modo === 'corto' ? k + 1 : k }));
+  }
+
+  function cargar(src, t, reproducir) {
+    const ya = v.getAttribute('src') === src;
+    const ir = () => { v.currentTime = t; if (reproducir) v.play().catch(() => {}); };
+    if (ya && v.readyState > 0) return ir();
+    v.src = src;
+    v.addEventListener('loadedmetadata', ir, { once: true });
+  }
+
+  function elegir(i, k, reproducir) {
+    actual = i;
+    const lista = escenarios(i);
+    const e = lista[Math.max(0, Math.min(k, lista.length - 1))];
+    if (modo === 'corto') cargar(D.corto.video, e.t, reproducir);
+    else if (modo === 'completa') cargar(D.completa, D.historias[i].inicio + e.t, reproducir);
+    else cargar(D.historias[i].video, e.t, reproducir);
+    ficha();
+  }
+
+  function posicionActual() {
+    const t = v.currentTime;
+    if (modo === 'completa') {
+      let i = D.historias.findIndex((h) => t < h.inicio + h.duracion);
+      if (i < 0) i = D.historias.length - 1;
+      return { i, t: t - D.historias[i].inicio };
+    }
+    return { i: actual, t };
+  }
+
+  function escenarioEn(i, t) {
+    const lista = escenarios(i);
+    let k = lista[0].n;
+    lista.forEach((e) => { if (t >= e.t - 0.2) k = e.n; });
+    return k;
+  }
+
+  function ficha() {
+    const h = modo === 'corto' ? D.corto : D.historias[actual];
+    const { t } = posicionActual();
+    const k = escenarioEn(actual, t);
+    const spec = modo === 'corto' ? 'Vídeo corto · 4 historias' : h.spec;
+    const rol = modo === 'corto' ? 'Planificador y técnico' : h.rol;
+    $('ficha').innerHTML = `
+      <div class="k">${spec}</div>
+      <h2>${h.titulo}</h2>
+      <p>${h.historia}</p>
+      <div class="meta">${rol} · ${h.escenarios.length} escenarios · ${mmss(h.duracion)}</div>
+      <ol class="caps">${escenarios(actual).map((e) => `
+        <li><button data-k="${e.n}" ${e.n === k ? 'aria-current="true"' : ''}>
+          <span class="n">${e.n === 0 ? '▶' : e.n}</span><span>${e.criterio ? `<span class="ca">${e.criterio}</span>` : ''}${e.titulo}</span><span class="t">${mmss(e.t)}</span>
+        </button></li>`).join('')}</ol>`;
+    const desplaz = modo === 'corto' ? 1 : 0;
+    $('ficha').querySelectorAll('button[data-k]').forEach((b) => (b.onclick = () => elegir(actual, Number(b.dataset.k) - desplaz, true)));
+    document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-current', String(modo !== 'corto' && Number(b.dataset.i) === actual)));
+    $('actual').textContent = k === 0 ? 'Presentación' : `Escenario ${k} de ${h.escenarios.length}`;
+  }
+
+  function seguir() {
+    const { i, t } = posicionActual();
+    if (modo === 'completa' && i !== actual) { actual = i; ficha(); return; }
+    const k = escenarioEn(actual, t);
+    const marcado = $('ficha').querySelector('[aria-current="true"]');
+    if (!marcado || Number(marcado.dataset.k) !== k) ficha();
+  }
+
+  function salto(d) {
+    const { i, t } = posicionActual();
+    const lista = escenarios(i);
+    const pos = lista.findIndex((e) => e.n === escenarioEn(i, t)) + d;
+    if (pos >= 0 && pos < lista.length) return elegir(i, pos, true);
+    if (modo === 'corto') return;
+    const j = i + Math.sign(d);
+    if (j >= 0 && j < D.historias.length) elegir(j, d > 0 ? 0 : escenarios(j).length - 1, true);
+  }
+
+  function poner(m, i = actual) {
+    const { t } = posicionActual();
+    const k = modo === m || m === 'corto' || modo === 'corto' ? 0 : escenarioEn(actual, Math.max(0, t));
+    modo = m;
+    ['completa', 'historia', 'corto'].forEach((x) => $(`m-${x}`).setAttribute('aria-pressed', String(x === m)));
+    elegir(m === 'corto' ? 0 : i, k, false);
+  }
+
+  $('m-completa').onclick = () => poner('completa');
+  $('m-historia').onclick = () => poner('historia');
+  $('m-corto').onclick = () => poner('corto');
+  $('ant').onclick = () => salto(-1);
+  $('sig').onclick = () => salto(1);
+  $('vel').onchange = (e) => (v.playbackRate = Number(e.target.value));
+  v.addEventListener('timeupdate', seguir);
+  v.addEventListener('ratechange', () => ($('vel').value = String(v.playbackRate)));
+  v.addEventListener('ended', () => { if (modo === 'historia' && actual < D.historias.length - 1) elegir(actual + 1, 0, true); });
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('select, input')) return;
+    if (e.key === 'n') salto(1);
+    if (e.key === 'p') salto(-1);
+  });
+
+  const totalEsc = D.historias.reduce((a, h) => a + h.escenarios.length, 0);
+  $('pie').textContent = `${D.historias.length} vídeos (8 historias y el recorrido integrado) · ${totalEsc} escenarios · ${mmss(D.duracion)} de demo, más el vídeo corto de ${Math.round(D.corto.duracion)} s. Atajos: «n» siguiente escenario, «p» anterior. Generado el ${new Date(D.generado).toLocaleString('es-ES')} con Playwright (demo/grabacion/).`;
+  pintarIndice();
+  elegir(0, 0, false);
+})();
+</script>
+</body>
+</html>
