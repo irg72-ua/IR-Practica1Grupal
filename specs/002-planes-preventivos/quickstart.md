@@ -117,3 +117,8 @@ curl.exe -b cookies.txt -X POST http://localhost:8080/api/activos/{id}/lecturas 
 - Recorrido V1–V20 sin errores en la consola del navegador (V17 con el resultado provisional
   descrito mientras spec-003 y spec-006 no implementen sus verificadores).
 - `tasks.md` con todas las tareas en su estado real.
+
+**Resultado (T057)**: V1–V20 por API, 20/20 (`memoria/04-converge-spec-002.md` §3.1, con
+SC-002). En el navegador, N1–N12 el 2026-11-19: 11/12 OK; N10 (desbordamiento horizontal en
+móvil, del `Layout` común) pasa a OK tras la PR #13. SC-001: altas de 0,8 s y 0,7 s
+(automatizado). Sin errores en la consola. Detalle en `memoria/04-converge-spec-002.md` §3.2.

@@ -82,28 +82,34 @@ PL-5 (30 h) y PL-3 (última ejecución D−70, comprobado por V6). CA16 está cu
 `LecturasContadorTest` y `ServiciosPublicosPlanesTest`; de punta a punta se verá al fusionar
 spec-005.
 
-### 3.2 Comprobaciones en navegador — estado: **pendiente**
+### 3.2 Comprobaciones en navegador — estado: **hecho (2026-11-19)**
 
-El usuario no ha hecho todavía este recorrido (decisión del 2026-11-05). Sin resultados
-anotados; T057 sigue abierta.
+Recorrido N1–N12 hecho con Playwright (Chromium sin interfaz, 1440×900; N10 a 390×844) contra
+`main` `35f228e`, levantado aparte (`docker compose -p recorrido002`, :8083) con los datos de
+ejemplo recién cargados. Orden de ejecución: N1, N3, N2, N4, N5, N6, N8, N7, N9, N10, N11 (algunos
+pasos cambian datos). El script, las capturas y los vídeos por paso se guardaron fuera del
+repositorio (`demo/recorrido_spec002/` de la carpeta de la asignatura, con
+`resultados_T057.md`).
 
-La aplicación está levantada en <http://localhost:8080> con los datos de ejemplo recién
-cargados. Contraseña de prueba: `demo1234`.
-
-| # | Usuario | Qué comprobar | Esperado | Resultado del usuario |
+| # | Usuario | Qué comprobar | Esperado | Resultado |
 |---|---|---|---|---|
-| N1 (V1) | planificador | «Planes» → elegir PRN-01 | Cabecera con estado, tipo, horas (1.960 h), «Planes activos 2»; dos tarjetas con icono de calendario o de contador, etiqueta verde «Activo», «En 3 días» y «Faltan 40 h» con barra naranja | Pendiente |
-| N2 (V2, V4) | planificador | «Nuevo plan» en CNV-01: probar intervalo 0 y duración 45, y después guardar uno válido | El formulario no deja pasar los valores fuera de rango (o marca el campo); el válido aparece como tarjeta | Pendiente |
-| N3 (V3) | planificador | «Nuevo plan» en CMP-01, «Por horas de uso» | Desaparece la fecha de inicio y aparece «Se tomarán 5260 h del activo como referencia.» | Pendiente |
-| N4 (V5) | planificador | Elegir PRN-03 (de baja) | Aviso amarillo «El activo está dado de baja», sin «Nuevo plan»; PL-9 gris «Inactivo» sin «Activar» | Pendiente |
-| N5 (V6, V9) | planificador | Editar PL-3 (PRN-02) a 60 días; desactivar PL-6 (CNV-01) | PL-3 en rojo «Vencido hace 10 días» y «Vencidos 1» en la cabecera; PL-6 gris tras confirmar | Pendiente |
-| N6 (V10, V11) | planificador | «Checklists» → Cinta transportadora: añadir un punto crítico, subirlo, editarlo y retirarlo | Números de posición, etiqueta roja «Crítico», flechas, confirmación al retirar y contadores «Puntos» y «Críticos» actualizados | Pendiente |
-| N7 (V12, V18) | tecnico1 | «Activos» → ficha de CMP-01 → «Horas de uso»: registrar 5.300 y después 5.100 | Primero «Lectura registrada: 5300 h.» y la fila en la tabla; después el error «El contador no puede disminuir.» | Pendiente |
-| N8 (V14, V15) | admin y planificador | (admin) retirar PRN-02; (planificador) «Planes» → PRN-02; (admin) reactivarlo y volver | Etiqueta naranja «Suspendido: activo de baja» y solo «Checklist» y «Desactivar»; tras reactivar, vuelve a «Activo» | Pendiente |
-| N9 (V19, V20) | fiabilidad y admin | Menú y ficha de un activo | No aparecen «Planes» ni «Checklists» ni la sección «Horas de uso» | Pendiente |
-| N10 | planificador | Ventana estrecha (o F12 → modo móvil) en «Planes» y «Checklists» | Las tarjetas pasan a una columna y no hay desplazamiento horizontal | Pendiente |
-| N11 (SC-001) | planificador | Cronometrar el alta de un plan por tiempo y otro por horas | < 2 min cada uno | Pendiente |
-| N12 | todos | Consola del navegador (F12) durante N1–N11 | Sin errores en rojo | Pendiente |
+| N1 (V1) | planificador | «Planes» → elegir PRN-01 | Cabecera con estado, tipo, horas (1.960 h), «Planes activos 2»; dos tarjetas con icono de calendario o de contador, etiqueta verde «Activo», «En 3 días» y «Faltan 40 h» con barra naranja | OK. 1.960 h, «Planes activos 2», «En 3 días» y «Faltan 40 h» con barra naranja (98 %). Detalle visual: el título largo de la 2.ª tarjeta se corta («…cada 2») |
+| N2 (V2, V4) | planificador | «Nuevo plan» en CNV-01: probar intervalo 0 y duración 45, y después guardar uno válido | El formulario no deja pasar los valores fuera de rango (o marca el campo); el válido aparece como tarjeta | OK. Intervalo 0 → el campo lo corrige a 1 al salir; duración 45 → 40,00. El válido (15 días, 1,5 h) aparece con «Plan creado.» |
+| N3 (V3) | planificador | «Nuevo plan» en CMP-01, «Por horas de uso» | Desaparece la fecha de inicio y aparece «Se tomarán 5260 h del activo como referencia.» | OK |
+| N4 (V5) | planificador | Elegir PRN-03 (de baja) | Aviso amarillo «El activo está dado de baja», sin «Nuevo plan»; PL-9 gris «Inactivo» sin «Activar» | OK |
+| N5 (V6, V9) | planificador | Editar PL-3 (PRN-02) a 60 días; desactivar PL-6 (CNV-01) | PL-3 en rojo «Vencido hace 10 días» y «Vencidos 1» en la cabecera; PL-6 gris tras confirmar | OK |
+| N6 (V10, V11) | planificador | «Checklists» → Cinta transportadora: añadir un punto crítico, subirlo, editarlo y retirarlo | Números de posición, etiqueta roja «Crítico», flechas, confirmación al retirar y contadores «Puntos» y «Críticos» actualizados | OK (3/2 → 4/3 → 3/2). Detalle de accesibilidad: los formularios de añadir y editar comparten `id="texto"`, así que la etiqueta «Comprobación» del modal apunta al campo de la otra tarjeta |
+| N7 (V12, V18) | tecnico1 | «Activos» → ficha de CMP-01 → «Horas de uso»: registrar 5.300 y después 5.100 | Primero «Lectura registrada: 5300 h.» y la fila en la tabla; después el error «El contador no puede disminuir.» | OK |
+| N8 (V14, V15) | admin y planificador | (admin) retirar PRN-02; (planificador) «Planes» → PRN-02; (admin) reactivarlo y volver | Etiqueta naranja «Suspendido: activo de baja» y solo «Checklist» y «Desactivar»; tras reactivar, vuelve a «Activo» | OK |
+| N9 (V19, V20) | fiabilidad y admin | Menú y ficha de un activo | No aparecen «Planes» ni «Checklists» ni la sección «Horas de uso» | OK |
+| N10 | planificador | Ventana estrecha (o F12 → modo móvil) en «Planes» y «Checklists» | Las tarjetas pasan a una columna y no hay desplazamiento horizontal | **Fallo el 2026-11-19; OK tras la PR #13.** A 390 px las tarjetas quedaban en una columna, pero había desplazamiento horizontal (`scrollWidth` 532 en «Planes» y 512 en «Checklists»): el `Sider` del `Layout` común no se plegaba. Lo arregló la PR #13 (`breakpoint="md"`, `collapsedWidth={0}`; fusionada en `main` `ac605cd`); comprobado con Playwright: a 390 px `scrollWidth` = `clientWidth` en Planes, Checklists, Activos y Órdenes |
+| N11 (SC-001) | planificador | Cronometrar el alta de un plan por tiempo y otro por horas | < 2 min cada uno | OK (automatizado): 0,8 s por tiempo y 0,7 s por horas con el script. No es un cronometraje humano: SC-001 queda razonablemente cubierto, pero no medido a mano |
+| N12 | todos | Consola del navegador (F12) durante N1–N11 | Sin errores en rojo | OK. Solo los 401 esperados (comprobación de sesión antes de entrar) y el 400 esperado de N7 (lectura 5100) |
+
+**Navegador: 11 / 12 OK en el recorrido del 2026-11-19**; el único fallo (N10) era del `Layout`
+común, no de spec-002, y pasa a **OK tras la PR #13**. SC-002 no está en la tabla N: queda
+cubierto por el recorrido por API de §3.1. Los dos detalles anotados (título cortado en N1 y
+`id="texto"` repetido en N6) son menores y no generan tarea. Con esto se cierra **T057**.
 
 ## 4. Evaluación de convergencia
 

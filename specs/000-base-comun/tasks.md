@@ -247,7 +247,7 @@ añade lógica.
 - [X] T059 [P] (Izan) Guardar en `memoria/01-analyze-base-comun.md` el informe de `/speckit-analyze` de la base común (hallazgos con id, gravedad, evidencia, decisión, responsable y estado) y las correcciones aplicadas, como evidencia del refinamiento (constitución, flujo punto 4)
 - [X] T060 (Izan) Validar `quickstart.md` Q1–Q14 desde un clon limpio (sin `.env`, solo `docker compose up --build`) en la máquina de Izan y guardar el resultado (fecha, comprobación, OK/fallo, evidencia) en `memoria/fase0-validacion.md`
 - [X] T061 (Francisco; hecha el 2026-11-19) Repetir Q1–Q14 en la máquina de Francisco y añadir su columna a `memoria/fase0-validacion.md`
-- [ ] T062 (Izan) Marcar en este `tasks.md` el estado real de cada tarea, actualizar `estado_proyecto.md` y subir la base común a `main` (commits de cada autor con sus propias tareas); después crear las ramas `spec-001`…`spec-008`
+- [X] T062 (Izan; cerrada el 2026-11-20) Marcar en este `tasks.md` el estado real de cada tarea, actualizar `estado_proyecto.md` y subir la base común a `main` (commits de cada autor con sus propias tareas); después crear las ramas `spec-001`…`spec-008`. **Hecha**: base común en `main` con `73c8314` (2026-10-22) y ramas `spec-001`…`spec-008` creadas; T061 de Francisco (Q1–Q14, con Q7–Q9 en navegador) hecha el 2026-11-19; las 62 tareas quedan marcadas (62/62)
 
 ---
 

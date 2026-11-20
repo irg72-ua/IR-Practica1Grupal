@@ -464,13 +464,19 @@ checklist desde el plan de un activo de ese tipo.
 - [X] T056 Ejecutar en contenedores el backend completo (incluido `ArquitecturaModularTest`:
   `planes` solo usa `activos` y `usuarios`, y `activos` no usa `planes`) y el frontend (Vitest,
   `vite build` y `oxlint`); todo en verde
-- [ ] T057 Recorrer `specs/002-planes-preventivos/quickstart.md` §3 (V1–V20) en el navegador y
+- [X] T057 Recorrer `specs/002-planes-preventivos/quickstart.md` §3 (V1–V20) en el navegador y
   anotar las desviaciones en la guía o en la spec. Medir **SC-001** (cronometrar el alta
   completa de un plan por tiempo y otro por horas: < 2 min cada uno) y comprobar **SC-002**
   (en los planes PL-1…PL-8 de los datos de ejemplo, la próxima intervención coincide con la
   §4.3 de `data-model.md`). Anotar los resultados en el quickstart.
   **Nota (2026-11-05)**: pendiente: recorrido en navegador del usuario. La parte por API se hizo
   en el converge (20/20, `memoria/04-converge-spec-002.md` §3.1).
+  **Hecha (2026-11-19; anotada el 2026-11-20)**: recorrido N1–N12 en el navegador con
+  Playwright contra `main` `35f228e`: **11/12 OK**. El único fallo, N10 (desplazamiento
+  horizontal a 390 px por el `Sider` del `Layout` común, no de spec-002), pasa a **OK tras la
+  PR #13**. SC-001: alta por tiempo 0,8 s y por horas 0,7 s (automatizado, no cronometraje
+  humano). SC-002: cubierto por API en §3.1. Sin errores de JavaScript en la consola. Detalle
+  en `memoria/04-converge-spec-002.md` §3.2 y en el quickstart §5.
 - [X] T058 Avisar a Francisco (en `memoria/cambios-base-comun-izan.md` y en la PR) de lo que
   afecta a sus specs:
   - `PlanesService.registrarEjecucion` y `LecturasContadorService.registrar` ya son reales y
@@ -487,8 +493,10 @@ checklist desde el plan de un activo de ese tipo.
 
 ---
 
-## Estado de la implementación (2026-11-05; actualizado el 2026-11-19)
+## Estado de la implementación (2026-11-05; actualizado el 2026-11-20)
 
+- **2026-11-20**: anotada T057 (recorrido en el navegador, 11/12 y N10 OK tras la PR #13) →
+  **61/61**; spec-002 no tiene tareas abiertas.
 - **2026-11-19**: hechas T059, T060 y T061 → **60/61**; solo queda **T057** (recorrido en el
   navegador). Las notas de abajo sobre `horasUltimaEjecucion` y `usuario: {id}` son del
   2026-11-05: el plan §5 ya recoge lo primero (T061) y las lecturas devuelven

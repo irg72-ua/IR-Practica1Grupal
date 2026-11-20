@@ -468,16 +468,16 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 
 | Spec | Tareas hechas | Abiertas | Qué queda abierto |
 |---|---:|---:|---|
-| 000 base común | 61 | 1 | T062 (Izan): actualizar el estado del proyecto |
+| 000 base común | 62 | 0 | — (T062 cerrada el 2026-11-20, tras la T061 de Francisco) |
 | 001 | 51 | 0 | — |
-| 002 | 60 | 1 | T057: recorrido V1–V20 en navegador (hecho por API) |
+| 002 | 61 | 0 | — (T057: V1–V20 por API 20/20 y N1–N12 en navegador 11/12; N10 OK tras la PR #13) |
 | 003 | 53 | 0 | — |
 | 004 | 39 | 0 | — |
 | 005 | 36 | 0 | — |
 | 006 | 32 | 0 | — |
 | 007 | 38 | 0 | — |
 | 008 | 24 | 0 | — |
-| **Total** | **394** | **2** | Las dos son de Izan |
+| **Total** | **396** | **0** | Todas las tareas cerradas |
 
 ### 9.3 Iteraciones
 
