@@ -45,6 +45,121 @@ en la sección `Clarifications` del propio spec y se integraron en los FR y CAs 
 clarificaciones no introdujeron detalles de implementación prohibidos ni ambigüedades nuevas;
 los CAs siguen en formato Dado/Cuando/Entonces y comprobables.
 
+## Diff de `spec.md` (antes → después)
+
+Generado con `git diff 73c8314 1d8533d -- specs/004-consulta-ordenes-tecnico/spec.md` (añadido el 2026-11-21 al preparar la entrega).
+
+`73c8314` es el borrador de la spec creado en el esqueleto inicial; `1d8533d` es el commit que integra el clarify (sección `Clarifications`).
+
+```diff
+diff --git a/specs/004-consulta-ordenes-tecnico/spec.md b/specs/004-consulta-ordenes-tecnico/spec.md
+index 22801dc..011becc 100644
+--- a/specs/004-consulta-ordenes-tecnico/spec.md
++++ b/specs/004-consulta-ordenes-tecnico/spec.md
+@@ -2,11 +2,13 @@
+ 
+ **Identificador**: spec-004 · **Historia**: HU-04 · **Responsable**: Francisco Torres
+ 
+-**Rama prevista**: `spec-004` (no creada todavía)
++**Rama**: `spec-004` (creada el 2026-10-23 desde `main`)
+ 
+ **Creada**: 2026-10-22
+ 
+-**Estado**: Borrador
++**Estado**: Implementado (2026-10-23; clarify/plan/tareas/analyze 2026-10-23; backend 34/34 y
++frontend 17/17 en verde en contenedores; pendiente recorrer quickstart V1–V11 en navegador y
++revisión del PR por Izan)
+ 
+ **Entrada**: narrativa SI-12 (primer párrafo, «saber qué se espera de él ese día») e historia
+ HU-04 de `docs/historias.md`.
+@@ -16,6 +18,26 @@ HU-04 de `docs/historias.md`.
+ Como técnico de mantenimiento, quiero consultar mis órdenes de trabajo asignadas, ordenadas por
+ prioridad y con la ubicación exacta del activo, para saber qué hacer primero y dónde.
+ 
++## Clarifications
++
++### Session 2026-10-23
++
++- Q: Cuando el técnico filtra por «esta semana» en «mis órdenes», ¿qué órdenes debe incluir
++  exactamente ese filtro? (HU-04-CA6) → A: Lunes–domingo de la semana en curso; las retrasadas
++  de semanas anteriores NO aparecen en «esta semana» (solo en «Todas» y «Hoy»).
++- Q: Si el técnico abre por URL directa (o recarga tras cerrarla en HU-05) el detalle de una
++  orden suya que ya está COMPLETADA o CANCELADA, ¿qué debe devolver el sistema?
++  (HU-04-CA4/CA9) → A: 404 «No encontrada»: el detalle solo existe para órdenes
++  PENDIENTE/EN_CURSO del propio técnico. La UI muestra un aviso «orden cerrada».
++- Q: El detalle de una orden correctiva no lleva checklist (base común: solo las preventivas
++  copian checklist). ¿Cómo se muestra en el detalle de «mis órdenes»? (HU-04-CA7) → A: Se
++  muestra la sección con el mensaje «Esta orden correctiva no tiene checklist» y, debajo, los
++  datos de la avería.
++- Q: «Mis órdenes» es de solo lectura, pero el técnico necesita un camino para iniciar la
++  ejecución. ¿Dónde vive la acción «Iniciar»? (integración 004 ↔ 005) → A: Botón «Iniciar» en
++  el detalle de una orden PENDIENTE que **navega** al flujo de ejecución de HU-05 (módulo
++  `ejecucion`); spec-004 no modifica la orden.
++
+ ## Escenarios de usuario y pruebas *(obligatorio)*
+ 
+ ### Escenario 1 - Ver mis órdenes ordenadas por prioridad (Prioridad: P1)
+@@ -41,7 +63,8 @@ técnico, comprobar el orden exacto en que aparecen.
+   **entonces** se muestra la ubicación completa: planta › línea › activo (código y nombre) y la
+   descripción de la ubicación del activo.
+ - **HU-04-CA4**: **Dado** un técnico con órdenes completadas o canceladas, **cuando** consulta
+-  sus órdenes, **entonces** esas órdenes no aparecen en la lista de trabajo.
++  sus órdenes, **entonces** esas órdenes no aparecen en la lista de trabajo **ni son
++  consultables por el detalle** (devuelven «no encontrada»).
+ - **HU-04-CA5**: **Dado** una orden con fecha programada anterior a hoy y sin cerrar,
+   **cuando** el técnico consulta sus órdenes, **entonces** aparece marcada como «retrasada».
+ 
+@@ -50,17 +73,24 @@ técnico, comprobar el orden exacto en que aparecen.
+ ### Escenario 2 - Filtrar y ver el detalle (Prioridad: P2)
+ 
+ El técnico puede limitar la lista a las órdenes de hoy o de la semana actual y abrir el detalle
+-de una orden para ver su checklist y los repuestos vinculados al activo antes de ir.
++de una orden para ver su checklist y los repuestos vinculados al activo antes de ir. El detalle
++de una orden PENDIENTE incluye un botón «Iniciar» que navega al flujo de ejecución de HU-05
++(módulo `ejecucion`); esta vista no modifica la orden.
+ 
+ **Prueba independiente**: aplicar el filtro «hoy» y abrir el detalle de una orden.
+ 
+ **Criterios de aceptación**:
+ 
+-- **HU-04-CA6**: **Dado** un técnico con órdenes para hoy y para la semana que viene, **cuando**
+-  filtra por «hoy», **entonces** solo ve las órdenes programadas para hoy y las retrasadas.
++- **HU-04-CA6**: **Dado** un técnico con órdenes para hoy, una retrasada de la semana anterior
++  y otra programada para el lunes de la semana en curso, **cuando** filtra por «hoy», **entonces**
++  ve las órdenes de hoy y las retrasadas de cualquier semana; **y cuando** filtra por «esta
++  semana», **entonces** solo ve las programadas entre el lunes y el domingo de la semana en
++  curso (la retrasada de la semana anterior no aparece en este filtro, aunque sí en «Todas»).
+ - **HU-04-CA7**: **Dado** una orden de la lista, **cuando** el técnico abre su detalle,
+   **entonces** ve el checklist de la orden, los repuestos vinculados al activo y, si es
+-  correctiva, la descripción y gravedad de la avería de origen.
++  correctiva, la descripción y gravedad de la avería de origen; si la orden es correctiva (sin
++  checklist), el detalle muestra el mensaje «Esta orden correctiva no tiene checklist» y, debajo,
++  los datos de la avería.
+ - **HU-04-CA8**: **Dado** un técnico sin órdenes asignadas sin cerrar, **cuando** consulta sus
+   órdenes, **entonces** ve un mensaje claro de que no tiene trabajo asignado.
+ 
+@@ -99,11 +129,17 @@ de una orden para ver su checklist y los repuestos vinculados al activo antes de
+   del activo y descripción de la ubicación).
+ - **FR-004**: El sistema DEBE marcar como retrasadas las órdenes sin cerrar con fecha
+   programada anterior a hoy.
+-- **FR-005**: El sistema DEBE permitir filtrar por «hoy» (incluye retrasadas) y «esta semana».
++- **FR-005**: El sistema DEBE permitir filtrar por «hoy» (incluye las retrasadas de cualquier
++  semana) y por «esta semana» (lunes–domingo de la semana en curso; no incluye retrasadas de
++  semanas anteriores, que solo aparecen en «Todas» y «Hoy»).
+ - **FR-006**: El sistema DEBE mostrar el detalle de una orden con su checklist, los repuestos
+-  vinculados al activo y, si es correctiva, los datos de la avería.
++  vinculados al activo y, si es correctiva, los datos de la avería. El detalle solo existe para
++  órdenes PENDIENTE o EN_CURSO del técnico autenticado; una orden de otro técnico devuelve
++  «acceso denegado» y una orden cerrada (COMPLETADA o CANCELADA), «no encontrada».
+ - **FR-007**: El sistema DEBE impedir que un técnico consulte órdenes de otro técnico y que
+   otros roles accedan a esta vista.
++- **FR-008**: El detalle de una orden PENDIENTE DEBE mostrar un botón «Iniciar» que navegue al
++  flujo de ejecución (HU-05, módulo `ejecucion`); esta vista no modifica la orden.
+ 
+ ### Entidades clave
+ 
+```
+
 ## Siguiente paso
 
 `/speckit-plan` sobre spec-004 (plan técnico de la historia, coherente con

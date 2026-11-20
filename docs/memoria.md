@@ -3,8 +3,8 @@
 **Proyecto SDD · Parte I · Ingeniería de Requisitos**
 
 Grupo G09 · Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
-20 de noviembre de 2026 · Estado del código: rama `main` (`7cc92b1`, con las PR #14 y #15 y la
-demo ya fusionadas)
+21 de noviembre de 2026 · Estado del código: rama `main` (código de `7cc92b1`, con las PR #14 y #15 y la
+demo ya fusionadas; después solo cambian documentos de `docs/` y `memoria/`)
 
 ---
 
@@ -50,8 +50,9 @@ en una aplicación React + Spring Boot + PostgreSQL que se arranca con un solo
 prueba automática que lleva su identificador en el nombre. A fecha de esta memoria pasan
 **232 pruebas del backend** (JUnit + Spring Boot Test contra PostgreSQL) y
 **124 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
-historia se recorrió además a mano en el navegador siguiendo su `quickstart.md`, y una revisión
-de integración comprobó por API el flujo completo que cruza historias (38/38 pasos).
+historia se recorrió además siguiendo su `quickstart.md` (en el navegador o por API; spec-007,
+solo por API), y una revisión de integración comprobó por API el flujo completo que cruza
+historias (19/19 pasos en dos ejecuciones).
 
 El proyecto se ha desarrollado con **GitHub Spec Kit** (desarrollo guiado por especificaciones)
 y con asistentes de IA (Claude Code y opencode), como se declara en cada documento de `memoria/`.
@@ -341,7 +342,9 @@ vueltas atrás que quedaron en el historial:
 - **Trazabilidad**: el identificador del criterio (`HU-0N-CAm`) aparece en el nombre de cada
   prueba (constitución V).
 - **Validación manual**: cada spec tiene un `quickstart.md` con su recorrido (V1…Vn), que se hizo
-  en el navegador con los usuarios de prueba, y una revisión de integración por API
+  en el navegador con los usuarios de prueba o por API con un script (001, 002, 003 y 007; en
+  007 el recorrido en el navegador N1–N20 no se hizo y su parte visual se ve en el vídeo
+  `07-historico.mp4` de la demo), y una revisión de integración por API
   (`memoria/integracion-main.md` §9).
 
 ### 7.2 Resultados de las pruebas automáticas
@@ -375,7 +378,7 @@ sobre `main` `7cc92b1`, con la demo y los datos `V1_2` ya fusionados). `vite bui
 | 004 | 10 | 10 | V1–V11 en navegador |
 | 005 | 14 | 14 | V1–V11 en navegador |
 | 006 | 12 | 12 | V1–V12 en navegador |
-| 007 | 21 | 21 | `04-converge-spec-007.md` (`recorrido_spec007.py`) |
+| 007 | 21 | 21 | `04-converge-spec-007.md`: V1–V21 por API 18/18 (`recorrido_spec007.py`); N1–N20 en navegador no realizado (la parte visual queda en el vídeo `07-historico.mp4`) |
 | 008 | 12 | 12 | V1–V11 en navegador y comprobación por SQL |
 | **Total** | **134** | **134** | |
 
@@ -385,7 +388,7 @@ sobre `main` `7cc92b1`, con la demo y los datos `V1_2` ya fusionados). `vite bui
 el flujo que cruza historias: generación de órdenes (003) → lista del técnico (004) → ejecución
 (005) → avería crítica, aviso y correctiva (006) → reajuste (003) → cierre de la correctiva con
 la avería resuelta (005 + 006) → histórico (007) → indicadores (008), más los casos de permisos y
-de activo dado de baja. Resultado: **38/38** pasos en dos ejecuciones.
+de activo dado de baja. Resultado: **19/19** pasos (11 del recorrido A y 8 del B), repetido en dos ejecuciones con datos limpios.
 
 ### 7.5 Rendimiento
 
@@ -398,6 +401,50 @@ Prueba de volumen de spec-008: 200 activos y 2.000 averías → `/api/indicadore
   en los `tasks.md` correspondientes).
 - Las pruebas del frontend tuvieron errores intermitentes de Ant Design en jsdom; se resolvieron
   con un cierre común de los avisos en `test/setup.js` (PR #11).
+
+### 7.7 Dossier de refinamiento (clarify, analyze, converge y verificación integrada)
+
+Las evidencias de los apartados 5.1–5.4 del enunciado están reunidas en
+[`memoria/05-dossier-refinamiento.md`](../memoria/05-dossier-refinamiento.md), que enlaza los
+informes completos de cada comando (`memoria/02-clarify-…`, `03-analyze-…`, `04-converge-…`).
+Contiene:
+
+- **dónde está cada evidencia** pedida por el enunciado (§1);
+- el **balance de la iteración**, por integrante y por especificación (§2);
+- el **registro mínimo** completo: una fila por decisión de clarify, hallazgo de analyze o
+  brecha de converge (§3);
+- la **matriz de trazabilidad** de las ocho historias: criterio → decisión del plan → tareas →
+  prueba, para los 134 criterios (§4);
+- la **revisión cruzada** entre los dos integrantes (§5), los **recorridos integrados** y la
+  **regresión** (§6) y las **notas posteriores** a los informes (§7).
+
+**Balance de la iteración** (versión inicial = esqueleto común `73c8314`; versión final = `main`):
+
+| Indicador | Izan (HU-01, 02, 03, 07) | Francisco (HU-04, 05, 06, 08) | Total |
+|---|---:|---:|---:|
+| Ambigüedades resueltas por clarify (resueltas / preguntas) | 20/20 | 23/23 | **43/43** |
+| Hallazgos de analyze: resueltos / aceptados / abiertos | 37 / 4 / 2 | 38 / 3 / 0 | **75 / 7 / 2** de 84 |
+| Hallazgos críticos o altos sin resolver | 0 | 0 | **0** |
+| Brechas de converge cerradas / detectadas | 7/8 (1 aceptada) | 11/11 | **18/19** |
+| Criterios con prueba automática | 86/86 | 48/48 | **134/134** |
+| Tareas cerradas / totales | 203/203 | 131/131 | **396/396** (con las 62 de la base común) |
+
+Los dos hallazgos abiertos (E2 de 003, unificación de los DTO de órdenes, y E2 de 007, aviso
+sobre los datos de spec-005 que lee el histórico) no bloquean ningún criterio: el primero queda
+como deuda técnica (§10.4) y el segundo lo comprueba el paso A10 del recorrido integrado.
+
+**Registro mínimo** (extracto, una fila por historia; la tabla completa está en el §3 del dossier):
+
+| Historia y criterio | Hallazgo o decisión | Comando | Documentos o código afectados | Tarea y commit | Prueba y resultado | Responsable | Revisor | Estado |
+|---|---|---|---|---|---|---|---|---|
+| HU-01-CA15, CA16 | Q2: un activo de baja es de solo lectura y el administrador puede reactivarlo | clarify | `spec.md` (CA15–16, FR-005); `data-model.md`, `contracts/01-activos.md` | T023, T024 · `28d9477`, `a0ce6be` | `JerarquiaTest.hu01_ca15_bajaSoloLectura`, `hu01_ca16_reactivacion` OK; V8–V9 OK | Izan Ruzafa | Francisco Torres | Cerrado |
+| HU-02-CA13, CA14 | Q1: los planes de un activo de baja quedan en suspenso y se reanudan al reactivarlo | clarify | `spec.md` (CA13–14, FR-009); `contracts/02-planes.md`, `data-model.md` | T044–T046 · `93d036f`, `d64a15e` | `EstadoPlanesTest.hu02_ca13_suspension`, `hu02_ca14_reactivacion` OK; V14–V15 OK | Izan Ruzafa | Francisco Torres | Cerrado |
+| HU-03-CA5, CA15–CA17 | Q2: asignación al técnico con menor % de ocupación, con desempates y aviso | clarify | `spec.md` (CA5, CA15–17, FR-004); `data-model.md` (B1), `contracts/03-ordenes.md` (B5) | T011, T014 · `98b359c`, `9c17dc0` | `AsignacionCargaTest` (CA5, CA15–17, SC-002) OK; V2 OK | Izan Ruzafa | Francisco Torres | Cerrado |
+| HU-04-CA3 | F3: `/api/mis-ordenes` no devolvía `activoDeBaja` (R6) | converge | `OrdenResumen`, `OrdenDetalle`, `mis-ordenes/*` | T038 · `614035f` | `MisOrdenesTest.hu04_ca3_activoDeBaja` OK; frontend 123/123 | Francisco Torres | Izan Ruzafa | Cerrado |
+| HU-05-CA13 | F1: sin prueba del activo de baja; el registro se creaba antes de la transición (B4) | converge | `EjecucionService.iniciar`, `EjecucionTest` | T033 · `b69c0d6` | `EjecucionTest.hu05_ca13_activoDeBajaNoSeInicia` OK (27/27) | Francisco Torres | Izan Ruzafa | Cerrado |
+| HU-06-CA2 | C1 (crítico): el plan solo creaba orden correctiva para averías críticas | analyze (2.ª pasada) | `plan.md` (decisión 2), `tasks.md` | T005, T010 · `5d56ffc` | `AveriasTest.hu06_ca2_ordenCorrectiva`, `hu06_ca2_prioridadIgualAGravedad` OK | Francisco Torres | Izan Ruzafa | Resuelto |
+| HU-07-CA5, CA17, CA18 | Q3: los activos de baja salen en el buscador, marcados, con el histórico completo | clarify | `spec.md` (CA5, CA17–18, FR-007); `contracts/07-historico.md` (B5) | T010, T016 · `5e1d2e2`, `7d6dda8` | `HistoricoListaTest.hu07_ca5_activoDeBaja`, `HistoricoPagina.test` (CA17) OK; V1 y V17 OK | Izan Ruzafa | Francisco Torres | Cerrado |
+| HU-08-CA11, CA12 | C1 (crítico): Q5 decía «solo responsable de fiabilidad», en contra de CA11, FR-007, el contrato y el menú | analyze (2.ª pasada) | `spec.md` (Q5), `plan.md` (decisión 7), `tasks.md` | T016, T017 · `c858495` | `IndicadoresTest.hu08_ca11_rolesConAcceso`, `hu08_ca12_rolesSinAcceso` OK | Francisco Torres | Izan Ruzafa | Resuelto |
 
 ---
 
@@ -558,7 +605,7 @@ No se usaron issues ni etiquetas: el seguimiento se hizo con `tasks.md` y con lo
 ### 10.1 Qué se consiguió
 
 - Las 8 historias implementadas, integradas en `main` y verificadas: 134 criterios con prueba
-  automática, recorridos manuales de todas las specs y un recorrido integrado de 38/38 pasos.
+  automática, recorridos de verificación de todas las specs y un recorrido integrado de 19/19 pasos.
 - Una base común que permitió a dos personas trabajar en paralelo sin conflictos de modelo, con
   los límites entre módulos comprobados automáticamente.
 - Un historial que muestra el ciclo SDD, incluidas las vueltas atrás (segundos analyze,
@@ -677,6 +724,7 @@ La URL está en el [apartado 2](#2-url-del-repositorio-en-github). Rama principa
 | Evidencias de clarify, analyze, implement y converge | `memoria/0N-…-spec-00N.md` |
 | Cambios de base común | `memoria/cambios-base-comun-izan.md`, `memoria/cambios-base-comun-francisco.md` |
 | Revisión de integración y acuerdos | `memoria/integracion-main.md` |
+| Dossier de refinamiento (balance, registro mínimo, matriz de trazabilidad) | `memoria/05-dossier-refinamiento.md` |
 | Validación de la Fase 0 | `memoria/fase0-validacion.md` |
 | Scripts de recorrido | `memoria/recorridos/` |
 
