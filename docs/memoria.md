@@ -3,8 +3,8 @@
 **Proyecto SDD · Parte I · Ingeniería de Requisitos**
 
 Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
-19 de noviembre de 2026 · Estado del código: rama `main` (`ac605cd`) más la PR de cierre de
-Francisco (`cierre-francisco`, `436f1b3`)
+20 de noviembre de 2026 · Estado del código: rama `main` (`7cc92b1`, con las PR #14 y #15 y la
+demo ya fusionadas)
 
 ---
 
@@ -65,7 +65,7 @@ converge; los documentos se conservan en `specs/` y las evidencias de cada paso 
 <https://github.com/irg72-ua/IR-Practica1Grupal>
 
 - Rama principal: `main`. Ramas por historia: `spec-001` a `spec-008` (se conservan).
-- Integración: 13 pull requests fusionadas en `main` (detalle en el [§9.5](#95-pull-requests-y-fusiones)).
+- Integración: 15 pull requests fusionadas en `main` (detalle en el [§9.5](#95-pull-requests-y-fusiones)).
 
 ---
 
@@ -346,7 +346,7 @@ vueltas atrás que quedaron en el historial:
 
 ### 7.2 Resultados de las pruebas automáticas
 
-Ejecutadas en contenedores sobre el estado final (`main` + `cierre-francisco`):
+Ejecutadas en contenedores sobre el estado final de `main`:
 
 | Historia (módulo) | Backend (JUnit) | Frontend (Vitest) |
 |---|---:|---:|
@@ -362,8 +362,8 @@ Ejecutadas en contenedores sobre el estado final (`main` + `cierre-francisco`):
 | **Total** | **232 / 232** | **124 / 124** |
 
 Comandos: `docker compose --profile test run --rm backend-test` y
-`docker compose --profile test run --rm frontend-test` (19 de noviembre de 2026, rama de esta
-memoria = `main` `ac605cd` + `cierre-francisco`). `vite build` correcto y `oxlint` sin errores.
+`docker compose --profile test run --rm frontend-test` (repetidas el 20 de noviembre de 2026
+sobre `main` `7cc92b1`, con la demo y los datos `V1_2` ya fusionados). `vite build` correcto y `oxlint` sin errores.
 
 ### 7.3 Cobertura de los criterios de aceptación
 
@@ -491,11 +491,12 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 | 12 nov | Integración I | 003, 004, 005 y 007 en `main` (PR #2–#6); converge de 004 y 005 |
 | 13 nov | Integración II | segundo analyze e implementación de 006 y 008 (PR #7–#9); revisión de integración y arreglo de pruebas intermitentes (PR #10–#11) |
 | 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 (`cierre-francisco`) |
+| 20 nov | Entrega | fusión del cierre de Francisco y de la memoria (PR #14 y #15), cierre de T057 de 002 y T062 de base común, datos de ejemplo ampliados (`V1_2`) y demo en vídeo (`demo/`) |
 
 ### 9.4 Historial de commits
 
-- 54 commits en total (`main` + `cierre-francisco`), de los que 24 son de fusión. Sin contar las
-  fusiones: **17 de Izan Ruzafa y 13 de Francisco Torres**. Mensajes en español con el prefijo de
+- 65 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
+  fusiones: **21 de Izan Ruzafa y 16 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit
@@ -510,6 +511,9 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 Desde la PR #1 (5 de noviembre) el código de las historias entró en `main` por pull request.
 Antes, del 23 al 29 de octubre, las specs de Francisco (solo documentos) y spec-001 se fusionaron
 con commits de *merge* directos, y el cierre de spec-002 del 19 de noviembre también entró así.
+El 20 de noviembre, tras las PR #14 y #15, el cierre de T057/T062, los datos de ejemplo `V1_2`,
+la demo y este ajuste de cifras de la memoria se subieron a `main` como commits directos de
+documentación y datos.
 La revisión cruzada de las PR #4–#9 se hizo al integrarlas y se completó a posteriori, como
 recoge `memoria/integracion-main.md` §1 y §11.
 
@@ -531,7 +535,8 @@ recoge `memoria/integracion-main.md` §1 y §11.
 | #12 | `spec-007-cierre-base-comun` | Izan | cierre de T034 de 007 y acuerdos del 19-11 | `35f228e` | 19 nov |
 | — | `spec-002` | Izan | U1 y T059–T061 de 002 | `369d782` | 19 nov |
 | #13 | `frontend-tema-industrial` | Izan | tema visual común y menú plegable en móvil | `ac605cd` | 19 nov |
-| (abierta) | `cierre-francisco` | Francisco | converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 | — | 19 nov |
+| #14 | `cierre-francisco` | Francisco | converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 | `f165767` | 20 nov |
+| #15 | `memoria` | Francisco | memoria del proyecto (`docs/memoria.md`) y agrupamiento | `79f025b` | 20 nov |
 
 No se usaron issues ni etiquetas: el seguimiento se hizo con `tasks.md` y con los registros de
 `memoria/`.
