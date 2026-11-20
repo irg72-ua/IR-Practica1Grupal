@@ -2,7 +2,7 @@
 
 **Proyecto SDD · Parte I · Ingeniería de Requisitos**
 
-Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
+Grupo G09 · Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
 20 de noviembre de 2026 · Estado del código: rama `main` (`7cc92b1`, con las PR #14 y #15 y la
 demo ya fusionadas)
 
@@ -495,8 +495,8 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 
 ### 9.4 Historial de commits
 
-- 65 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
-  fusiones: **21 de Izan Ruzafa y 16 de Francisco Torres**. Mensajes en español con el prefijo de
+- 66 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
+  fusiones: **21 de Izan Ruzafa y 17 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit
