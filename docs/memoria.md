@@ -1,0 +1,681 @@
+# Memoria del proyecto: SI-12 Mantenimiento Preventivo de Activos Industriales
+
+**Proyecto SDD · Parte I · Ingeniería de Requisitos**
+
+Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
+19 de noviembre de 2026 · Estado del código: rama `main` (`ac605cd`) más la PR de cierre de
+Francisco (`cierre-francisco`, `436f1b3`)
+
+---
+
+## Índice
+
+1. [Portada y resumen](#1-portada-y-resumen)
+2. [URL del repositorio en GitHub](#2-url-del-repositorio-en-github)
+3. [Introducción](#3-introducción)
+4. [Análisis](#4-análisis)
+5. [Diseño](#5-diseño)
+6. [Implementación](#6-implementación)
+7. [Pruebas y validación](#7-pruebas-y-validación)
+8. [Despliegue y uso](#8-despliegue-y-uso)
+9. [Planificación y seguimiento](#9-planificación-y-seguimiento)
+10. [Conclusiones](#10-conclusiones)
+11. [Demo](#11-demo)
+12. [Anexos](#12-anexos)
+
+---
+
+## 1. Portada y resumen
+
+**SI-12** es una aplicación web para el departamento de mantenimiento de una planta industrial.
+Cubre el ciclo completo del mantenimiento de un activo: los datos maestros (plantas, líneas,
+equipos y repuestos), los planes preventivos por tiempo o por horas de uso, la generación
+automática de órdenes de trabajo y su reparto equilibrado entre técnicos, la consulta y ejecución
+de las órdenes por el técnico, el reporte de averías con aviso urgente si son críticas, el
+histórico de intervenciones de cada activo y los indicadores de fiabilidad MTBF y MTTR.
+
+**Para quién.** Cuatro roles con permisos distintos:
+
+- **Técnico de mantenimiento**: consulta sus órdenes, las ejecuta siguiendo el checklist y
+  reporta averías.
+- **Planificador**: define planes, genera y reajusta órdenes, atiende los avisos urgentes y
+  consulta el histórico y los indicadores.
+- **Responsable de fiabilidad**: consulta el histórico y los indicadores MTBF/MTTR.
+- **Administrador de datos maestros**: mantiene la jerarquía de activos y el catálogo de
+  repuestos.
+
+**Resultado.** Las ocho historias de usuario (HU-01 a HU-08) y la base común están implementadas
+en una aplicación React + Spring Boot + PostgreSQL que se arranca con un solo
+`docker compose up --build`. Todos los criterios de aceptación (134 en total) tienen al menos una
+prueba automática que lleva su identificador en el nombre. A fecha de esta memoria pasan
+**232 pruebas del backend** (JUnit + Spring Boot Test contra PostgreSQL) y
+**124 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
+historia se recorrió además a mano en el navegador siguiendo su `quickstart.md`, y una revisión
+de integración comprobó por API el flujo completo que cruza historias (38/38 pasos).
+
+El proyecto se ha desarrollado con **GitHub Spec Kit** (desarrollo guiado por especificaciones)
+y con asistentes de IA (Claude Code y opencode), como se declara en cada documento de `memoria/`.
+Cada historia nace de su `spec.md` y pasa por clarify, plan, tasks, analyze, implement y
+converge; los documentos se conservan en `specs/` y las evidencias de cada paso en `memoria/`.
+
+---
+
+## 2. URL del repositorio en GitHub
+
+<https://github.com/irg72-ua/IR-Practica1Grupal>
+
+- Rama principal: `main`. Ramas por historia: `spec-001` a `spec-008` (se conservan).
+- Integración: 13 pull requests fusionadas en `main` (detalle en el [§9.5](#95-pull-requests-y-fusiones)).
+
+---
+
+## 3. Introducción
+
+### 3.1 Contexto
+
+La narrativa del sistema (`SI-12-mantenimiento-activos-descripcion-narrativa.pdf`) describe una
+planta industrial cuyas máquinas necesitan revisiones periódicas y sufren averías imprevistas.
+El departamento de mantenimiento necesita anticiparse a los fallos, registrar lo que se hace en
+cada intervención y medir la fiabilidad de los equipos.
+
+### 3.2 Problema que resuelve
+
+- El técnico no sabe qué debe hacer cada día ni dónde está el activo.
+- Las intervenciones no se documentan de forma homogénea (tareas, tiempo, repuestos) y se pueden
+  saltar pasos críticos.
+- Las averías críticas no llegan a tiempo a quien planifica.
+- Los planes preventivos y el reparto de órdenes se gestionan a mano, sin ver la carga de cada
+  técnico.
+- No hay histórico por activo ni indicadores objetivos (MTBF, MTTR) por activo y por línea.
+
+### 3.3 Objetivos
+
+1. Convertir la narrativa en 8 historias de usuario y resolverlas con un proceso SDD completo.
+2. Construir antes una **base común** (constitución, plan técnico, modelo de datos y contratos)
+   compartida por las 8 especificaciones.
+3. Repartir 4 historias por persona y desarrollar cada una en su rama, integrándolas en `main`
+   mediante pull request revisada por el otro integrante.
+4. Verificar cada criterio de aceptación con pruebas automáticas y recorridos manuales.
+
+### 3.4 Constitución del proyecto
+
+`.specify/memory/constitution.md` (versión 1.2.0, ratificada el 2026-10-22) fija ocho principios:
+
+| Principio | Qué exige |
+|---|---|
+| I. Idioma español | Código de dominio, interfaz, mensajes, documentación y commits en español |
+| II. Pila tecnológica obligatoria | React + Ant Design, Spring Boot modular, PostgreSQL, Docker; cada módulo solo usa sus propios repositorios |
+| III. Arquitectura en capas | Controlador → servicio → repositorio; las reglas de negocio solo en los servicios |
+| IV. Spec-Driven Development (no negociable) | Nada de código sin spec, plan y tareas; criterios `HU-0N-CAm` en formato Dado/Cuando/Entonces, trazables a tareas y pruebas; los cambios de rumbo se reflejan primero en la spec |
+| V. Pruebas por criterio de aceptación | Cada criterio con al menos una prueba automática que lleva su identificador |
+| VI. Seguridad por roles | 4 roles; cada endpoint comprueba el rol (401 sin sesión, 403 sin permiso) |
+| VII. Trabajo en equipo trazable | Reparto fijo, una rama por spec, integración solo por PR revisada por el compañero |
+| VIII. Plan técnico y modelo de datos comunes | Un único plan y modelo de datos en `specs/000-base-comun/`; los cambios se acuerdan entre los dos antes de aplicarse |
+
+---
+
+## 4. Análisis
+
+### 4.1 Actores y roles
+
+| Actor | Rol en el sistema | Historias |
+|---|---|---|
+| Administrador de datos maestros | `ADMIN_DATOS_MAESTROS` | HU-01 |
+| Planificador | `PLANIFICADOR` | HU-02, HU-03, HU-07 (y avisos de HU-06, indicadores de HU-08) |
+| Técnico de mantenimiento | `TECNICO` | HU-04, HU-05, HU-06 |
+| Responsable de fiabilidad | `RESPONSABLE_FIABILIDAD` | HU-07, HU-08 |
+| Sistema | Tarea programada | Generación diaria de órdenes (HU-03) |
+
+### 4.2 Historias de usuario
+
+Redactadas a partir de la narrativa (`docs/historias.md`) con la fórmula «Como…, quiero…, para…»:
+
+| Id | Historia | Spec | Responsable |
+|---|---|---|---|
+| HU-01 | Gestionar la jerarquía de activos (planta › línea › equipo) y el catálogo de repuestos de cada activo | spec-001 | Izan |
+| HU-02 | Definir planes preventivos por activo, por tiempo o por horas de uso, y un checklist por tipo de activo | spec-002 | Izan |
+| HU-03 | Generar automáticamente las órdenes desde los planes y reajustar fecha o técnico viendo la carga | spec-003 | Izan |
+| HU-04 | Consultar mis órdenes asignadas, por prioridad y con la ubicación exacta del activo | spec-004 | Francisco |
+| HU-05 | Registrar la ejecución de una orden: checklist, tiempo empleado y repuestos usados | spec-005 | Francisco |
+| HU-06 | Reportar una avería con su gravedad; si es crítica, aviso urgente al planificador y orden correctiva | spec-006 | Francisco |
+| HU-07 | Consultar el histórico completo de intervenciones de un activo | spec-007 | Izan |
+| HU-08 | Consultar los indicadores MTBF y MTTR por activo y por línea | spec-008 | Francisco |
+
+### 4.3 Requisitos funcionales
+
+Cada `spec.md` contiene sus requisitos funcionales (FR), sus criterios de aceptación
+(`HU-0N-CAm`, Dado/Cuando/Entonces), sus criterios de éxito (SC), sus casos límite y su sección
+`Clarifications`. Resumen por historia:
+
+| Spec | Criterios de aceptación | Contenido principal |
+|---|---:|---|
+| 001 | 18 | Árbol planta › línea › activo, tipos de activo, repuestos y vínculos, baja y reactivación de activos, borrado solo sin datos asociados |
+| 002 | 22 | Planes por tiempo u horas, próxima intervención calculada, lecturas de contador, checklist ordenado por tipo, planes en suspenso si el activo está de baja |
+| 003 | 25 | Generación (manual y diaria) sin duplicar órdenes abiertas por plan, copia del checklist, asignación automática equilibrada, reajuste con carga semanal, cancelación |
+| 004 | 10 | Lista del técnico por prioridad y fecha, ubicación completa, retrasadas, filtros Hoy/Esta semana, detalle con checklist, repuestos y avería |
+| 005 | 14 | Iniciar, marcar el checklist (críticos solo «hecho»), consumos de repuestos vinculados, cierre atómico con efectos en plan, contador y avería |
+| 006 | 12 | Reporte de avería, orden correctiva para toda gravedad, aviso urgente solo si es crítica, bandeja de avisos, «Mis averías» |
+| 007 | 21 | Histórico paginado y filtrable de un activo, resumen de completadas, detalle de cada intervención, activos de baja |
+| 008 | 12 | MTBF y MTTR por activo y por línea, horas de alta, averías abiertas, periodo validado, filtro por planta |
+
+### 4.4 Requisitos no funcionales
+
+- **Arranque**: un único `docker compose up --build`, sin JDK, Maven, Node ni PostgreSQL en la
+  máquina (constitución, R15).
+- **Seguridad**: sesión con cookie, contraseñas BCrypt, 401/403 comprobados en el backend.
+- **Rendimiento**: por ejemplo, los indicadores de una planta con 200 activos y 2.000 averías se
+  calculan en 74 ms y 24 ms (SC-003 de spec-008, límite 3 s).
+- **Idioma y usabilidad**: interfaz en español, diseño adaptable (menú plegable en móvil).
+
+### 4.5 Reglas que cruzan historias
+
+| Regla | Historias | Dónde se fija |
+|---|---|---|
+| Prioridad de la orden correctiva = gravedad de la avería | 006 → 003, 004 | `data-model.md` §«Reglas de prioridad» |
+| Un activo dado de baja es de solo lectura: no admite planes, averías ni iniciar órdenes; las órdenes abiertas se pueden cancelar o cerrar | 001 → 002, 003, 005, 006 | `data-model.md`, B4 de spec-003 |
+| El checklist del tipo de activo se **copia** en la orden al generarla; la ejecución guarda el resultado por posición | 002 → 003 → 005 → 007 | research R10 |
+| Cerrar una correctiva resuelve su avería (`fechaResolucion = fin`) y devuelve el activo a OPERATIVO si no le quedan abiertas | 005 → 006 → 007, 008 | `servicios-entre-modulos.md` |
+| Cerrar una preventiva actualiza la última ejecución del plan (y el contador si es por horas) | 005 → 002 | `servicios-entre-modulos.md` |
+| «Avería abierta» = `estado = ABIERTA`; fallo = avería detectada en el periodo | 006 → 007, 008 | `data-model.md` §«Módulo indicadores» |
+
+---
+
+## 5. Diseño
+
+### 5.1 Arquitectura
+
+Monolito modular de tres capas, todo en contenedores:
+
+```text
+Navegador ── nginx (frontend, :8080) ── /api ──► Spring Boot (backend) ──► PostgreSQL 16
+               React 19 + Vite + Ant Design          un paquete por módulo
+```
+
+Módulos del backend (un paquete por dominio, cada uno con `dominio`, `repositorio`, `servicio` y
+`web`):
+
+| Módulo | Responsable | Contenido |
+|---|---|---|
+| `usuarios` | base común | autenticación, roles, `UsuariosService` |
+| `activos` | Izan (001) | plantas, líneas, activos, tipos, repuestos, lecturas |
+| `planes` | Izan (002) | planes preventivos y checklists |
+| `ordenes` | Izan (003) y Francisco (004, «mis órdenes») | órdenes de trabajo |
+| `ejecucion` | Francisco (005) | registros de ejecución y consumos |
+| `averias` | Francisco (006) | averías y avisos urgentes |
+| `indicadores.historico` | Izan (007) | consultas de solo lectura del histórico |
+| `indicadores.fiabilidad` | Francisco (008) | cálculo de MTBF y MTTR |
+
+Las reglas de la arquitectura se comprueban con **ArchUnit** (`ArquitecturaModularTest`): nadie
+usa los repositorios de otro módulo, los controladores no tocan repositorios y el grafo de
+servicios no tiene ciclos (`usuarios ← activos ← planes ← ordenes ← averias ← ejecucion ←
+indicadores`). Los módulos se comunican solo mediante los servicios públicos listados en
+`contracts/servicios-entre-modulos.md` y mediante interfaces de verificación (inversión de
+dependencia), por ejemplo `UsoActivoVerificador`.
+
+### 5.2 Modelo de datos
+
+Común a las 8 specs (`specs/000-base-comun/data-model.md`, esquema en
+`backend/src/main/resources/db/migration/V1__esquema_base.sql`, Flyway). Entidades: **Usuario**,
+**Planta**, **Linea**, **TipoActivo**, **Activo** (con lecturas de contador y repuestos
+vinculados), **Repuesto**, **ChecklistItem**, **PlanPreventivo**, **OrdenTrabajo** (con su
+checklist copiado), **RegistroEjecucion** (con resultados por punto), **ConsumoRepuesto**,
+**Averia** y **Aviso**. Ninguna spec creó entidades nuevas: los cambios se hicieron sobre estas,
+acordados y registrados en `memoria/cambios-base-comun-izan.md` y
+`memoria/cambios-base-comun-francisco.md`.
+
+Estados principales: activo `OPERATIVO`/`EN_AVERIA`/`DE_BAJA`; orden
+`PENDIENTE → EN_CURSO → COMPLETADA` (o `CANCELADA`); avería `ABIERTA → RESUELTA`. Los datos de
+ejemplo (`db/datos-ejemplo`) usan fechas relativas al día de carga.
+
+### 5.3 Contrato de la API
+
+Convenciones comunes en `contracts/00-convenciones-api.md` (rutas `/api/...`, errores
+`{estado, codigo, mensaje, campos}`, 400/401/403/404/409). Un contrato por módulo:
+
+| Contrato | Rutas | Ejemplos |
+|---|---:|---|
+| 00 · usuarios | 4 | `POST /api/auth/login`, `GET /api/auth/yo` |
+| 01 · activos | 28 | `GET /api/activos/arbol`, `POST /api/activos/{id}/lecturas` |
+| 02 · planes | 11 | `POST /api/planes`, `PUT /api/checklists/{tipoActivoId}/orden` |
+| 03 · órdenes | 8 | `POST /api/ordenes/generacion`, `PATCH /api/ordenes/{id}`, `GET /api/mis-ordenes` |
+| 05 · ejecución | 7 | `POST /api/ejecuciones/{ordenId}/inicio`, `POST /api/ejecuciones/{ordenId}/cierre` |
+| 06 · averías | 6 | `POST /api/averias`, `GET /api/avisos/no-leidos/total` |
+| 07 · histórico | 3 | `GET /api/historico/activos/{activoId}` |
+| 08 · indicadores | 2 | `GET /api/indicadores/activos`, `GET /api/indicadores/lineas` |
+
+### 5.4 Decisiones técnicas y por qué se tomaron
+
+Las decisiones comunes están en `specs/000-base-comun/research.md` (R1–R15). Las más relevantes:
+
+| Decisión | Por qué |
+|---|---|
+| R1/R15 · Versiones fijadas y ejecución solo con Docker | Que el proyecto funcione igual en los dos ordenadores, sin instalar nada |
+| R2/R9 · Monolito modular vigilado con ArchUnit y grafo de servicios acíclico | Dos personas trabajando en paralelo sin pisarse y con límites comprobables |
+| R4 · Sesión con cookie y `@PreAuthorize` por rol | Autenticación sencilla y comprobación siempre en el backend |
+| R6 · Id del criterio en el nombre de cada prueba, pruebas sin datos de ejemplo | Trazabilidad criterio → prueba y pruebas reproducibles |
+| R7 · Un solo `Clock` y zona `Europe/Madrid` | Fechas comprobables en pruebas (relojes fijos) |
+| R10 · El checklist se copia en la orden | Cambiar el checklist del tipo no altera órdenes ya generadas |
+| R11 · Una orden abierta por plan (índice único parcial) | Evitar duplicados en la generación |
+| R3 / B1 de spec-007 · El histórico usa consultas propias de solo lectura | Sus reglas (solo completadas, filtro por tipo) no coinciden con los métodos de spec-005; esos métodos se conservan en `EjecucionService` |
+
+Decisiones de cada spec relevantes: el cierre de una orden es atómico y pide confirmación si el
+tiempo supera el triple del estimado (005); toda avería crea orden correctiva y solo las críticas
+crean aviso (006); un activo sin horas de alta en el periodo no aparece en los indicadores (008).
+
+---
+
+## 6. Implementación
+
+### 6.1 Pila tecnológica
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 19, Vite, Ant Design 6, React Router, dayjs; servido por nginx |
+| Backend | Java 21, Spring Boot 4 (Web, Data JPA, Security, Validation), Flyway |
+| Base de datos | PostgreSQL 16 |
+| Pruebas | JUnit 5, Spring Boot Test, MockMvc, ArchUnit; Vitest y React Testing Library; `oxlint` |
+| Entorno | Docker Compose: `db`, `backend`, `frontend` y perfil `test` (`db-test`, `backend-test`, `frontend-test`) |
+| Proceso | GitHub Spec Kit con Claude Code y opencode |
+
+### 6.2 Estructura del repositorio
+
+```text
+docker-compose.yml     servicios de la aplicación y de pruebas
+backend/               Spring Boot: un paquete por módulo + comun; Flyway en src/main/resources/db
+frontend/              React + Vite + Ant Design; src/modulos/ por historia
+specs/                 000-base-comun (plan, modelo de datos, contratos, tareas) y 001…008
+memoria/               evidencias de clarify, analyze, implement y converge, recorridos e integración
+docs/                  historias, reparto, agrupamiento y esta memoria
+.specify/              constitución y plantillas de Spec Kit
+```
+
+### 6.3 Ciclo Spec Kit de cada especificación
+
+| Spec | specify / clarify | plan, tasks, analyze | implement | converge | Commits principales |
+|---|---|---|---|---|---|
+| 001 | 2026-10-22 / `02-clarify-spec-001.md` | `03-analyze-spec-001.md` | 2026-10-29 | `04-converge-spec-001.md` | `a0ce6be`, `28d9477` |
+| 002 | 2026-10-22 / `02-clarify-spec-002.md` | `03-analyze-spec-002.md` | 2026-11-05 | `04-converge-spec-002.md` | `93d036f`, `d64a15e`, `ef0e456` |
+| 003 | 2026-10-22 / `02-clarify-spec-003.md` | `03-analyze-spec-003.md` | 2026-11-12 | `04-converge-spec-003.md` | `98b359c`, `9c17dc0` |
+| 004 | 2026-10-23 / `02-clarify-spec-004.md` | `03-analyze-spec-004.md` | 2026-10-23 | `04-converge-spec-004.md` (2 iteraciones) | `1d8533d`, `6316059`, `614035f` |
+| 005 | 2026-10-23 / `02-clarify-spec-005.md` | `03-analyze-spec-005.md` | 2026-11-12 (`04-implement-spec-005.md`) | `04-converge-spec-005.md` | `4400986`, `461c05b`, `b69c0d6` |
+| 006 | 2026-10-23 / `02-clarify-spec-006.md` | `03-analyze-spec-006.md` y **segundo analyze** `03-analyze-spec-006-v2.md` | 2026-11-13 (`04-implement-spec-006.md`) | `04-converge-spec-006.md` | `01b4363`, `5d56ffc`, `9ea85e4`, `614035f` |
+| 007 | 2026-10-22 / `02-clarify-spec-007.md` | `03-analyze-spec-007.md` | 2026-11-12 | `04-converge-spec-007.md` | `5e1d2e2`, `7d6dda8`, `6a3555f` |
+| 008 | 2026-10-23 / `02-clarify-spec-008.md` | `03-analyze-spec-008.md` y **segundo analyze** `03-analyze-spec-008-v2.md` | 2026-11-13 (`04-implement-spec-008.md`) | `04-converge-spec-008.md` | `76ddb3b`, `c858495`, `a118456` |
+
+La base común tiene su propio análisis (`01-analyze-base-comun.md`) y su validación en las dos
+máquinas (`fase0-validacion.md`, Q1–Q14).
+
+### 6.4 Decisiones tomadas sobre la marcha (loop engineering)
+
+La guía insiste en que «una primera implementación no da por terminada la historia». Ejemplos de
+vueltas atrás que quedaron en el historial:
+
+- **Segundo analyze antes de implementar (006 y 008).** Al preparar la implementación se vio que
+  el plan y las tareas contradecían la spec y la base común: en 006, el plan solo creaba orden
+  correctiva para averías críticas cuando la spec la exige para todas, usaba otra firma de
+  `crearCorrectiva` y daba 400 en lugar de 409; en 008, la propia spec tenía dos versiones
+  distintas de quién ve los indicadores y el MTBF se redondeaba a entero en vez de a un decimal.
+  En ambos casos se corrigieron spec, plan y tareas en un commit propio (`5d56ffc`, `c858495`)
+  **antes** del código.
+- **Converge que encuentra fallos reales.** El recorrido en navegador de 004 descubrió que el
+  mensaje de «orden de otro técnico» salía vacío (T037); el de 008, que la tabla por línea
+  mezclaba filas de la vista por activo al cambiar de pestaña. Se corrigieron con prueba de
+  regresión.
+- **Dependencias entre personas.** 005 se implementó primero con `OrdenesService` simulado,
+  porque spec-003 aún no estaba en `main`; cuando entró, el converge retiró el simulacro y repitió
+  el recorrido (`b69c0d6`).
+- **Cambios de base común acordados.** Cada cambio en el modelo o los contratos se propuso, se
+  aceptó por escrito y se aplicó primero en `specs/000-base-comun/` (registros en
+  `cambios-base-comun-izan.md` y `cambios-base-comun-francisco.md`).
+
+---
+
+## 7. Pruebas y validación
+
+### 7.1 Estrategia
+
+- **Backend**: pruebas de integración con Spring Boot Test + MockMvc contra un PostgreSQL de
+  pruebas (`db-test`); cada prueba crea sus datos y se revierte; relojes fijos para las fechas.
+- **Frontend**: pruebas de componente con Vitest y Testing Library, con el cliente HTTP simulado.
+- **Arquitectura**: ArchUnit vigila los límites entre módulos.
+- **Trazabilidad**: el identificador del criterio (`HU-0N-CAm`) aparece en el nombre de cada
+  prueba (constitución V).
+- **Validación manual**: cada spec tiene un `quickstart.md` con su recorrido (V1…Vn), que se hizo
+  en el navegador con los usuarios de prueba, y una revisión de integración por API
+  (`memoria/integracion-main.md` §9).
+
+### 7.2 Resultados de las pruebas automáticas
+
+Ejecutadas en contenedores sobre el estado final (`main` + `cierre-francisco`):
+
+| Historia (módulo) | Backend (JUnit) | Frontend (Vitest) |
+|---|---:|---:|
+| Base común (arranque, esquema, arquitectura, autenticación, menú, login) | 21 | 6 |
+| HU-01 Activos y repuestos (incluye lecturas de HU-02 en la ficha) | 32 | 18 |
+| HU-02 Planes y checklists | 30 | 9 |
+| HU-03 Generación, carga y reajuste de órdenes | 49 | 20 |
+| HU-04 Mis órdenes | 14 | 15 |
+| HU-05 Ejecución de órdenes | 27 | 15 |
+| HU-06 Averías y avisos | 19 | 15 |
+| HU-07 Histórico (incluye la pestaña de la ficha del activo) | 25 | 18 |
+| HU-08 Indicadores | 15 | 8 |
+| **Total** | **232 / 232** | **124 / 124** |
+
+Comandos: `docker compose --profile test run --rm backend-test` y
+`docker compose --profile test run --rm frontend-test` (19 de noviembre de 2026, rama de esta
+memoria = `main` `ac605cd` + `cierre-francisco`). `vite build` correcto y `oxlint` sin errores.
+
+### 7.3 Cobertura de los criterios de aceptación
+
+| Spec | Criterios | Con prueba automática | Recorrido del quickstart |
+|---|---:|---:|---|
+| 001 | 18 | 18 | `04-converge-spec-001.md` |
+| 002 | 22 | 22 | `04-converge-spec-002.md` (V1–V20 por API, `recorrido_spec002.py`) |
+| 003 | 25 | 25 | `04-converge-spec-003.md` (`recorrido_spec003.py`) |
+| 004 | 10 | 10 | V1–V11 en navegador |
+| 005 | 14 | 14 | V1–V11 en navegador |
+| 006 | 12 | 12 | V1–V12 en navegador |
+| 007 | 21 | 21 | `04-converge-spec-007.md` (`recorrido_spec007.py`) |
+| 008 | 12 | 12 | V1–V11 en navegador y comprobación por SQL |
+| **Total** | **134** | **134** | |
+
+### 7.4 Verificación integrada
+
+`memoria/integracion-main.md` §9 y `memoria/recorridos/recorrido_integracion.py` recorren por API
+el flujo que cruza historias: generación de órdenes (003) → lista del técnico (004) → ejecución
+(005) → avería crítica, aviso y correctiva (006) → reajuste (003) → cierre de la correctiva con
+la avería resuelta (005 + 006) → histórico (007) → indicadores (008), más los casos de permisos y
+de activo dado de baja. Resultado: **38/38** pasos en dos ejecuciones.
+
+### 7.5 Rendimiento
+
+Prueba de volumen de spec-008: 200 activos y 2.000 averías → `/api/indicadores/activos` en
+74 ms y `/api/indicadores/lineas` en 24 ms (límite de SC-003: 3 s).
+
+### 7.6 Limitaciones conocidas
+
+- En varias specs las pruebas se escribieron junto al código y no antes (desviación D1, anotada
+  en los `tasks.md` correspondientes).
+- Las pruebas del frontend tuvieron errores intermitentes de Ant Design en jsdom; se resolvieron
+  con un cierre común de los avisos en `test/setup.js` (PR #11).
+
+---
+
+## 8. Despliegue y uso
+
+### 8.1 Requisitos previos
+
+Solo **Docker Desktop** (con Docker Compose v2) y Git.
+
+### 8.2 Instalación y arranque
+
+```powershell
+git clone https://github.com/irg72-ua/IR-Practica1Grupal.git
+cd IR-Practica1Grupal
+docker compose up --build
+```
+
+La aplicación queda en <http://localhost:8080>; la API, en la misma dirección bajo `/api`. No hay
+que crear ningún fichero: `docker-compose.yml` trae como valores por defecto los de prueba de
+`.env.example`.
+
+### 8.3 Comandos útiles
+
+```powershell
+docker compose down                                   # parar conservando los datos
+docker compose down -v                                # parar y borrar los datos
+docker compose --profile test run --rm backend-test   # pruebas del backend
+docker compose --profile test run --rm frontend-test  # pruebas del frontend
+```
+
+### 8.4 Usuarios de ejemplo
+
+Contraseña de **prueba** `demo1234` para todos: `admin` (administrador), `planificador` y
+`planificador2`, `fiabilidad`, `tecnico1`, `tecnico2` y `tecnico3`; `tecnico4` está dado de baja y
+no puede entrar.
+
+### 8.5 Manual de usuario breve
+
+- **Técnico**: «Mis órdenes» (filtros Todas/Hoy/Esta semana) → detalle → «Iniciar» → marcar el
+  checklist, añadir repuestos y cerrar con el tiempo empleado. «Reportar avería» y «Mis averías».
+- **Planificador**: «Planes» y «Checklists»; «Órdenes y carga» para generar, reajustar o cancelar;
+  «Avisos» para las averías críticas; «Histórico» e «Indicadores».
+- **Responsable de fiabilidad**: «Histórico» e «Indicadores» (por activo y por línea, periodo y
+  planta).
+- **Administrador**: «Activos» (árbol, alta, baja y reactivación), «Tipos de activo» y
+  «Repuestos».
+
+---
+
+## 9. Planificación y seguimiento
+
+### 9.1 Método de trabajo
+
+Siguiendo la guía del proyecto:
+
+1. **Base común en el ordenador de un integrante** (Izan, 2026-10-08 a 2026-10-22): historias,
+   constitución, las 8 specs con su reparto, plan y modelo de datos comunes, contratos, esqueleto
+   del proyecto y ramas `spec-001` a `spec-008`.
+2. **Trabajo individual**: cada integrante en sus 4 ramas, con el ciclo specify → clarify → plan →
+   tasks → analyze → implement → converge, repetido cuando hizo falta.
+3. **Integración**: cada rama entra en `main` por pull request revisada por el compañero
+   (constitución VII); los cambios de base común se acuerdan por escrito.
+
+Reparto (`docs/agrupamiento.md`): Izan, HU-01, 02, 03 y 07 (planificación y datos maestros);
+Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
+
+### 9.2 Tareas por especificación
+
+| Spec | Tareas hechas | Abiertas | Qué queda abierto |
+|---|---:|---:|---|
+| 000 base común | 61 | 1 | T062 (Izan): actualizar el estado del proyecto |
+| 001 | 51 | 0 | — |
+| 002 | 60 | 1 | T057: recorrido V1–V20 en navegador (hecho por API) |
+| 003 | 53 | 0 | — |
+| 004 | 39 | 0 | — |
+| 005 | 36 | 0 | — |
+| 006 | 32 | 0 | — |
+| 007 | 38 | 0 | — |
+| 008 | 24 | 0 | — |
+| **Total** | **394** | **2** | Las dos son de Izan |
+
+### 9.3 Iteraciones
+
+| Fecha | Iteración | Contenido |
+|---|---|---|
+| 8 oct | Inicio | README y reparto de historias (`970744c`) |
+| 22 oct | Base común | Esqueleto, constitución 1.2.0, 8 specs, plan, modelo de datos y contratos (`73c8314`) |
+| 23 oct | Specs de Francisco | 004 implementada; plan, tareas, clarify y analyze de 005, 006 y 008 |
+| 29 oct | HU-01 | spec-001 completa y cambios de base común asociados |
+| 5 nov | HU-02 | spec-002 completa (PR #1) |
+| 12 nov | Integración I | 003, 004, 005 y 007 en `main` (PR #2–#6); converge de 004 y 005 |
+| 13 nov | Integración II | segundo analyze e implementación de 006 y 008 (PR #7–#9); revisión de integración y arreglo de pruebas intermitentes (PR #10–#11) |
+| 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 (`cierre-francisco`) |
+
+### 9.4 Historial de commits
+
+- 54 commits en total (`main` + `cierre-francisco`), de los que 24 son de fusión. Sin contar las
+  fusiones: **17 de Izan Ruzafa y 13 de Francisco Torres**. Mensajes en español con el prefijo de
+  la spec o de la base común.
+- Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
+  (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit
+  compile) → **«spec-00N: implementación…»** → **«spec-00N: converge…»** → **PR y merge**. Por
+  ejemplo, en 006: `01b4363` (specs) → `5d56ffc` (segundo analyze y corrección) → `9ea85e4`
+  (implementación) → PR #8 (`7353fbe`) → `614035f` (converge).
+- Las ramas `spec-001` a `spec-008` se conservan en GitHub tras su fusión.
+- La coautoría de la IA figura en los commits en los que participó.
+
+### 9.5 Pull requests y fusiones
+
+Desde la PR #1 (5 de noviembre) el código de las historias entró en `main` por pull request.
+Antes, del 23 al 29 de octubre, las specs de Francisco (solo documentos) y spec-001 se fusionaron
+con commits de *merge* directos, y el cierre de spec-002 del 19 de noviembre también entró así.
+La revisión cruzada de las PR #4–#9 se hizo al integrarlas y se completó a posteriori, como
+recoge `memoria/integracion-main.md` §1 y §11.
+
+| PR | Rama | Autor de la rama | Contenido | Merge en `main` | Fecha |
+|---|---|---|---|---|---|
+| — | `spec-005`, `spec-006`, `spec-008` | Francisco | specs, plan, tareas, clarify y analyze | `ebb364f`, `8acd83a`, `b749dea` | 23 oct |
+| — | `spec-001` | Izan | HU-01 completa | `3b85658` | 29 oct |
+| #1 | `spec-002` | Izan | HU-02 completa | `d292cbe` | 5 nov |
+| #2 | `spec-003` | Izan | HU-03 completa y base común | `3e6123c` | 12 nov |
+| #3 | `spec-001-pruebas-intermitentes` | Izan | pruebas del frontend de 001 sin errores intermitentes | `842b42a` | 12 nov |
+| #4 | `spec-004` | Francisco | HU-04 y su converge | `9dcc48c` | 12 nov |
+| #5 | `spec-005` | Francisco | implementación de HU-05 | `64170b4` | 12 nov |
+| #6 | `spec-007` | Izan | HU-07 completa y base común | `28e5f0c` | 12 nov |
+| #7 | `spec-005` | Francisco | converge de 005 tras integrar 003 | `02d8723` | 13 nov |
+| #8 | `spec-006` | Francisco | segundo analyze e implementación de HU-06 | `7353fbe` | 13 nov |
+| #9 | `spec-008` | Francisco | segundo analyze e implementación de HU-08 | `ab12630` | 13 nov |
+| #10 | `integracion-main` | Izan | revisión de integración con recorridos cruzados | `227787a` | 13 nov |
+| #11 | `frontend-pruebas-mensajes` | Izan | cierre común de avisos en las pruebas del frontend | `00737ca` | 13 nov |
+| #12 | `spec-007-cierre-base-comun` | Izan | cierre de T034 de 007 y acuerdos del 19-11 | `35f228e` | 19 nov |
+| — | `spec-002` | Izan | U1 y T059–T061 de 002 | `369d782` | 19 nov |
+| #13 | `frontend-tema-industrial` | Izan | tema visual común y menú plegable en móvil | `ac605cd` | 19 nov |
+| (abierta) | `cierre-francisco` | Francisco | converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 | — | 19 nov |
+
+No se usaron issues ni etiquetas: el seguimiento se hizo con `tasks.md` y con los registros de
+`memoria/`.
+
+### 9.6 Coordinación entre los dos integrantes
+
+- Cada cambio que afectaba al otro se registró en `memoria/cambios-base-comun-izan.md` y
+  `memoria/cambios-base-comun-francisco.md`, con quién lo propone, a quién afecta y cuándo se
+  aceptó.
+- Las dependencias entre historias (por ejemplo, 005 necesita `OrdenesService` de 003) se
+  vigilaron en el plan común y se resolvieron con simulacros temporales retirados en converge.
+- Los acuerdos finales (riesgos R3, R4 y R6 y cambios B1–B5 de spec-007) están en
+  `memoria/integracion-main.md` §12.
+
+---
+
+## 10. Conclusiones
+
+### 10.1 Qué se consiguió
+
+- Las 8 historias implementadas, integradas en `main` y verificadas: 134 criterios con prueba
+  automática, recorridos manuales de todas las specs y un recorrido integrado de 38/38 pasos.
+- Una base común que permitió a dos personas trabajar en paralelo sin conflictos de modelo, con
+  los límites entre módulos comprobados automáticamente.
+- Un historial que muestra el ciclo SDD, incluidas las vueltas atrás (segundos analyze,
+  converges con tareas correctivas).
+
+### 10.2 Qué aportó cada skill de Spec Kit
+
+| Skill | Qué aportó en este proyecto |
+|---|---|
+| clarify | Resolvió dudas funcionales antes de diseñar (por ejemplo, si el cierre es atómico o qué pasa con un activo de baja) |
+| analyze | Detectó incoherencias documentales: en 006 y 008, la segunda pasada encontró 4 hallazgos críticos cada una que habrían acabado en código incorrecto |
+| converge | Detectó diferencias de implementación tras integrar: simulacros sobrantes, campos del contrato que faltaban (`activoDeBaja`) o fallos visibles solo en el navegador |
+
+### 10.3 Problemas encontrados
+
+- **Dependencias entre historias de personas distintas**: obligaron a implementar con simulacros
+  y a repetir el converge cuando entraba la spec de la que se dependía.
+- **Documentos que se desalinean**: el primer analyze de 006 y 008 no detectó numeraciones de
+  criterios desplazadas; una segunda pasada con más contexto sí.
+- **Validaciones de la IA**: hubo que revisar críticamente lo que generaba el asistente (por
+  ejemplo, un cambio que tocaba ficheros comunes y se deshizo para respetar el reparto).
+
+### 10.4 Trabajo futuro y deuda técnica
+
+- **R6** (deuda técnica acordada): unificar los DTO de órdenes de spec-004 (`OrdenResumen`,
+  `OrdenDetalle`) con los de spec-003 (`OrdenesDtos`).
+- Mostrar el número de avisos sin leer en el menú común al entrar el planificador: HU-06-CA7 se
+  aclaró (clarify del 19-11) para que se vea en la bandeja «Avisos», sin tocar el `Layout` común;
+  llevarlo al menú sería una mejora de la base común.
+- Integración continua con GitHub Actions y etiquetas por hito, que no se usaron en esta parte.
+
+### 10.5 Uso responsable de la IA
+
+Los asistentes (Claude Code y opencode) ejecutaron los comandos de Spec Kit, redactaron
+borradores y escribieron código y pruebas. Las decisiones de producto (clarify), los acuerdos de
+base común, la aceptación de cada cambio del compañero y la revisión de las PR fueron de los
+integrantes, y quedan registrados en `memoria/`. Las desviaciones de método, como escribir las
+pruebas a la vez que el código, se han documentado en lugar de ocultarlas.
+
+---
+
+## 11. Demo
+
+> **Pendiente (Izan).** La demo la prepara Izan con el mismo formato que la de referencia de la
+> asignatura: una página `demo/index.html` estática con un vídeo `.mp4` por escenario y uno con el
+> flujo completo, entregada en un zip aparte. Al terminarla, sustituir este bloque por la lista
+> de vídeos y cómo abrir la página.
+
+Escenarios propuestos, uno por historia más el flujo completo que ya se verificó por API
+(§7.4):
+
+| Vídeo | Rol | Escenario |
+|---|---|---|
+| 01 | Administrador | Árbol de activos, alta de un activo y vínculo de repuestos (HU-01) |
+| 02 | Planificador | Plan por tiempo y por horas, checklist del tipo (HU-02) |
+| 03 | Planificador | Generar órdenes, ver la carga y reajustar fecha o técnico (HU-03) |
+| 04 | Técnico | «Mis órdenes» por prioridad, filtros y detalle (HU-04) |
+| 05 | Técnico | Iniciar, marcar el checklist, añadir repuestos y cerrar (HU-05) |
+| 06 | Técnico y planificador | Avería crítica, aviso en la bandeja y orden correctiva (HU-06) |
+| 07 | Planificador | Histórico de un activo con su resumen (HU-07) |
+| 08 | Responsable de fiabilidad | MTBF y MTTR por activo y por línea (HU-08) |
+| 09 | Todos | Flujo completo: avería → correctiva → cierre → histórico → indicadores |
+
+---
+
+## 12. Anexos
+
+### 12.1 Repositorio
+
+La URL está en el [apartado 2](#2-url-del-repositorio-en-github). Rama principal: `main`.
+
+### 12.2 Documentos del proyecto
+
+| Documento | Ubicación |
+|---|---|
+| Constitución | `.specify/memory/constitution.md` |
+| Historias de usuario | `docs/historias.md` |
+| Reparto y agrupamiento | `docs/agrupamiento.md`, `docs/reparto.md` |
+| Plan, modelo de datos, contratos y tareas comunes | `specs/000-base-comun/` |
+| Specs de cada historia | `specs/001-…` a `specs/008-…` (`spec.md`, `plan.md`, `tasks.md`, `quickstart.md`) |
+| Evidencias de clarify, analyze, implement y converge | `memoria/0N-…-spec-00N.md` |
+| Cambios de base común | `memoria/cambios-base-comun-izan.md`, `memoria/cambios-base-comun-francisco.md` |
+| Revisión de integración y acuerdos | `memoria/integracion-main.md` |
+| Validación de la Fase 0 | `memoria/fase0-validacion.md` |
+| Scripts de recorrido | `memoria/recorridos/` |
+
+### 12.3 Prompts más relevantes
+
+Petición orientativa de la guía para specify, usada al crear las 8 specs:
+
+```text
+Esta es la narrativa y estas son nuestras 8 historias de usuario. Trabajamos en un grupo de 2
+personas y cada una se responsabilizará de 4 historias. Propón un reparto y genera 8 specs, una
+por historia, identificadas como spec-001, spec-002, …, spec-008.
+```
+
+Cada documento de `memoria/` incluye en su apartado «Comando utilizado» la orden exacta que se
+dio al asistente, por ejemplo:
+
+```text
+/speckit-analyze spec-006 (reporte de averías), segunda pasada antes de implementar: tras
+entrar spec-001, 002, 003, 004, 005 y 007 en main. Cruzar spec.md, plan.md y tasks.md con
+contracts/06-averias.md, data-model.md, servicios-entre-modulos.md y los avisos de Izan.
+```
+
+### 12.4 Incidencias y cómo se resolvieron
+
+| Incidencia | Resolución |
+|---|---|
+| Pruebas del frontend con `window is not defined` intermitente | Cierre común de los avisos de Ant Design en `test/setup.js` (PR #11) |
+| Ruta de ejecución daba 500 con `OrdenesService` sin implementar | Implementación de 005 con simulacro y converge cuando entró 003 |
+| Plan y tareas de 006 y 008 en contradicción con la spec | Segundo analyze y corrección documental antes del código |
+| Fecha con nanosegundos en la pantalla de ejecución | Formato común `DD/MM/YYYY HH:mm` (T034 de 005) |
+| Aviso de componente obsoleto (`List` de Ant Design 6.6) | Sustitución por tarjetas (T032 de 006) |
+| La lectura de horas se pedía en todas las preventivas | `planPorHoras` en el contrato 05 (R4, T036 de 005) |
+
+### 12.5 Glosario
+
+- **MTBF** (tiempo medio entre fallos): horas de alta del activo ÷ número de fallos del periodo.
+- **MTTR** (tiempo medio de reparación): media de las horas entre la detección y la resolución de
+  las averías resueltas.
+- **Orden preventiva / correctiva**: nace de un plan / nace de una avería.
+- **Base común**: constitución, plan, modelo de datos y contratos compartidos por las 8 specs.
+- **Converge**: comparación del código con la spec, el plan y las tareas que añade tareas
+  correctivas.
