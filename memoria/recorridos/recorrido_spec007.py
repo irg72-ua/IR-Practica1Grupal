@@ -93,7 +93,9 @@ def v1():
     estado, cuerpo = plan_s.pet('GET', '/api/activos?texto=PRN&incluirBaja=true')
     comprobar(estado == 200, f'búsqueda → {estado}')
     codigos = {a['codigo']: a['estado'] for a in cuerpo}
-    comprobar(set(codigos) == {'PRN-01', 'PRN-02', 'PRN-03'}, f'activos {codigos}')
+    # PRN-11…PRN-15 son de la Planta Valencia (V1_2).
+    comprobar(set(codigos) == {'PRN-01', 'PRN-02', 'PRN-03', 'PRN-11', 'PRN-12', 'PRN-13', 'PRN-14', 'PRN-15'},
+              f'activos {codigos}')
     comprobar(codigos['PRN-03'] == 'DE_BAJA', 'PRN-03 debería estar DE_BAJA')
     return f'{sorted(codigos)}; PRN-03 DE_BAJA'
 

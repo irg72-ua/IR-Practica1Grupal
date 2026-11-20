@@ -3,6 +3,30 @@
 Registro para Francisco Torres de los cambios que hace Izan Ruzafa fuera de sus módulos
 (principio VIII y revisión cruzada del principio VII). Más reciente arriba.
 
+## 2026-11-20 · Datos de ejemplo · `V1_2`: Planta Valencia con 12 meses de historia (PENDIENTE de la revisión de Francisco a posteriori)
+
+Commit directo en `main`, sin PR: Izan decidió el 2026-11-20 no abrir más PR y avisar a
+Francisco para que revise después. Solo datos del perfil `dev` y scripts de recorrido; no
+cambia código, esquema, API ni pruebas automáticas (las pruebas del backend no cargan los datos
+de ejemplo).
+
+| # | Fichero | Qué cambia | Por qué | A quién afecta |
+|---|---|---|---|---|
+| D1 | `BE/resources/db/datos-ejemplo/V1_2__datos_ejemplo_ampliados.sql` (nuevo) | Planta Valencia con 3 líneas (Mecanizado, Soldadura, Expedición) y 16 activos OPERATIVO; un plan ACTIVO por activo, todos fuera del horizonte de generación; 133 preventivas y 30 averías resueltas (con su correctiva, registro, consumos y, en las 3 críticas, aviso leído) en los últimos 12 meses. **`V1_1` no se toca** | Con 8 activos la demo del histórico (HU-07) y de los indicadores (HU-08) quedaba vacía | Demos de todos. No cambia la carga de HU-03, «Mis órdenes», los avisos no leídos ni las órdenes que crea «Generar órdenes» (2). Sí cambia: más filas en Activos, Indicadores e Histórico; la búsqueda «PRN» da 8 activos; la generación revisa 23 planes en lugar de 7; los técnicos ven más averías en «Mis averías» |
+| D2 | `specs/000-base-comun/data-model.md` §4 | Nueva §4.5 con el contenido de `V1_2` y las cifras de MTBF/MTTR esperadas por línea | Documentar los datos que usan las demos | Nadie (documentación) |
+| D3 | `memoria/recorridos/recorrido_spec003.py` y `recorrido_spec007.py` | spec-003: `planesRevisados` suma los 16 planes de `V1_2` (`PLANES_V1_2`), y V14/V16 descuentan las demás órdenes de Ana en la semana siguiente (fallaban en viernes, sábado o domingo, cuando la orden de PL-1 en D+3 cae en esa semana; no era por `V1_2`). spec-007: la búsqueda «PRN» incluye PRN-11…PRN-15 | Ajustar las comprobaciones a los datos nuevos | Solo scripts de Izan |
+
+Comprobación (2026-11-20, `main` + `V1_2`, con `down -v` + `up --build` antes de cada recorrido):
+`recorrido_integracion.py` 19/19, `recorrido_spec002.py` 20/20, `recorrido_spec003.py` 19/19 y
+`recorrido_spec007.py` 18/18; backend en Docker 232/232. MTBF/MTTR de la Planta Valencia en el
+navegador (Playwright, usuario `fiabilidad`), iguales al cálculo por SQL (tabla de §4.5).
+
+**Aviso a Francisco**: «Francisco: he subido a `main` `V1_2__datos_ejemplo_ampliados.sql`
+(Planta Valencia, 16 activos y 12 meses de preventivas y averías resueltas) para que la demo
+tenga datos. No toca `V1_1` ni crea técnicos ni órdenes abiertas, así que tus casos de 004, 005,
+006 y 008 siguen igual; en Indicadores salen 3 líneas más. Detalle en `data-model.md` §4.5.
+¿Le echas un vistazo cuando puedas?»
+
 ## 2026-11-19 · Frontend · Tema «industrial oscuro», `Layout` común y arreglo de N10 (PENDIENTE de la revisión de Francisco)
 
 Rama `frontend-tema-industrial` (desde `main` `369d782`), **con PR y revisor Francisco

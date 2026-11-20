@@ -359,8 +359,9 @@ base común; la spec añade servicios, controladores y pantallas.
 
 ## 4. Datos de ejemplo (perfil `dev`)
 
-Se cargan con `db/datos-ejemplo/V1_1__datos_ejemplo.sql` (research R5). Las fechas son
-relativas a `CURRENT_DATE` (abreviado **D**). Lo que sigue es el contenido mínimo
+Se cargan con `db/datos-ejemplo/V1_1__datos_ejemplo.sql` (research R5) y, desde el
+2026-11-20, con `V1_2__datos_ejemplo_ampliados.sql`, que añade la Planta Valencia (§4.5) sin
+cambiar ninguna fila de `V1_1`. Las fechas son relativas a `CURRENT_DATE` (abreviado **D**). Lo que sigue es el contenido mínimo
 obligatorio; el SQL puede añadir más filas siempre que conserve estos casos, porque las demos
 y las pruebas manuales de cada spec se apoyan en ellos.
 
@@ -457,3 +458,65 @@ Cerradas (histórico de 12 meses; spec-007 y spec-008):
 Abiertas: AV-5 (CMP-02, **crítica**, detectada hoy, con **Aviso no leído**) y AV-6 (CNV-03,
 media, sin aviso). Las cifras exactas de MTBF esperadas se documentan en el `quickstart.md`
 de spec-008 a partir del SQL definitivo.
+
+### 4.5 Datos ampliados: Planta Valencia (`V1_2`, 2026-11-20)
+
+Añadidos para que la demo no quede vacía (con 8 activos el histórico y los indicadores daban
+poco que ver). Solo perfil `dev`; se aplican después de `V1_1` y **no cambian ninguno de los
+casos de §4.1–§4.4**:
+
+- **sin técnicos ni órdenes abiertas nuevas**: la carga de HU-03 y «Mis órdenes» no cambian;
+- **todos los planes nuevos fuera del horizonte**: los de tiempo vencen en D+14 o más tarde y a
+  los de horas les faltan 180 h o más, así que «Generar órdenes» sigue creando solo las 2 de
+  PL-1 y PL-4 (aunque revisa 23 planes activos en lugar de 7);
+- **sin averías abiertas**: los activos nuevos están OPERATIVO y los avisos nuevos (uno por
+  avería crítica) están leídos, así que «no leídos» sigue en 1.
+
+**Planta y activos** (alta hace 3 años salvo CNV-17, hace 6 meses; todos OPERATIVO):
+
+| Línea | Activos (horas de uso) |
+|---|---|
+| Mecanizado | PRN-11 Prensa hidráulica 400 t (7.400 h), PRN-12 Prensa hidráulica 160 t (4.100 h), PRN-13 Prensa de rebarbado 80 t (2.650 h), CMP-11 Compresor de tornillo 37 kW (8.420 h), CNV-11 Cinta de alimentación de chapa, CNV-12 Cinta de evacuación de virutas |
+| Soldadura | PRN-14 Prensa de embutición 200 t (5.300 h), CMP-12 Compresor de tornillo 22 kW (6.350 h), CMP-13 Compresor de pistón 7,5 kW (3.900 h), CNV-13 Cinta de la célula de soldadura, CNV-14 Cinta de inspección visual |
+| Expedición | CNV-15 Cinta de paletizado, CNV-16 Cinta de embalaje, CMP-14 Compresor de la paletizadora (2.210 h), PRN-15 Prensa compactadora de cartón (1.200 h), CNV-17 Cinta de carga de camiones |
+
+Repuestos vinculados por tipo: prensas FLT-ACE, ACE-HLP46 y JNT-PRN; compresores FLT-AIR,
+FLT-ACE y MOT-075; cintas CRR-CNV, RD-6204, GRS-EP2 y MOT-075. Una lectura de contador en D−1
+por cada activo con horas.
+
+**Planes** (uno por activo, todos ACTIVO):
+
+| Activo | Periodicidad | Próxima |
+|---|---|---|
+| PRN-11 | 2.000 h, última a 6.200 h | faltan 800 h |
+| CMP-12 | 1.000 h, última a 6.000 h | faltan 650 h |
+| CMP-11 | 500 h, última a 8.100 h | faltan 180 h |
+| CMP-14 | 500 h, última a 2.000 h | faltan 290 h |
+| PRN-12, PRN-14, CNV-11, CNV-12, CNV-13, CNV-15, CNV-17 | 30 días | D+14 a D+21 |
+| PRN-13, CMP-13, CNV-16 | 60 días | D+20 a D+32 |
+| PRN-15, CNV-14 | 90 días | D+45 y D+60 |
+
+**Histórico de 12 meses** (todo cerrado):
+
+- **133 preventivas COMPLETADAS**: una por periodo de cada plan hacia atrás desde la última
+  ejecución, sin pasar de D−365 ni de la fecha de alta. Llevan el checklist vigente del tipo
+  (todo HECHO salvo, en algunas cintas, «Engrasar rodamientos» como «no aplica» con motivo),
+  un consumo del repuesto del plan y observaciones. Las firman tecnico1–tecnico3, y tecnico4
+  (hoy inactivo) algunas de hace más de 6 meses.
+- **30 averías RESUELTAS** (AV-V01…AV-V30; 6 bajas, 14 medias, 7 altas y 3 críticas), cada
+  una con su correctiva COMPLETADA (prioridad = gravedad), registro de ejecución y un consumo.
+  Las 3 críticas (AV-V03 en PRN-11, AV-V11 en CMP-11 y AV-V24 en CMP-13) tienen su aviso,
+  leído por `planificador`. CNV-14, CNV-16 y PRN-15 no tienen averías.
+
+**MTBF y MTTR esperados** (periodo por defecto de 12 meses; comprobados en el navegador el
+2026-11-20; el MTBF crece unas horas cada día, porque las horas de alta llegan hasta «ahora»):
+
+| Línea | Activos | Fallos | MTBF | MTTR |
+|---|---:|---:|---:|---:|
+| Mecanizado | 6 | 18 | 2.924,8 h | 3,0 h |
+| Soldadura | 5 | 9 | 4.874,7 h | 3,4 h |
+| Expedición | 5 | 3 | 13.176,0 h | 2,0 h |
+
+Por activo, por ejemplo: PRN-11 5 fallos (MTBF 1.754,9 h, MTTR 4,6 h), CMP-11 4 fallos
+(2.193,6 h; 3,3 h), CNV-17 1 fallo con solo 4.430,4 h de alta (alta hace 6 meses), y CNV-14,
+CNV-16 y PRN-15 «Sin fallos en el periodo» / «Sin datos».

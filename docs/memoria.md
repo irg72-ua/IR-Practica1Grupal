@@ -370,7 +370,7 @@ memoria = `main` `ac605cd` + `cierre-francisco`). `vite build` correcto y `oxlin
 | Spec | Criterios | Con prueba automática | Recorrido del quickstart |
 |---|---:|---:|---|
 | 001 | 18 | 18 | `04-converge-spec-001.md` |
-| 002 | 22 | 22 | `04-converge-spec-002.md` (V1–V20 por API, `recorrido_spec002.py`) |
+| 002 | 22 | 22 | `04-converge-spec-002.md`: V1–V20 por API 20/20 (`recorrido_spec002.py`) y N1–N12 en navegador 11/12 (N10, del `Layout` común, OK tras la PR #13) |
 | 003 | 25 | 25 | `04-converge-spec-003.md` (`recorrido_spec003.py`) |
 | 004 | 10 | 10 | V1–V11 en navegador |
 | 005 | 14 | 14 | V1–V11 en navegador |

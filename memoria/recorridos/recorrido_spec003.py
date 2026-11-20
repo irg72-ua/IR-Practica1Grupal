@@ -15,6 +15,9 @@ BASE = sys.argv[1].rstrip('/')
 HOY = datetime.date.today()
 LUNES = HOY - datetime.timedelta(days=HOY.weekday())
 resultados = []
+# Planes ACTIVO de V1_2 (Planta Valencia): se revisan en cada generación, pero ninguno entra en
+# el horizonte ni tiene orden abierta, así que solo suman a «planesRevisados».
+PLANES_V1_2 = 16
 
 
 class Sesion:
@@ -81,6 +84,14 @@ def horas(c, nombre):
     return float(c[nombre]['horasProgramadas'])
 
 
+def otras_de_ana(semana, excluir):
+    """Horas de las demás órdenes de Ana en esa semana que cuentan en la carga (activo no de baja).
+    Según el día de la semana, la orden de PL-1 (D+3) cae en la semana siguiente."""
+    return sum(float(o['duracionEstimadaHoras']) for o in abiertas(semana)
+               if o['id'] != excluir and o['tecnico'] and o['tecnico']['nombreCompleto'] == 'Ana López'
+               and not o['activoDeBaja'])
+
+
 def abiertas(semana=None, **filtros):
     extra = ''.join(f'&{k}={v}' for k, v in filtros.items())
     estado, cuerpo = plan_s.pet('GET', f'/api/ordenes?semana={semana or HOY}&tamano=100{extra}')
@@ -128,11 +139,11 @@ def v2():
     pl1, pl4 = por_activo['PRN-01'], por_activo['CMP-01']
     comprobar(pl1['fechaProgramada'] == fecha(3) and pl1['prioridad'] == 'ALTA', pl1)
     comprobar(pl4['fechaProgramada'] == fecha(0), pl4)
-    comprobar(r['planesRevisados'] == 7 and r['planesConOrdenAbierta'] == 4, r)
+    comprobar(r['planesRevisados'] == 7 + PLANES_V1_2 and r['planesConOrdenAbierta'] == 4, r)
     ctx['pl1'], ctx['pl4'] = pl1['id'], pl4['id']
     tecnicos = {o['tecnico']['nombreCompleto'] if o['tecnico'] else None for o in r['ordenesCreadas']}
     return (f"2 creadas: OT-{pl1['id']} (PL-1, {pl1['fechaProgramada']}, ALTA, {pl1['tecnico']['nombreCompleto']}) "
-            f"y OT-{pl4['id']} (PL-4, hoy, {pl4['tecnico']['nombreCompleto']}); revisados 7, ya con orden 4; "
+            f"y OT-{pl4['id']} (PL-4, hoy, {pl4['tecnico']['nombreCompleto']}); revisados 7 + {PLANES_V1_2} de V1_2, ya con orden 4; "
             f"técnicos: {sorted(t for t in tecnicos if t)}")
 
 
@@ -271,17 +282,18 @@ def v14():
     siguiente = str(LUNES + datetime.timedelta(days=7))
     ot_a = next(o for o in abiertas(siguiente) if o['id'] == ctx['ot_a'])
     c = carga(siguiente)
+    otras = otras_de_ana(siguiente, ctx['ot_a'])
     e2, r2 = plan_s.pet('PATCH', f"/api/ordenes/{ctx['ot_a']}", {'duracionEstimadaHoras': 1.5})
-    comprobar(ot_a['activoDeBaja'] is True and horas(c, 'Ana López') == 0 and e2 == 409, (ot_a, c, e2))
-    return (f"DADO_DE_BAJA con aviso «{r['avisos'][0]}»; OT-{ctx['ot_a']} con activoDeBaja, Ana 0 h la semana "
-            f"siguiente y PATCH → 409")
+    comprobar(ot_a['activoDeBaja'] is True and horas(c, 'Ana López') == otras and e2 == 409, (ot_a, c, otras, e2))
+    return (f"DADO_DE_BAJA con aviso «{r['avisos'][0]}»; OT-{ctx['ot_a']} con activoDeBaja, ya no cuenta en la carga "
+            f"de Ana la semana siguiente ({otras:g} h de otras órdenes) y PATCH → 409")
 
 
 @paso('V15 generar con PL-6 en suspenso', 'CA21')
 def v15():
     r = generar()
-    comprobar(r['planesRevisados'] == 6 and not any(o['activo']['codigo'] == 'CNV-01' for o in r['ordenesCreadas']), r)
-    return f"planes revisados 6 (PL-6 en suspenso no entra); creadas {len(r['ordenesCreadas'])}"
+    comprobar(r['planesRevisados'] == 6 + PLANES_V1_2 and not any(o['activo']['codigo'] == 'CNV-01' for o in r['ordenesCreadas']), r)
+    return f"planes revisados 6 + {PLANES_V1_2} de V1_2 (PL-6 en suspenso no entra); creadas {len(r['ordenesCreadas'])}"
 
 
 @paso('V16 reactivar CNV-01', 'CA23')
@@ -289,11 +301,12 @@ def v16():
     e, _ = admin.pet('POST', f"/api/activos/{ACT['CNV-01']['id']}/reactivacion")
     siguiente = str(LUNES + datetime.timedelta(days=7))
     c = carga(siguiente)
+    otras = otras_de_ana(siguiente, ctx['ot_a'])
     e2, _ = plan_s.pet('PATCH', f"/api/ordenes/{ctx['ot_a']}", {'duracionEstimadaHoras': 1.5})
     g = generar()
-    comprobar(e == 200 and horas(c, 'Ana López') == 1 and e2 == 200
-              and not any(o['activo']['codigo'] == 'CNV-01' for o in g['ordenesCreadas']), (e, c, e2, g))
-    return 'reactivado; OT-a vuelve a contar (1 h), el PATCH da 200 y generar no duplica PL-6'
+    comprobar(e == 200 and horas(c, 'Ana López') == otras + 1 and e2 == 200
+              and not any(o['activo']['codigo'] == 'CNV-01' for o in g['ordenesCreadas']), (e, c, otras, e2, g))
+    return 'reactivado; OT-a vuelve a contar (+1 h), el PATCH da 200 y generar no duplica PL-6'
 
 
 @paso('V17 lectura de CMP-02 que deja PL-5 vencido', 'CA24, CA25')

@@ -113,6 +113,9 @@ cubierto por el recorrido por API de §3.1. Los dos detalles anotados (título c
 
 ## 4. Evaluación de convergencia
 
+Evaluación hecha el 2026-11-05; la columna «Trabajo pendiente» y el último párrafo están
+actualizados a 2026-11-20.
+
 Se comprobaron:
 - 9 FR, 3 SC y 22 CA;
 - las 13 decisiones técnicas del plan;
@@ -121,8 +124,8 @@ Se comprobaron:
 
 | Id | Tipo | Gravedad | Origen | Evidencia | Trabajo pendiente |
 |---|---|---|---|---|---|
-| F1 | partial | MEDIA | contracts/01 §Lecturas, plan §4 | `GET /api/activos/{id}/lecturas` devuelve `usuario: {id}` y la ficha muestra «Usuario n.º id», porque `UsuariosService` no tiene una lectura por id (analyze U1, cambio de base común **pendiente de Francisco**) | T060 (bloqueada hasta el acuerdo) |
-| F2 | partial | BAJA | plan §5 | El plan dice que `horasUltimaEjecucion` se conserva al modificar un plan, pero `GestionPlanesService.modificar` la descarta al cambiar la periodicidad (necesario para HU-02-CA19; desviación anotada en `tasks.md`) | T061 |
+| F1 | partial | MEDIA | contracts/01 §Lecturas, plan §4 | `GET /api/activos/{id}/lecturas` devuelve `usuario: {id}` y la ficha muestra «Usuario n.º id», porque `UsuariosService` no tiene una lectura por id (analyze U1, cambio de base común que entonces estaba pendiente de Francisco) | T060: **hecha el 2026-11-19** (U1 aceptado por Francisco; merge `369d782`) |
+| F2 | partial | BAJA | plan §5 | El plan dice que `horasUltimaEjecucion` se conserva al modificar un plan, pero `GestionPlanesService.modificar` la descarta al cambiar la periodicidad (necesario para HU-02-CA19; desviación anotada en `tasks.md`) | T061: **hecha el 2026-11-19** (plan §5 corregido; merge `369d782`) |
 
 No hay hallazgos `missing`, `contradicts`, `unrequested` ni de constitución:
 - `planes` solo usa `ActivosService`, `CatalogoService` y `UsuariosService`, y
@@ -132,28 +135,31 @@ No hay hallazgos `missing`, `contradicts`, `unrequested` ni de constitución:
 
 Las demás desviaciones anotadas en `tasks.md` no generan tarea: `ReglasPlan` estática,
 `ActivoResumen` repetido, `registrar` que sigue siendo `void` y el orden del listado. T057
-(navegador) y T059 (PR) siguen abiertas y no son tareas nuevas.
+(navegador) y T059 (PR) no eran tareas nuevas: T059 se cerró con la PR #1 (`d292cbe`, 2026-11-05)
+y T057 con el recorrido de §3.2 (anotado el 2026-11-20).
 
 ## 5. Tareas añadidas (Fase 9 de `tasks.md`)
 
 | Tarea | Origen | Responsable | Revisor | Estado |
 |---|---|---|---|---|
-| T060 Nombre del usuario en las lecturas | F1 · contrato 01 / U1 | Izan Ruzafa (tras acordarlo con Francisco) | Francisco Torres | Pendiente (bloqueada) |
-| T061 Alinear plan §5 con el descarte de `horasUltimaEjecucion` | F2 · plan | Izan Ruzafa | Francisco Torres | Pendiente |
+| T060 Nombre del usuario en las lecturas | F1 · contrato 01 / U1 | Izan Ruzafa (tras acordarlo con Francisco) | Francisco Torres | Hecha el 2026-11-19 (`369d782`) |
+| T061 Alinear plan §5 con el descarte de `horasUltimaEjecucion` | F2 · plan | Izan Ruzafa | Francisco Torres | Hecha el 2026-11-19 (`369d782`) |
 
 ## 6. Estado de las tareas
 
-57 / 61 hechas. Abiertas:
-- T057: comprobaciones de navegador N1–N12 (§3.2);
-- T059: PR a `main`; sin commits por decisión del usuario;
-- T060 y T061: convergencia.
+**61 / 61 hechas (2026-11-20).** Cómo se cerraron las que estaban abiertas el 2026-11-05:
+- T059 (PR a `main`): PR #1, fusionada el 2026-11-05 (`d292cbe`);
+- T060 y T061 (convergencia): el 2026-11-19, fusionadas directamente en `main` (`369d782`),
+  tras aceptar Francisco U1;
+- T057 (navegador N1–N12): recorrido del 2026-11-19, 11/12, con N10 OK tras la PR #13 (§3.2).
 
-Pruebas: backend 83 / 83 y frontend 33 / 33. No se ha tocado el `Layout` ni el tema global.
-El único fichero común del frontend que cambia es `PaginaDeOpcion.jsx` (dos líneas), anotado
-para Francisco en `memoria/cambios-base-comun-izan.md`.
+Pruebas en el momento del converge (2026-11-05): backend 83 / 83 y frontend 33 / 33. Hoy, con
+las 8 specs en `main` (2026-11-20): backend 232 / 232 y frontend 124 / 124. El único fichero
+común del frontend que cambió spec-002 es `PaginaDeOpcion.jsx` (dos líneas), anotado para
+Francisco en `memoria/cambios-base-comun-izan.md`; el `Layout` y el tema global los cambió
+después la PR #13, que no es de spec-002.
 
 ## Siguiente paso
 
-1. Comprobaciones N1–N12 en el navegador (usuario): **pendientes** (T057).
-2. Acordar U1 con Francisco y después `/speckit-implement` para T060 y T061.
-3. Commits (base común del clarify aparte) y PR de `spec-002` revisada por Francisco.
+Ninguno: spec-002 está cerrada. Lo que había aquí (comprobaciones N1–N12, acordar U1 e
+implementar T060 y T061, y la PR de `spec-002`) está hecho; ver §6.
