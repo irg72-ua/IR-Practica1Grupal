@@ -6,9 +6,8 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Implementado (2026-11-13; segundo analyze y corrección de spec, plan y tareas el mismo
-día). Backend y frontend en verde en contenedores; quickstart V1–V11 recorrido en navegador;
-falta la revisión del PR por Izan
+**Estado**: Implementado (2026-11-13; en `main` con la PR #9). Converge del 2026-11-19 sin
+hallazgos
 
 **Entrada**: narrativa SI-12 (párrafo «quien responde por la fiabilidad de la planta necesita
 indicadores…») e historia HU-08 de `docs/historias.md`.

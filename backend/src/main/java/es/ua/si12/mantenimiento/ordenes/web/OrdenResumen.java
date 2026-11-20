@@ -3,6 +3,7 @@ package es.ua.si12.mantenimiento.ordenes.web;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import es.ua.si12.mantenimiento.activos.dominio.EstadoActivo;
 import es.ua.si12.mantenimiento.comun.Prioridad;
 import es.ua.si12.mantenimiento.ordenes.dominio.EstadoOrden;
 import es.ua.si12.mantenimiento.ordenes.dominio.OrdenTrabajo;
@@ -10,7 +11,8 @@ import es.ua.si12.mantenimiento.ordenes.dominio.TipoOrden;
 
 /**
  * Fila de la lista de «mis órdenes» (contracts/03-ordenes.md). La marca `retrasada` se calcula
- * en el servicio, nunca se persiste (data-model.md).
+ * en el servicio, nunca se persiste (data-model.md); `activoDeBaja` se calcula del estado del
+ * activo (B3 de spec-003).
  */
 public record OrdenResumen(
         Long id,
@@ -21,6 +23,7 @@ public record OrdenResumen(
         LocalDate fechaProgramada,
         BigDecimal duracionEstimadaHoras,
         boolean retrasada,
+        boolean activoDeBaja,
         TecnicoRef tecnico,
         ActivoRef activo) {
 
@@ -50,6 +53,7 @@ public record OrdenResumen(
                 orden.getFechaProgramada(),
                 orden.getDuracionEstimadaHoras(),
                 retrasada,
+                activo.getEstado() == EstadoActivo.DE_BAJA, // contrato 03: campo calculado (B3)
                 tecnico == null ? null : new TecnicoRef(tecnico.getId(), tecnico.getNombreCompleto()),
                 new ActivoRef(
                         activo.getId(),

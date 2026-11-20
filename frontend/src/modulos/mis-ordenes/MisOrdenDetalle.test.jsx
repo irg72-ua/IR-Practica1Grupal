@@ -109,6 +109,13 @@ describe('Detalle de una orden del técnico (HU-04)', () => {
     expect(await screen.findByText('Ejecución de la orden')).toBeInTheDocument()
   })
 
+  it('HU-04-CA3 (contrato 03, B3): con el activo de baja se marca y no se puede iniciar', async () => {
+    getMisOrden.mockResolvedValue({ ...PREVENTIVA, activoDeBaja: true })
+    montar()
+    expect(await screen.findByText('Activo de baja')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Iniciar' })).toBeDisabled()
+  })
+
   it('HU-04-FR-008: una orden EN_CURSO no muestra el botón «Iniciar»', async () => {
     getMisOrden.mockResolvedValue({ ...PREVENTIVA, estado: 'EN_CURSO' })
     montar()

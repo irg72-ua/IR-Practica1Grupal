@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Badge, Button, Empty, List, Space, Tag, Typography, message } from 'antd'
+import { Alert, Badge, Button, Card, Empty, Space, Spin, Tag, Typography, message } from 'antd'
 import { listarAvisos, marcarLeido } from '../../api/avisos.js'
 import { fechaHora, gravedad } from '../averias/comun.js'
 
@@ -50,33 +50,24 @@ export default function AvisosPagina() {
         <Badge count={sinLeer} showZero color={sinLeer ? '#cf1322' : '#8c8c8c'} title="Avisos sin leer" />
         <Typography.Text type="secondary">{sinLeer === 1 ? '1 sin leer' : `${sinLeer} sin leer`}</Typography.Text>
       </Space>
-      <List
-        loading={cargando}
-        dataSource={avisos}
-        locale={{ emptyText: <Empty description="No hay avisos urgentes" /> }}
-        renderItem={(aviso) => (
-          <List.Item
-            data-testid={`aviso-${aviso.id}`}
-            style={{
-              background: aviso.leido ? undefined : '#fff1f0',
-              borderLeft: `4px solid ${aviso.leido ? '#d9d9d9' : '#cf1322'}`,
-              paddingLeft: 12,
-            }}
-            actions={[
-              !aviso.leido && (
-                <Button key="leer" size="small" onClick={() => leer(aviso)}>
-                  Marcar como leído
-                </Button>
-              ),
-              aviso.ordenCorrectivaId && (
-                <Link key="orden" to="/ordenes">
-                  {`Orden correctiva #${aviso.ordenCorrectivaId} en «Órdenes y carga»`}
-                </Link>
-              ),
-            ].filter(Boolean)}
-          >
-            <List.Item.Meta
-              title={
+      {/* Tarjetas en lugar de List, obsoleto en Ant Design 6.6 (T032, converge del 2026-11-19). */}
+      {cargando ? (
+        <Spin style={{ display: 'block', margin: '48px auto' }} />
+      ) : avisos.length === 0 ? (
+        <Empty description="No hay avisos urgentes" />
+      ) : (
+        <Space orientation="vertical" size="small" style={{ display: 'flex' }}>
+          {avisos.map((aviso) => (
+            <Card
+              key={aviso.id}
+              size="small"
+              data-testid={`aviso-${aviso.id}`}
+              style={{
+                background: aviso.leido ? undefined : '#fff1f0',
+                borderLeft: `4px solid ${aviso.leido ? '#d9d9d9' : '#cf1322'}`,
+              }}
+            >
+              <Space orientation="vertical" size={4} style={{ display: 'flex' }}>
                 <Space wrap>
                   <Tag color={gravedad(aviso.averia.gravedad).color}>{gravedad(aviso.averia.gravedad).texto}</Tag>
                   <Typography.Text strong={!aviso.leido}>{`${aviso.activo.codigo} ${aviso.activo.nombre}`}</Typography.Text>
@@ -86,19 +77,25 @@ export default function AvisosPagina() {
                     <Tag color="red">No leído</Tag>
                   )}
                 </Space>
-              }
-              description={
-                <Space orientation="vertical" size={0}>
-                  <span>{aviso.averia.descripcion}</span>
-                  <Typography.Text type="secondary">
-                    {`${aviso.activo.planta.nombre} › ${aviso.activo.linea.nombre} · ${aviso.activo.ubicacion} · ${fechaHora(aviso.fechaHora)}`}
-                  </Typography.Text>
+                <span>{aviso.averia.descripcion}</span>
+                <Typography.Text type="secondary">
+                  {`${aviso.activo.planta.nombre} › ${aviso.activo.linea.nombre} · ${aviso.activo.ubicacion} · ${fechaHora(aviso.fechaHora)}`}
+                </Typography.Text>
+                <Space wrap>
+                  {!aviso.leido && (
+                    <Button size="small" onClick={() => leer(aviso)}>
+                      Marcar como leído
+                    </Button>
+                  )}
+                  {aviso.ordenCorrectivaId && (
+                    <Link to="/ordenes">{`Orden correctiva #${aviso.ordenCorrectivaId} en «Órdenes y carga»`}</Link>
+                  )}
                 </Space>
-              }
-            />
-          </List.Item>
-        )}
-      />
+              </Space>
+            </Card>
+          ))}
+        </Space>
+      )}
     </Space>
   )
 }

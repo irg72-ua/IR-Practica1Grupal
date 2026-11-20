@@ -61,6 +61,7 @@ const EN_CURSO = {
   minutosEmpleados: null,
   observaciones: null,
   tecnicoNombre: 'Técnico Uno',
+  planPorHoras: true,
   puntos: CHECKLIST.map((p) => ({ ...p, resultado: null, observacion: null })),
   consumos: [],
 }
@@ -250,14 +251,22 @@ describe('Ejecución de una orden (HU-05)', () => {
     expect(screen.getByText('Fin: 10/03/2026 11:30 · Tiempo empleado: 90 min')).toBeInTheDocument()
   })
 
-  it('HU-05-CA10: una preventiva ofrece la lectura del contador y una correctiva no', async () => {
+  it('HU-05-CA10: una preventiva de un plan por horas ofrece la lectura del contador', async () => {
     await enCurso()
     expect(screen.getByLabelText('Lectura del contador (h)')).toBeInTheDocument()
   })
 
+  it('HU-05-CA10 (clarify Q1): una preventiva de un plan por tiempo no pide la lectura', async () => {
+    getMisOrden.mockResolvedValue({ ...ORDEN, estado: 'EN_CURSO' })
+    getEjecucion.mockResolvedValue({ ...EN_CURSO, planPorHoras: false })
+    montar()
+    await screen.findByText('Cerrar la orden')
+    expect(screen.queryByLabelText('Lectura del contador (h)')).toBeNull()
+  })
+
   it('HU-05-CA10: en una correctiva no se pide la lectura del contador', async () => {
     getMisOrden.mockResolvedValue({ ...ORDEN, tipo: 'CORRECTIVA', estado: 'EN_CURSO', planId: null, checklist: [] })
-    getEjecucion.mockResolvedValue({ ...EN_CURSO, puntos: [] })
+    getEjecucion.mockResolvedValue({ ...EN_CURSO, planPorHoras: false, puntos: [] })
     montar()
     await screen.findByText('Cerrar la orden')
     expect(screen.queryByLabelText('Lectura del contador (h)')).toBeNull()

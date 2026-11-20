@@ -15,8 +15,10 @@ Todas las rutas: rol `TECNICO` y, además, la orden debe estar asignada al usuar
 | `POST /api/ejecuciones/{ordenId}/cierre` | `{minutosEmpleados, observaciones?, lecturaHoras?, confirmarExceso?}` → 200 `EjecucionDto` | 400 tiempo ≤ 0 o puntos sin marcar/críticos sin hacer (`campos` lista los puntos), 409 PENDIENTE («iníciela antes») o cerrada; 400 con código `CONFIRMACION_REQUERIDA` si minutos > 3 × estimado y `confirmarExceso` no es true | CA2, CA3, CA5, CA10, CA11, CA14 |
 
 `EjecucionDto` = `{ordenId, estadoOrden, inicio, fin, minutosEmpleados, observaciones,
-tecnicoNombre, puntos:[{posicion, texto, critico, resultado|null, observacion}],
-consumos:[ConsumoDto]}`.
+tecnicoNombre, planPorHoras, puntos:[{posicion, texto, critico, resultado|null, observacion}],
+consumos:[ConsumoDto]}`. `planPorHoras` (boolean, calculado: orden preventiva cuyo plan es por
+horas) indica si el cierre admite `lecturaHoras`; añadido el 2026-11-19 (acuerdo R4 de
+`memoria/integracion-main.md` §12), compatible hacia atrás.
 `ConsumoDto` = `{id, repuesto:RepuestoDto, cantidad}`.
 
 Efectos del cierre (en una transacción, a través de servicios de otros módulos, ver

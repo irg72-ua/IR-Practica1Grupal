@@ -245,7 +245,7 @@ Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Re
 ## Fase 8: Convergencia
 
 Añadida por `/speckit-converge` el 2026-11-12, al entrar spec-003 en `main` (PR #2) y quedar
-desbloqueada la T030 (registro en `memoria/05-converge-spec-005.md`). Responsable:
+desbloqueada la T030 (registro en `memoria/04-converge-spec-005.md`). Responsable:
 **Francisco Torres**. Revisión: **Izan Ruzafa**.
 
 - [X] T032 Retirar de `BT/ejecucion/EjecucionTest.java` el doble de `OrdenesService` y su
@@ -262,3 +262,14 @@ desbloqueada la T030 (registro en `memoria/05-converge-spec-005.md`). Responsabl
   spec-006 implemente `AveriasService.resolverPorOrden`; entonces, retirar también su
   `@MockitoBean` de `EjecucionTest`. Origen: HU-05-CA11 y quickstart V11 (partial). Hoy da 500
   «Pendiente de spec-006» y la transacción se deshace
+
+---
+
+## Fase 9: Convergencia
+
+Añadida por `/speckit-converge` el 2026-11-19 (segunda iteración, registro en
+`memoria/04-converge-spec-005.md`). Responsable: **Francisco Torres**. Revisión: **Izan Ruzafa**.
+
+- [X] T036 Añadir `planPorHoras` a `EjecucionDto` (contrato 05) y mostrar «Lectura del contador»
+  solo cuando es `true`, con pruebas. Origen: clarify Q1 («el campo se muestra solo cuando el plan
+  de origen es HORAS»), desviación D5 y acuerdo R4 del 2026-11-19 (partial)

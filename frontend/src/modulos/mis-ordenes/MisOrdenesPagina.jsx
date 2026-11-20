@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Result, Segmented, Space, Table, Tag, Typography } from 'antd'
 import { getMisOrdenes } from '../../api/mis-ordenes.js'
 
 // Lista «mis órdenes» del técnico (HU-04): columnas de FR-003, marca de retrasada (FR-004),
 // filtros Todas/Hoy/Esta semana (FR-005), paginación de servidor y fila clicable al detalle.
+// `activoDeBaja` (contrato 03, B3 de spec-003) se marca junto a la ubicación.
 
 const COLORES_PRIORIDAD = { CRITICA: 'red', ALTA: 'orange', MEDIA: 'blue', BAJA: 'green' }
 const COLORES_ESTADO = { PENDIENTE: 'processing', EN_CURSO: 'warning' }
@@ -44,7 +45,16 @@ const COLUMNAS = [
     ),
   },
   { title: 'Duración (h)', dataIndex: 'duracionEstimadaHoras', key: 'duracionEstimadaHoras' },
-  { title: 'Ubicación', key: 'ubicacion', render: (_, fila) => ubicacionCompleta(fila) },
+  {
+    title: 'Ubicación',
+    key: 'ubicacion',
+    render: (_, fila) => (
+      <Space wrap>
+        <span>{ubicacionCompleta(fila)}</span>
+        {fila.activoDeBaja && <Tag color="default">Activo de baja</Tag>}
+      </Space>
+    ),
+  },
 ]
 
 export default function MisOrdenesPagina() {
@@ -56,19 +66,17 @@ export default function MisOrdenesPagina() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
 
-  const cargar = useCallback(async () => {
-    try {
-      setDatos(await getMisOrdenes({ filtro, pagina, tamano }))
-    } catch (e) {
-      setError(e)
-    } finally {
-      setCargando(false)
+  // Los setState solo se llaman en la respuesta asíncrona, no al montar el efecto (oxlint, T039).
+  useEffect(() => {
+    let vivo = true
+    getMisOrdenes({ filtro, pagina, tamano })
+      .then((respuesta) => vivo && setDatos(respuesta))
+      .catch((e) => vivo && setError(e))
+      .finally(() => vivo && setCargando(false))
+    return () => {
+      vivo = false
     }
   }, [filtro, pagina, tamano])
-
-  useEffect(() => {
-    cargar()
-  }, [cargar])
 
   // El estado de carga se gestiona en los eventos (no dentro del efect).
   const cambiarFiltro = (nuevo) => {

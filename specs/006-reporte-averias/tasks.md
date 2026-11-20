@@ -115,7 +115,7 @@ verde.
 - [X] T028 Baterías completas en contenedores (backend, frontend, `vite build`, `oxlint`)
 - [X] T029 Recorrer `quickstart.md` §3 en el navegador y, con spec-005, su V11 (T035 de
   spec-005)
-- [ ] T030 Marcar el estado real de las tareas, actualizar `spec.md` y abrir la PR
+- [X] T030 (PR #8, fusionada el 2026-11-13) Marcar el estado real de las tareas, actualizar `spec.md` y abrir la PR
   `spec-006` → `main` con la trazabilidad criterio → tarea → prueba (principio VII)
 
 ---
@@ -159,3 +159,19 @@ Implementación con `/speckit-implement` (Francisco Torres, con Claude Code). Re
 - **D6 · Fichero común**: solo las 3 líneas de registro de rutas en `PaginaDeOpcion.jsx`.
 - **D7 · Rama apilada**: `spec-005` (converge, commit `b69c0d6`) se fusionó en `spec-006` para
   retirar el último simulacro de `EjecucionTest` (T022).
+
+---
+
+## Fase 9: Convergencia
+
+Añadida por `/speckit-converge` el 2026-11-19 sobre `main` tras las PR #7–#11 (registro en
+`memoria/04-converge-spec-006.md`). Responsable: **Francisco Torres**. Revisión: **Izan Ruzafa**.
+
+- [X] T031 (cerrada el 2026-11-19 por aclaración de HU-06-CA7 en `spec.md`, sesión de clarify
+  2026-11-19; lo implementado ya lo cumple) Hacer visible el número de avisos no leídos al entrar el planificador, no solo dentro
+  de `/avisos`: requiere un fichero común (`Layout.jsx`), así que se propone a Izan o se aclara
+  HU-06-CA7 en la spec; **bloqueada hasta esa decisión**. Origen: HU-06-CA7 (partial)
+- [X] T032 Sustituir en `FE/modulos/avisos/AvisosPagina.jsx` el componente `List`, obsoleto en
+  Ant Design 6.6, por componentes vigentes, sin cambiar lo que se muestra. Origen: plan, decisión 7
+  (partial)
+

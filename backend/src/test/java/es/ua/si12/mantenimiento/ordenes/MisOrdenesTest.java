@@ -28,6 +28,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.jayway.jsonpath.JsonPath;
 
 import es.ua.si12.mantenimiento.activos.dominio.Activo;
+import es.ua.si12.mantenimiento.activos.dominio.EstadoActivo;
 import es.ua.si12.mantenimiento.activos.dominio.Linea;
 import es.ua.si12.mantenimiento.activos.dominio.Planta;
 import es.ua.si12.mantenimiento.activos.dominio.Repuesto;
@@ -154,6 +155,30 @@ class MisOrdenesTest extends PruebaIntegracion {
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(cuerpo).contains("\"duracionEstimadaHoras\":2.00");
+    }
+
+    @Test
+    @DisplayName("HU-04-CA3 (contrato 03, B3): la lista y el detalle indican si el activo está dado de baja")
+    void hu04_ca3_activoDeBaja() throws Exception {
+        Usuario tecnico = usuario("t_baja", "Técnico Baja", Rol.TECNICO);
+        Activo deBaja = activo("AC-BAJA");
+        Activo operativo = activo("AC-OPER");
+        OrdenTrabajo ordenBaja = preventiva(deBaja, tecnico, Prioridad.ALTA, MARTES, EstadoOrden.PENDIENTE);
+        OrdenTrabajo ordenOperativa = preventiva(operativo, tecnico, Prioridad.BAJA, MARTES, EstadoOrden.PENDIENTE);
+        deBaja.setEstado(EstadoActivo.DE_BAJA);
+        deBaja.setFechaBaja(LocalDateTime.of(2026, 3, 9, 12, 0));
+        activos.save(deBaja);
+        MockHttpSession sesion = entrar("t_baja");
+
+        mockMvc.perform(get("/api/mis-ordenes").session(sesion))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contenido[0].id").value(ordenBaja.getId()))
+                .andExpect(jsonPath("$.contenido[0].activoDeBaja").value(true))
+                .andExpect(jsonPath("$.contenido[1].id").value(ordenOperativa.getId()))
+                .andExpect(jsonPath("$.contenido[1].activoDeBaja").value(false));
+        mockMvc.perform(get("/api/mis-ordenes/" + ordenBaja.getId()).session(sesion))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activoDeBaja").value(true));
     }
 
     @Test
