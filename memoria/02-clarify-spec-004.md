@@ -45,6 +45,19 @@ en la sección `Clarifications` del propio spec y se integraron en los FR y CAs 
 clarificaciones no introdujeron detalles de implementación prohibidos ni ambigüedades nuevas;
 los CAs siguen en formato Dado/Cuando/Entonces y comprobables.
 
+## Tres situaciones de la historia
+
+Añadido el 2026-11-21 al preparar la entrega: las tres situaciones que se tuvieron en cuenta al
+aclarar la historia (recorrido habitual, entrada inválida y permisos o estado), con las
+decisiones de clarify que las fijan, los criterios que las recogen, las pruebas automáticas que
+las comprueban y el vídeo de la demo donde se ven. No cambia ninguna decisión: solo las agrupa.
+
+| Situación | Qué debe pasar | Decisión de clarify | Criterios | Pruebas (backend) | Demo |
+|---|---|---|---|---|---|
+| Recorrido habitual | El técnico ve sus órdenes sin cerrar ordenadas por prioridad y fecha, filtra por hoy o esta semana y abre el detalle con la ubicación y la checklist (o la avería si es correctiva); sin órdenes, un mensaje de que no tiene trabajo asignado | Q1 (semana lunes–domingo), Q3 (correctiva con datos de la avería), Q4 («Iniciar» lleva a HU-05) | HU-04-CA1, CA2, CA3, CA5, CA6, CA7, CA8 | `hu04_ca1_listaOrdenadaPorPrioridad`, `hu04_ca8_listaVacia`, `hu04_ca3_ubicacionCompletaDelActivo`, `hu04_ca6_filtrosHoyYSemana`, `hu04_ca7_detallePreventiva`, `hu04_ca7_detalleCorrectivaConAveria` | `04-mis-ordenes.mp4` |
+| Entrada inválida | Pedir por URL el detalle de una orden propia ya cerrada devuelve «no encontrada»; un filtro fuera de la lista cerrada (`TODAS`, `HOY`, `SEMANA`) devuelve 400 con el campo | Q2 (orden cerrada → 404); contrato 03 (filtro) | HU-04-CA4 | `hu04_ca4_detalleDeOrdenCerradaDevuelve404`, `hu04_ca4_lasCerradasNoAparecenEnLaLista`, `filtroInvalidoDevuelve400` (T013) | `04-mis-ordenes.mp4` |
+| Permisos o estado | Un técnico no ve órdenes de otro; otros roles no entran en «Mis órdenes»; una orden de un activo dado de baja se marca y no se puede iniciar | Q4 (004 es solo lectura); acuerdo R6 (`activoDeBaja`) | HU-04-CA9, CA10, CA3 | `hu04_ca9_noVeOrdenesDeOtroTecnico`, `hu04_ca10_rolesSinAcceso`, `hu04_ca3_activoDeBaja` | `04-mis-ordenes.mp4` |
+
 ## Diff de `spec.md` (antes → después)
 
 Generado con `git diff 73c8314 1d8533d -- specs/004-consulta-ordenes-tecnico/spec.md` (añadido el 2026-11-21 al preparar la entrega).

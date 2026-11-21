@@ -44,6 +44,19 @@ propio spec.
 
 `checklists/requirements.md`: ítems en verde; los CAs siguen siendo comprobables.
 
+## Tres situaciones de la historia
+
+Añadido el 2026-11-21 al preparar la entrega: las tres situaciones que se tuvieron en cuenta al
+aclarar la historia (recorrido habitual, entrada inválida y permisos o estado), con las
+decisiones de clarify que las fijan, los criterios que las recogen, las pruebas automáticas que
+las comprueban y el vídeo de la demo donde se ven. No cambia ninguna decisión: solo las agrupa.
+
+| Situación | Qué debe pasar | Decisión de clarify | Criterios | Pruebas (backend) | Demo |
+|---|---|---|---|---|---|
+| Recorrido habitual | El técnico reporta una avería; el activo pasa a «en avería», se crea la orden correctiva con prioridad igual a la gravedad y, si es crítica, el planificador recibe un aviso en «Avisos» | Q1 (aviso solo en la aplicación), Q3 (prioridad = gravedad), Q5 (lectura común), Q7 (número de no leídos al abrir «Avisos») | HU-06-CA1, CA2, CA6, CA7, CA8, CA9, CA10 | `hu06_ca1_reportarAveriaMedia`, `hu06_ca2_ordenCorrectiva`, `hu06_ca2_prioridadIgualAGravedad`, `hu06_ca6_*`, `hu06_ca7_bandejaYTotal` | `06-averias.mp4` |
+| Entrada inválida | Sin activo, descripción o gravedad, o con fecha futura: no se registra nada y se marca el campo | Q6 (fecha por defecto = ahora; futura → 400) | HU-06-CA3, CA4 | `hu06_ca3_camposObligatorios`, `hu06_ca4_fechaDeteccion` | `06-averias.mp4` |
+| Permisos o estado | Un activo dado de baja no admite averías; solo técnico y planificador reportan; solo el planificador ve y marca avisos; un activo ya en avería admite otra con aviso | Q2 (reportan TEC y PLAN), Q4 (avería sobre activo en avería) | HU-06-CA5, CA11, CA12 | `hu06_ca5_activoDeBaja`, `hu06_ca11_rolesSinPermisoParaReportar`, `hu06_ca12_avisosSoloPlanificador` | `06-averias.mp4` |
+
 ## Diff de `spec.md` (antes → después)
 
 Generado con `git diff 73c8314 01b4363 -- specs/006-reporte-averias/spec.md` (añadido el 2026-11-21 al preparar la entrega).

@@ -418,6 +418,11 @@ Contiene:
 - la **revisión cruzada** entre los dos integrantes (§5), los **recorridos integrados** y la
   **regresión** (§6) y las **notas posteriores** a los informes (§7).
 
+Las **tres situaciones** que el clarify de cada historia tiene en cuenta (caso habitual, entrada
+inválida o límite y permisos o estado) están en su `memoria/02-clarify-spec-00N.md`: en 001, 002,
+003 y 007, junto a las preguntas que las cubren; en 004, 005, 006 y 008, en una tabla que las
+relaciona con la decisión de clarify, los criterios, las pruebas y el vídeo de la demo.
+
 **Balance de la iteración** (versión inicial = esqueleto común `73c8314`; versión final = `main`):
 
 | Indicador | Izan (HU-01, 02, 03, 07) | Francisco (HU-04, 05, 06, 08) | Total |
@@ -542,8 +547,8 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 
 ### 9.4 Historial de commits
 
-- 66 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
-  fusiones: **21 de Izan Ruzafa y 17 de Francisco Torres**. Mensajes en español con el prefijo de
+- 68 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
+  fusiones: **22 de Izan Ruzafa y 18 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit

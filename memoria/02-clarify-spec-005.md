@@ -46,6 +46,19 @@ y CAs afectados.
 `checklists/requirements.md`: ítems en verde tras las clarificaciones; los CAs siguen en
 formato Dado/Cuando/Entonces y comprobables.
 
+## Tres situaciones de la historia
+
+Añadido el 2026-11-21 al preparar la entrega: las tres situaciones que se tuvieron en cuenta al
+aclarar la historia (recorrido habitual, entrada inválida y permisos o estado), con las
+decisiones de clarify que las fijan, los criterios que las recogen, las pruebas automáticas que
+las comprueban y el vídeo de la demo donde se ven. No cambia ninguna decisión: solo las agrupa.
+
+| Situación | Qué debe pasar | Decisión de clarify | Criterios | Pruebas (backend) | Demo |
+|---|---|---|---|---|---|
+| Recorrido habitual | El técnico inicia la orden, marca la checklist, registra repuestos y la cierra en un solo paso; el plan se reprograma y, si es correctiva, la avería se resuelve | Q1 (lectura de horas opcional, solo en planes por horas), Q2 (cierre atómico), Q4 (desmarcar mientras está en curso) | HU-05-CA1, CA2, CA4, CA6, CA10, CA11 | `hu05_ca1_iniciarOrden`, `hu05_ca2_cerrarOrdenCompleta`, `hu05_ca4_desmarcarPunto`, `hu05_ca10_*`, `hu05_ca11_*` | `05-ejecucion.mp4` |
+| Entrada inválida | Tiempo vacío, 0 o negativo, cantidad de repuesto no válida, puntos críticos sin hacer o un tiempo superior al triple del estimado sin confirmar: no se cierra y se indica el error | Q3 (> 3× estimado → `CONFIRMACION_REQUERIDA`) | HU-05-CA3, CA5, CA7, CA8 | `hu05_ca3_puntoCriticoSinHacer`, `hu05_ca5_tiempoEmpleado`, `hu05_ca5_tripleExactoSinConfirmacion`, `hu05_ca7_cantidadInvalida` | `05-ejecucion.mp4` |
+| Permisos o estado | No se ejecutan órdenes de otro técnico; una orden cerrada, no iniciada o de un activo de baja no admite registros ni cierre | Q5 (órdenes ajenas → 403) | HU-05-CA12, CA13, CA14 | `hu05_ca12_ordenDeOtroTecnico`, `hu05_ca13_ordenCerrada`, `hu05_ca13_activoDeBajaNoSeInicia`, `hu05_ca14_cerrarSinIniciar` | `05-ejecucion.mp4` |
+
 ## Diff de `spec.md` (antes → después)
 
 Generado con `git diff 73c8314 4400986 -- specs/005-registro-ejecucion-orden/spec.md` (añadido el 2026-11-21 al preparar la entrega).

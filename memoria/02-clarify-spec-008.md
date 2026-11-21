@@ -41,6 +41,19 @@ preguntas; las respuestas quedan en la sección `Clarifications` del propio spec
 
 `checklists/requirements.md`: ítems en verde; los CAs siguen siendo comprobables.
 
+## Tres situaciones de la historia
+
+Añadido el 2026-11-21 al preparar la entrega: las tres situaciones que se tuvieron en cuenta al
+aclarar la historia (recorrido habitual, entrada inválida y permisos o estado), con las
+decisiones de clarify que las fijan, los criterios que las recogen, las pruebas automáticas que
+las comprueban y el vídeo de la demo donde se ven. No cambia ninguna decisión: solo las agrupa.
+
+| Situación | Qué debe pasar | Decisión de clarify | Criterios | Pruebas (backend) | Demo |
+|---|---|---|---|---|---|
+| Recorrido habitual | El responsable consulta MTBF y MTTR por activo y por línea en el periodo por defecto (últimos 12 meses), ordena la tabla y filtra por planta | Q1 (todas las gravedades cuentan), Q2 (horas desde el alta), Q4 (MTTR solo con resueltas), Q6 (ordenación en la interfaz) | HU-08-CA1, CA2, CA5, CA6, CA7, CA8, CA10 | `hu08_ca1_mtbf`, `hu08_ca2_mttr`, `hu08_ca6_*`, `hu08_ca10_*` | `08-indicadores.mp4` |
+| Entrada inválida | Un periodo con inicio posterior al fin o con fin futuro se rechaza; un activo sin fallos o sin datos muestra un texto en lugar de una cifra | Q3 (periodo por defecto y fechas inválidas → 400) | HU-08-CA9, CA3, CA4 | `hu08_ca9_periodoNoValido`, `hu08_ca3_sinAverias`, `hu08_ca4_*` | `08-indicadores.mp4` |
+| Permisos o estado | Solo el responsable de fiabilidad y el planificador acceden; técnico y administrador reciben 403 | Q5, corregida en la segunda pasada de analyze (C1): también el planificador | HU-08-CA11, CA12 | `hu08_ca11_rolesConAcceso`, `hu08_ca12_rolesSinAcceso` | `08-indicadores.mp4` |
+
 ## Diff de `spec.md` (antes → después)
 
 Generado con `git diff 73c8314 76ddb3b -- specs/008-indicadores-fiabilidad/spec.md` (añadido el 2026-11-21 al preparar la entrega).
