@@ -64,8 +64,9 @@ antes y el después de cada corrección.
 
 - **Comprobado**: FR-001…FR-006, HU-06-CA1…CA12 (las 12 con prueba de backend, 10 también en el
   frontend), SC-001…SC-003, las decisiones 1–8 del plan y los principios I–VIII.
-  `AveriasTest` 19/19 y la batería completa (backend 232/232, frontend 124/124) en verde sobre
-  el mismo código (solo cambian documentos y un comentario desde `7cc92b1`).
+  `AveriasTest` 19/19 y la batería completa (backend 232/232, frontend 125/125) en verde sobre
+  el código final (desde `7cc92b1` solo cambian documentos, un comentario y la etiqueta «referencia»
+  de los planes por horas).
 - **Tareas ya marcadas**: T031 y T032 cumplen lo que piden: la sustitución de `List` no cambia lo
   que se muestra (mismas 5 pruebas) y quita los avisos.
 - **Código sin justificación en los documentos**: ninguno.

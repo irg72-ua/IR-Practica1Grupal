@@ -122,7 +122,7 @@ function TarjetaPlan({ plan, activoDeBaja, alEditar, alDesactivar, alActivar, al
           <Text type="secondary">
             {plan.tipoPeriodicidad === 'TIEMPO'
               ? formatoFecha(plan.proximaFecha)
-              : `A las ${formatoHoras(plan.proximasHoras)} (referencia ${formatoHoras(plan.horasReferencia)})`}
+              : `A las ${formatoHoras(plan.proximasHoras)} (referencia ${formatoHoras(plan.proximasHoras - plan.intervalo)})`}
           </Text>
         </div>
         {plan.tipoPeriodicidad === 'HORAS' && (

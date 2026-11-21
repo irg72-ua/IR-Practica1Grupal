@@ -3,6 +3,12 @@
 Registro para la revisión cruzada (principio VII) de lo que Francisco Torres hace fuera de sus
 módulos o que cambia el comportamiento visto por otras specs. Más reciente arriba.
 
+## 2026-11-21 · spec-002 · etiqueta de los planes por horas (cierre de la entrega)
+
+| # | Fichero o comportamiento | Qué cambia | A quién afecta |
+|---|---|---|---|
+| F12 | `FE/modulos/planes/PlanesPagina.jsx` (spec-002, de Izan) | La tarjeta de un plan por horas muestra la referencia vigente (`proximasHoras - intervalo`) y no la original. Una línea, con prueba HU-02-CA16; detalle en `memoria/04-converge-spec-002.md` | Solo la pantalla de planes; Izan ya había cerrado su parte |
+
 ## 2026-11-19 · spec-005 · acuerdo R4 (rama `cierre-francisco`)
 
 | # | Fichero o comportamiento | Qué cambia | A quién afecta |

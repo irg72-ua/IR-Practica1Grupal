@@ -1,6 +1,6 @@
 window.DEMO = {
   "completa": "video/demo-completa.mp4",
-  "duracion": 1312.92,
+  "duracion": 1831.56,
   "historias": [
     {
       "id": "01-activos",
@@ -75,55 +75,95 @@ window.DEMO = {
         {
           "titulo": "Planes de un activo con su próxima intervención",
           "criterio": "HU-02-CA11",
-          "t": 11.0
+          "t": 8.73
         },
         {
           "titulo": "Valores fuera de rango y alta de un plan por tiempo",
           "criterio": "HU-02-CA1, CA2, CA17",
-          "t": 21.48
+          "t": 19.73
         },
         {
           "titulo": "Plan por horas de uso: toma las horas del activo como referencia",
           "criterio": "HU-02-CA4",
-          "t": 50.35
+          "t": 50.72
         },
         {
           "titulo": "Cambiar el intervalo recalcula la próxima intervención",
           "criterio": "HU-02-CA9",
-          "t": 64.22
+          "t": 65.55
+        },
+        {
+          "titulo": "Cambiar la periodicidad: de tiempo a horas toma las horas del activo",
+          "criterio": "HU-02-CA19",
+          "t": 80.27
+        },
+        {
+          "titulo": "De horas a tiempo se exige una fecha de inicio",
+          "criterio": "HU-02-CA19",
+          "t": 99.16
         },
         {
           "titulo": "Desactivar un plan",
           "criterio": "HU-02-CA10",
-          "t": 78.05
+          "t": 111.97
         },
         {
           "titulo": "Un activo de baja no admite planes nuevos",
           "criterio": "HU-02-CA3",
-          "t": 89.95
+          "t": 124.48
         },
         {
           "titulo": "Checklist por tipo de activo: añadir, ordenar, editar y retirar",
           "criterio": "HU-02-CA7, CA8",
-          "t": 99.02
+          "t": 133.7
         },
         {
           "titulo": "Lectura de horas: se acepta y el contador no puede disminuir",
           "criterio": "HU-02-CA5, CA6",
-          "t": 129.06
+          "t": 165.47
+        },
+        {
+          "titulo": "Una lectura igual a las horas actuales se acepta",
+          "criterio": "HU-02-CA18",
+          "t": 189.03
         },
         {
           "titulo": "Activo de baja: sus planes quedan en suspenso",
           "criterio": "HU-02-CA13",
-          "t": 153.94
+          "t": 200.42
+        },
+        {
+          "titulo": "Al reactivar el activo, sus planes se reanudan solos",
+          "criterio": "HU-02-CA14",
+          "t": 229.41
+        },
+        {
+          "titulo": "Una lectura actualiza a la vez las horas restantes de todos los planes por horas",
+          "criterio": "HU-02-CA15",
+          "t": 258.48
+        },
+        {
+          "titulo": "Cambiar un plan no toca su orden ya generada",
+          "criterio": "HU-02-CA20",
+          "t": 307.11
+        },
+        {
+          "titulo": "Al cerrar la orden con una lectura, esa lectura es la nueva referencia del plan",
+          "criterio": "HU-02-CA16",
+          "t": 342.02
+        },
+        {
+          "titulo": "Un técnico no puede crear, modificar ni desactivar planes ni checklists",
+          "criterio": "HU-02-CA12",
+          "t": 389.14
         },
         {
           "titulo": "Otros roles no gestionan planes ni registran lecturas",
           "criterio": "HU-02-CA21, CA22",
-          "t": 182.26
+          "t": 402.8
         }
       ],
-      "duracion": 200.6,
+      "duracion": 421.8,
       "inicio": 176.24,
       "video": "video/02-planes.mp4",
       "poster": "video/02-planes.jpg"
@@ -138,66 +178,106 @@ window.DEMO = {
         {
           "titulo": "Carga semanal de cada técnico",
           "criterio": "HU-03-CA6",
-          "t": 9.24
+          "t": 8.77
         },
         {
           "titulo": "Generar las órdenes: se asignan al técnico menos ocupado",
           "criterio": "HU-03-CA1, CA2, CA5",
-          "t": 15.26
+          "t": 15.17
         },
         {
           "titulo": "Volver a generar no duplica órdenes",
           "criterio": "HU-03-CA3, CA4",
-          "t": 27.68
+          "t": 33.73
         },
         {
           "titulo": "Detalle de la orden generada, con el checklist copiado del tipo",
           "criterio": "HU-03-CA1",
-          "t": 37.71
+          "t": 44.31
         },
         {
           "titulo": "Reasignar viendo la ocupación: la carga se actualiza",
           "criterio": "HU-03-CA7",
-          "t": 47.03
+          "t": 53.98
         },
         {
           "titulo": "Límites del reajuste: sin fechas pasadas y 40 h como máximo",
           "criterio": "HU-03-CA10, CA18",
-          "t": 57.87
+          "t": 65.5
         },
         {
           "titulo": "Aviso de sobrecarga al pasar de la capacidad semanal",
           "criterio": "HU-03-CA9",
-          "t": 72.76
+          "t": 84.09
         },
         {
           "titulo": "Vista semanal: la orden de PL-1 (D+3) está en la semana siguiente",
           "criterio": "HU-03-CA6, CA8",
-          "t": 82.25
+          "t": 96.3
         },
         {
           "titulo": "Cancelar una orden exige un motivo",
           "criterio": "HU-03-CA12, CA11",
-          "t": 95.07
+          "t": 109.75
         },
         {
           "titulo": "Una orden en curso no se puede reajustar",
           "criterio": "HU-03 · casos límite",
-          "t": 116.46
+          "t": 132.12
         },
         {
           "titulo": "Órdenes pendientes de asignar",
           "criterio": "HU-03-CA6",
-          "t": 122.8
+          "t": 138.67
+        },
+        {
+          "titulo": "La prioridad de la orden queda fija aunque cambie la del plan",
+          "criterio": "HU-03-CA14",
+          "t": 147.08
+        },
+        {
+          "titulo": "Un activo de baja con un plan vencido: sus planes quedan en suspenso",
+          "criterio": "HU-03-CA21",
+          "t": 167.39
+        },
+        {
+          "titulo": "Fronteras del horizonte: hoy + 7 días entra y una intervención vencida se programa hoy",
+          "criterio": "HU-03-CA19, CA20, CA21",
+          "t": 209.67
+        },
+        {
+          "titulo": "Una lectura que acerca el plan al límite no genera la orden en ese momento",
+          "criterio": "HU-03-CA24",
+          "t": 274.56
+        },
+        {
+          "titulo": "La orden aparece, con fecha de hoy, en la siguiente generación",
+          "criterio": "HU-03-CA24",
+          "t": 317.44
+        },
+        {
+          "titulo": "Con una orden pendiente, una lectura que agota las horas no genera una segunda",
+          "criterio": "HU-03-CA25",
+          "t": 331.89
+        },
+        {
+          "titulo": "Orden pendiente de un activo de baja: marcada, sin reajustes y sin contar en la carga",
+          "criterio": "HU-03-CA22",
+          "t": 363.3
+        },
+        {
+          "titulo": "Al reactivar el activo, la orden vuelve a contar en la carga y admite cambios",
+          "criterio": "HU-03-CA23",
+          "t": 394.06
         },
         {
           "titulo": "El técnico no gestiona órdenes ni carga",
           "criterio": "HU-03-CA13",
-          "t": 130.89
+          "t": 428.12
         }
       ],
-      "duracion": 142.08,
-      "inicio": 376.84,
+      "duracion": 439.52,
+      "inicio": 598.04,
       "video": "video/03-ordenes.mp4",
       "poster": "video/03-ordenes.jpg"
     },
@@ -260,7 +340,7 @@ window.DEMO = {
         }
       ],
       "duracion": 95.56,
-      "inicio": 518.92,
+      "inicio": 1037.56,
       "video": "video/04-mis-ordenes.mp4",
       "poster": "video/04-mis-ordenes.jpg"
     },
@@ -328,7 +408,7 @@ window.DEMO = {
         }
       ],
       "duracion": 141.32,
-      "inicio": 614.48,
+      "inicio": 1133.12,
       "video": "video/05-ejecucion.mp4",
       "poster": "video/05-ejecucion.jpg"
     },
@@ -376,7 +456,7 @@ window.DEMO = {
         }
       ],
       "duracion": 109.28,
-      "inicio": 755.8,
+      "inicio": 1274.44,
       "video": "video/06-averias.mp4",
       "poster": "video/06-averias.jpg"
     },
@@ -454,7 +534,7 @@ window.DEMO = {
         }
       ],
       "duracion": 149.36,
-      "inicio": 865.08,
+      "inicio": 1383.72,
       "video": "video/07-historico.mp4",
       "poster": "video/07-historico.jpg"
     },
@@ -507,7 +587,7 @@ window.DEMO = {
         }
       ],
       "duracion": 87.8,
-      "inicio": 1014.44,
+      "inicio": 1533.08,
       "video": "video/08-indicadores.mp4",
       "poster": "video/08-indicadores.jpg"
     },
@@ -565,7 +645,7 @@ window.DEMO = {
         }
       ],
       "duracion": 210.68,
-      "inicio": 1102.24,
+      "inicio": 1620.88,
       "video": "video/09-flujo.mp4",
       "poster": "video/09-flujo.jpg"
     }
@@ -599,5 +679,5 @@ window.DEMO = {
       }
     ]
   },
-  "generado": "2026-11-20T16:10:21+01:00"
+  "generado": "2026-11-21T19:35:41+01:00"
 };

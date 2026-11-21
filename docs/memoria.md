@@ -49,7 +49,7 @@ en una aplicación React + Spring Boot + PostgreSQL que se arranca con un solo
 `docker compose up --build`. Todos los criterios de aceptación (134 en total) tienen al menos una
 prueba automática que lleva su identificador en el nombre. A fecha de esta memoria pasan
 **232 pruebas del backend** (JUnit + Spring Boot Test contra PostgreSQL) y
-**124 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
+**125 del frontend** (Vitest + Testing Library), siempre ejecutadas en contenedores. Cada
 historia se recorrió además siguiendo su `quickstart.md` (en el navegador o por API; spec-007,
 solo por API), y una revisión de integración comprobó por API el flujo completo que cruza
 historias (19/19 pasos en dos ejecuciones).
@@ -355,14 +355,14 @@ Ejecutadas en contenedores sobre el estado final de `main`:
 |---|---:|---:|
 | Base común (arranque, esquema, arquitectura, autenticación, menú, login) | 21 | 6 |
 | HU-01 Activos y repuestos (incluye lecturas de HU-02 en la ficha) | 32 | 18 |
-| HU-02 Planes y checklists | 30 | 9 |
+| HU-02 Planes y checklists | 30 | 10 |
 | HU-03 Generación, carga y reajuste de órdenes | 49 | 20 |
 | HU-04 Mis órdenes | 14 | 15 |
 | HU-05 Ejecución de órdenes | 27 | 15 |
 | HU-06 Averías y avisos | 19 | 15 |
 | HU-07 Histórico (incluye la pestaña de la ficha del activo) | 25 | 18 |
 | HU-08 Indicadores | 15 | 8 |
-| **Total** | **232 / 232** | **124 / 124** |
+| **Total** | **232 / 232** | **125 / 125** |
 
 Comandos: `docker compose --profile test run --rm backend-test` y
 `docker compose --profile test run --rm frontend-test` (repetidas el 20 de noviembre de 2026
@@ -556,12 +556,12 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 | 13 nov | Integración II | segundo analyze e implementación de 006 y 008 (PR #7–#9); revisión de integración y arreglo de pruebas intermitentes (PR #10–#11) |
 | 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 (`cierre-francisco`) |
 | 20 nov | Entrega | fusión del cierre de Francisco y de la memoria (PR #14 y #15), cierre de T057 de 002 y T062 de base común, datos de ejemplo ampliados (`V1_2`) y demo en vídeo (`demo/`) |
-| 21 nov | Pasada final | dossier de refinamiento (Izan); tres situaciones por historia en los clarify de Francisco; analyze final de las 8 specs y segunda iteración de todos los converge, con 20 hallazgos documentales (15 corregidos, 5 aceptados) |
+| 21 nov | Pasada final | dossier de refinamiento (Izan); tres situaciones por historia en los clarify de Francisco; analyze final de las 8 specs y segunda iteración de todos los converge, con 20 hallazgos documentales (15 corregidos, 5 aceptados); demo ampliada (HU-02 y HU-03 vuelven a grabarse con 14 escenarios más) y corrección de la etiqueta «referencia» de los planes por horas |
 
 ### 9.4 Historial de commits
 
-- 69 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
-  fusiones: **22 de Izan Ruzafa y 19 de Francisco Torres**. Mensajes en español con el prefijo de
+- 70 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
+  fusiones: **22 de Izan Ruzafa y 20 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit
@@ -671,7 +671,7 @@ La demo está en la carpeta `demo/` del repositorio y sigue el formato de la de 
 asignatura: una página estática `demo/index.html` (con `demo/datos.js`) que reproduce los vídeos
 de `demo/video/`. Se abre con doble clic, sin servidor ni conexión. Tiene tres modos:
 
-- **Demo completa** (21:52): todos los vídeos seguidos, con un índice que salta a
+- **Demo completa** (30:32): todos los vídeos seguidos, con un índice que salta a
   cada historia y a cada escenario;
 - **Por historia**: un vídeo por historia, con la lista de escenarios y el criterio
   HU-0N-CAm que cubre cada uno;
@@ -680,13 +680,13 @@ de `demo/video/`. Se abre con doble clic, sin servidor ni conexión. Tiene tres 
 
 Cada escenario empieza con un rótulo («HU-0N-CAm — título»), así que los vídeos se entienden sin
 voz. Hay casos correctos y casos de error, permiso o estado. En total son 9 vídeos y
-90 escenarios:
+106 escenarios:
 
 | Vídeo | Historia | Rol | Escenarios | Duración |
 |---|---|---|---:|---:|
 | `01-activos.mp4` | Jerarquía de activos y catálogo de repuestos | Administrador de datos maestros (consulta: todos los roles) | 10 | 2:56 |
-| `02-planes.mp4` | Planes preventivos por tiempo o por horas de uso | Planificador (lecturas: también el técnico) | 10 | 3:20 |
-| `03-ordenes.mp4` | Generación automática de OT y reparto de la carga | Planificador | 12 | 2:22 |
+| `02-planes.mp4` | Planes preventivos por tiempo o por horas de uso | Planificador (lecturas: también el técnico) | 18 | 7:02 |
+| `03-ordenes.mp4` | Generación automática de OT y reparto de la carga | Planificador | 20 | 7:20 |
 | `04-mis-ordenes.mp4` | El técnico consulta sus órdenes | Técnico de mantenimiento | 10 | 1:35 |
 | `05-ejecucion.mp4` | El técnico registra la ejecución de una orden | Técnico de mantenimiento | 11 | 2:21 |
 | `06-averias.mp4` | Reporte de averías y aviso urgente | Técnico (también el planificador); avisos: planificador | 7 | 1:49 |
@@ -720,7 +720,26 @@ reajustar, pero sí cancelar.
 - En ninguna grabación hubo errores de JavaScript en la consola.
 
 Grabado el 20 de noviembre de 2026 sobre `main` con los datos de ejemplo ampliados (Planta
-Valencia). Las fechas que se ven son relativas a ese día.
+Valencia). Las fechas que se ven son relativas al día de la grabación.
+
+**Ampliación del 21 de noviembre.** Los vídeos de HU-02 (de 10 a 18 escenarios) y HU-03 (de 12 a
+20) se volvieron a grabar para enseñar los criterios que faltaban: en HU-02, el cambio de
+periodicidad (CA19), la lectura igual a las horas actuales (CA18), la reanudación de los planes al
+reactivar el activo (CA14), la actualización de varios planes por una lectura (CA15), la orden ya
+generada que no cambia (CA20), la nueva referencia al cerrar una orden con lectura (CA16) y los
+permisos del técnico (CA12); en HU-03, la prioridad fija (CA14), las fronteras del horizonte
+(CA19, CA20), el plan en suspenso (CA21), las lecturas que acercan o agotan las horas (CA24, CA25) y
+el activo de baja con su reactivación (CA22, CA23). Con eso, los rótulos de los escenarios citan
+**122 de los 134 criterios** (HU-02, HU-04, HU-06 y HU-08 al completo). No salen en pantalla HU-01
+CA4, CA7, CA11 y CA18, HU-03 CA15 a CA17 (empates y sobrecarga en la asignación, que dependen de
+cargas que los datos de ejemplo no reproducen), HU-05 CA11 y HU-07 CA4, CA10, CA16 y CA18; los
+cubren las pruebas automáticas. Tampoco se muestra que el campo de lectura de HU-02-CA18 rechace
+más de 2 decimales o más de 9.999.999 h: el campo los recorta antes de enviarlos y el rechazo del
+servidor lo comprueba la prueba de backend.
+
+Los scripts se adaptaron para grabarse cualquier día de la semana (la lista de órdenes muestra una
+semana y los datos de ejemplo son relativos a hoy; el 21 era sábado) y `montar.py` admite volver a
+montar solo algunos vídeos (`python demo/grabacion/montar.py 02-planes 03-ordenes`).
 
 ---
 
@@ -745,6 +764,7 @@ La URL está en el [apartado 2](#2-url-del-repositorio-en-github). Rama principa
 | Dossier de refinamiento (balance, registro mínimo, matriz de trazabilidad) | `memoria/05-dossier-refinamiento.md` |
 | Validación de la Fase 0 | `memoria/fase0-validacion.md` |
 | Scripts de recorrido | `memoria/recorridos/` |
+| Registro de commits (`git log` legible, sin necesidad de `.git`) | `memoria/historial-commits.md` |
 
 ### 12.3 Prompts más relevantes
 

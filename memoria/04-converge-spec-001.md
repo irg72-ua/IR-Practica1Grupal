@@ -166,8 +166,8 @@ comprobación sobre el código final.
 ### Evaluación
 
 - **Comprobado**: los 18 criterios `HU-01-CAm` (todos con tarea y prueba automática;
-  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
-  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  backend 232/232 y frontend 125/125 sobre el código final; desde `7cc92b1` solo cambian
+  documentos, un comentario y la etiqueta «referencia» de la tarjeta de un plan por horas, con su prueba), las FR y SC de la spec, las decisiones del plan y los
   principios I–VIII. La spec no ha cambiado desde la primera iteración (`8fe16bf`), salvo la nota del analyze final.
 - **Código sin justificación en los documentos**: ninguno.
 - **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-001-v2.md`)

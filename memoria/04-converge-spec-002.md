@@ -192,8 +192,8 @@ comprobación sobre el código final.
 ### Evaluación
 
 - **Comprobado**: los 22 criterios `HU-02-CAm` (todos con tarea y prueba automática;
-  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
-  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  backend 232/232 y frontend 125/125 sobre el código final; desde `7cc92b1` solo cambian
+  documentos, un comentario y la etiqueta «referencia» de la tarjeta de un plan por horas, con su prueba), las FR y SC de la spec, las decisiones del plan y los
   principios I–VIII. La spec no ha cambiado desde la primera iteración (`827f649`), salvo la nota del analyze final.
 - **Código sin justificación en los documentos**: ninguno.
 - **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-002-v2.md`)
@@ -201,3 +201,18 @@ comprobación sobre el código final.
 
 **Resultado**: `converged`, sin hallazgos nuevos. `tasks.md` queda sin cambios, como pide la
 skill.
+
+## Nota posterior (2026-11-21): etiqueta «referencia» de los planes por horas
+
+Al grabar el escenario HU-02-CA16 de la demo se vio que, tras cerrar una orden con una lectura, la
+tarjeta del plan seguía diciendo «(referencia 4800 h)» aunque la próxima intervención ya era la
+correcta (`A las 5900 h`, es decir, 5400 + 500): la etiqueta mostraba la referencia original y
+no la nueva, que es la que dice HU-02-CA16. Es un fallo de presentación, no de cálculo.
+
+- **Corrección** (Francisco Torres, fichero de la spec de Izan, cambio de una línea):
+  `frontend/src/modulos/planes/PlanesPagina.jsx` muestra `proximasHoras - intervalo`, que es la
+  última lectura de ejecución, o la referencia inicial si el plan nunca se ha ejecutado.
+- **Prueba**: `PlanesPagina.test.jsx`, «HU-02-CA16: tras ejecutar la orden con una lectura, la
+  referencia mostrada es la lectura». Frontend 125/125.
+- **Antes / después**: con el código anterior la misma tarjeta mostraba `referencia 4800 h`
+  (fotograma del ensayo del 2026-11-21); ahora `referencia 5400 h`.

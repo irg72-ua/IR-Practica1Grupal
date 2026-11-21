@@ -86,7 +86,7 @@ de una persona (SC-001 de 001, 002, 004, 005 y 007). La brecha aceptada sin tare
 | Recorrido de verificación | V1–V11 navegador (2026-11-12; V5 parcial por datos, V8 tras T037) + comprobación de `activoDeBaja` (2026-11-19) | V1–V10 navegador/API/SQL (2026-11-12); V11 con V12 de 006 | V1–V12 navegador, API y SQL (2026-11-12) | V1–V11 navegador, API y SQL (2026-11-13; fallo V4 corregido, D2) |
 | Tareas cerradas/total | 39/39 | 36/36 | 32/32 | 24/24 |
 | Analyze inicial y final | Sí: inicial 2026-10-23 y final 2026-11-21 (`03-analyze-spec-004-v2.md`) | Sí: inicial 2026-10-23 y final 2026-11-21 (`03-analyze-spec-005-v2.md`) | Sí: inicial 2026-10-23 y segunda pasada 2026-11-12 | Sí: inicial 2026-10-23 y segunda pasada 2026-11-13 |
-| Baterías finales | Backend 232/232 y frontend 124/124 sobre `main` (2026-11-20; 123/123 en el cierre de Francisco del 2026-11-19) | igual | igual | igual |
+| Baterías finales | Backend 232/232 y frontend 125/125 sobre `main` (2026-11-21; 124/124 el 2026-11-20 y 123/123 en el cierre de Francisco del 2026-11-19) | igual | igual | igual |
 
 ## 3. Registro mínimo
 
@@ -509,7 +509,7 @@ tareas que lo cubren y la prueba automática que lo verifica.
     fusiones.
   - El vídeo `demo/video/09-flujo.mp4` muestra el mismo recorrido en el navegador.
 - **Regresión**: tras cada corrección se ejecutó la batería completa en Docker. Estado final en
-  `main`: backend 232/232 y frontend 124/124 (`docs/memoria.md` §7.2). Los recorridos por API de
+  `main`: backend 232/232 y frontend 125/125 (`docs/memoria.md` §7.2). Los recorridos por API de
   cada spec (`recorrido_spec002.py` 20/20, `recorrido_spec003.py` 19/19,
   `recorrido_spec007.py` 18/18) y los recorridos en el navegador de cada `quickstart.md`
   completan lo que las pruebas automáticas no cubren.

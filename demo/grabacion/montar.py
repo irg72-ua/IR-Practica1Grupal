@@ -8,12 +8,18 @@
 
 Necesita ffmpeg: usa el del paquete `imageio-ffmpeg` (pip install imageio-ffmpeg) o, si no está,
 el `ffmpeg` del PATH.
-Uso: python demo/grabacion/montar.py
+Uso: python demo/grabacion/montar.py                 (todo)
+     python demo/grabacion/montar.py 02-planes 03-ordenes   (solo esos vídeos)
+
+Con ids, solo se reconvierten esos vídeos (hace falta su `.webm` en `salida/`); el resto de vídeos
+y el corto se reutilizan tal cual de `demo/video/` y `datos.js`, y se vuelven a escribir la demo
+completa y `datos.js`. Con `corto` en la lista también se vuelve a montar el vídeo corto.
 """
 import datetime
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -48,10 +54,25 @@ def poster(mp4, t, jpg):
     ff("-ss", f"{t:.2f}", "-i", mp4, "-frames:v", "1", "-q:v", "4", jpg)
 
 
-def main():
+def datos_previos():
+    """`datos.js` ya generado (para reutilizar lo que no se vuelve a grabar)."""
+    texto = (DEMO / "datos.js").read_text("utf-8")
+    return json.loads(texto.split("=", 1)[1].strip().rstrip(";"))
+
+
+def main(solo):
     VIDEO.mkdir(exist_ok=True)
+    previo = datos_previos() if solo else {}
+    previas = {h["id"]: h for h in previo.get("historias", [])}
     historias, inicio = [], 0.0
     for ident in ORDEN:
+        if solo and ident not in solo:
+            h = dict(previas[ident])
+            h["inicio"] = round(inicio, 2)
+            h["duracion"] = duracion(VIDEO / f"{ident}.mp4")
+            historias.append(h)
+            inicio += h["duracion"]
+            continue
         meta = json.loads((SALIDA / f"{ident}.json").read_text("utf-8"))
         mp4 = VIDEO / f"{ident}.mp4"
         print("convirtiendo", ident, flush=True)
@@ -74,25 +95,30 @@ def main():
     ff("-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", "-movflags", "+faststart", VIDEO / "demo-completa.mp4")
     lista.unlink()
 
-    print("montando el vídeo corto", flush=True)
-    meta = json.loads((SALIDA / "corto.json").read_text("utf-8"))
-    clips = meta["clips"]
-    filtros = "".join(f"[0:v]trim=start={c['desde']}:end={c['hasta']},setpts=PTS-STARTPTS[c{i}];" for i, c in enumerate(clips))
-    filtros += "".join(f"[c{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]"
-    corto = VIDEO / "corto.mp4"
-    ff("-i", SALIDA / "corto.webm", "-filter_complex", filtros, "-map", "[v]", *X264, corto)
-    poster(corto, 1.5, VIDEO / "corto.jpg")
-    t, escenas = 0.0, []
-    for c in clips:
-        escenas.append({"titulo": c["titulo"], "criterio": c["criterio"], "t": round(t, 2)})
-        t += c["hasta"] - c["desde"]
+    if solo and "corto" not in solo:
+        print("reutilizando el vídeo corto", flush=True)
+        corto_datos = previo["corto"]
+    else:
+        print("montando el vídeo corto", flush=True)
+        meta = json.loads((SALIDA / "corto.json").read_text("utf-8"))
+        clips = meta["clips"]
+        filtros = "".join(f"[0:v]trim=start={c['desde']}:end={c['hasta']},setpts=PTS-STARTPTS[c{i}];" for i, c in enumerate(clips))
+        filtros += "".join(f"[c{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=0[v]"
+        corto = VIDEO / "corto.mp4"
+        ff("-i", SALIDA / "corto.webm", "-filter_complex", filtros, "-map", "[v]", *X264, corto)
+        poster(corto, 1.5, VIDEO / "corto.jpg")
+        t, escenas = 0.0, []
+        for c in clips:
+            escenas.append({"titulo": c["titulo"], "criterio": c["criterio"], "t": round(t, 2)})
+            t += c["hasta"] - c["desde"]
+        corto_datos = {"video": "video/corto.mp4", "poster": "video/corto.jpg", "duracion": duracion(corto),
+                       "titulo": meta["titulo"], "historia": meta["historia"], "escenarios": escenas}
 
     datos = {
         "completa": "video/demo-completa.mp4",
         "duracion": round(inicio, 2),
         "historias": historias,
-        "corto": {"video": "video/corto.mp4", "poster": "video/corto.jpg", "duracion": duracion(corto),
-                  "titulo": meta["titulo"], "historia": meta["historia"], "escenarios": escenas},
+        "corto": corto_datos,
         "generado": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
     }
     (DEMO / "datos.js").write_text("window.DEMO = " + json.dumps(datos, ensure_ascii=False, indent=2) + ";\n", "utf-8")
@@ -101,4 +127,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(set(sys.argv[1:]))

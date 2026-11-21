@@ -47,7 +47,7 @@ I1, I2, I3 y U2 resueltos; U1 cerrado el 2026-11-19 (T060; el informe inicial lo
 
 | Clave | ¿Tarea? | Prueba |
 |---|---|---|
-| HU-02-CA1…CA22 | Sí (22/22) | Backend 22/22, frontend 10/22 |
+| HU-02-CA1…CA22 | Sí (22/22) | Backend 22/22, frontend 11/22 |
 | FR-001…FR-009 | Sí, a través de sus criterios | — |
 | SC-001…SC-003 | SC-002 y SC-003, por las pruebas de cálculo de la próxima intervención y de la orden generada que no cambia (CA20); SC-001, ver G1 | — |
 

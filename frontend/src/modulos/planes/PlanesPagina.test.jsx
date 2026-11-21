@@ -63,6 +63,24 @@ describe('Planes de un activo', () => {
     expect(screen.getByRole('button', { name: /nuevo plan/i })).toBeInTheDocument()
   })
 
+  it('HU-02-CA16: tras ejecutar la orden con una lectura, la referencia mostrada es la lectura', async () => {
+    await elegirActivo('OPERATIVO', [
+      plan({
+        id: 4,
+        descripcion: 'Mantenimiento cada 500 h',
+        tipoPeriodicidad: 'HORAS',
+        intervalo: 500,
+        proximaFecha: null,
+        horasReferencia: 4800,
+        proximasHoras: 5900,
+        horasRestantes: 500,
+      }),
+    ])
+    const tarjeta = await screen.findByTestId('plan-4')
+    expect(within(tarjeta).getByText('Faltan 500 h')).toBeInTheDocument()
+    expect(within(tarjeta).getByText(/A las 5900 h \(referencia 5400 h\)/)).toBeInTheDocument()
+  })
+
   it('HU-02-CA13: con el activo de baja los planes aparecen en suspenso y solo se pueden desactivar', async () => {
     await elegirActivo('DE_BAJA', [
       plan({ id: 1, descripcion: 'Revisión mensual', suspendido: true }),

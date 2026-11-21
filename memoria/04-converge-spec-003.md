@@ -207,8 +207,8 @@ comprobación sobre el código final.
 ### Evaluación
 
 - **Comprobado**: los 25 criterios `HU-03-CAm` (todos con tarea y prueba automática;
-  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
-  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  backend 232/232 y frontend 125/125 sobre el código final; desde `7cc92b1` solo cambian
+  documentos, un comentario y la etiqueta «referencia» de la tarjeta de un plan por horas, con su prueba), las FR y SC de la spec, las decisiones del plan y los
   principios I–VIII. Desde la primera iteración (`98b359c`) solo cambiaron en la spec las tareas de acuerdo de base común (T047–T052, cerradas el 2026-11-12), que según su registro no exigían tocar el código; se ha comprobado que el código sigue B1–B6 (por ejemplo, `marcarEnCurso` con el 409 de B4).
 - **Código sin justificación en los documentos**: ninguno.
 - **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-003-v2.md`)
