@@ -20,6 +20,12 @@ con Francisco (§«Cambios de base común acordados con Francisco» y Fase final
 `contracts/` propios: no queda ningún «NEEDS CLARIFICATION» y las decisiones de implementación
 están en §«Decisiones técnicas».
 
+> **Actualización 2026-11-21 (analyze final, `memoria/03-analyze-spec-007-v2.md`)**: B1–B5 ya no
+> son provisionales: se aplicaron el 2026-11-12 y Francisco los aceptó el 2026-11-19 (T034). Los
+> métodos de `EjecucionService` y `AveriasService` ya no lanzan `UnsupportedOperationException`;
+> el histórico sigue usando su repositorio propio de solo lectura (B1, R3 cerrado). El texto se
+> conserva como la decisión que se tomó en su momento.
+
 ## Resumen
 
 Consulta de solo lectura, para planificador y responsable de fiabilidad, del histórico de

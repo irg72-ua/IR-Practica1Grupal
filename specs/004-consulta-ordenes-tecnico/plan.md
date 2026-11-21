@@ -135,27 +135,32 @@ frontend/src/App.jsx                    # MODIFICA: +2 rutas (/mis-ordenes, /mis
    `AccesoDenegadoException` (403). Los repuestos llegan vía
    `ActivosService.repuestosDe(activoId)`; la avería solo si `tipo == CORRECTIVA`. El checklist
    vacío de una correctiva se serializa como `[]` y la UI muestra el mensaje acordado en
-   clarify (Q3).
+   clarify (Q3). `OrdenResumen` y `OrdenDetalle` llevan además `activoDeBaja` (calculado:
+   `activo.estado == DE_BAJA`, contrato 03; añadido en el segundo converge, T038).
 5. **Seguridad (HU-04-CA10)**: `@PreAuthorize("hasRole('TECNICO')")` en ambos métodos del
    controlador; la propiedad sobre la orden se comprueba en el servicio (403). El frontend ya
    protege la ruta con `RutaProtegida` (solo comodidad, principio VI).
 6. **Botón «Iniciar» (clarify Q4, FR-008)**: en el detalle, si `estado == PENDIENTE`, botón
    que navega a `/ejecucion/ordenes/{id}` (ruta de HU-05). spec-004 no llama a ningún endpoint
-   de modificación; si la ruta de 005 aún no existe, React Router muestra su página estándar.
+   de modificación. Si `activoDeBaja` es cierto, el botón queda desactivado con un aviso, porque
+   spec-005 rechaza iniciar esa orden (409, B4 de spec-003). La ruta de HU-05 existe desde la
+   PR #5.
 7. **Frontend**: una página de lista con `Segmented` o `Radio.Group` para el filtro
    (Todas/Hoy/Esta semana), `Table` de Ant Design con paginación servidor
    (`onChange` → `?pagina=&tamano=`), etiquetas reutilizando `EtiquetaPrioridad` y
    `EtiquetaEstado` de `componentes/` si ya existen; estado vacío con `Result` (CA8); detalle
-   con `Descriptions`, lista de checklist, repuestos y bloque de avería.
-8. **Errores de UI**: el cliente ya lanza `ErrorApi`; las páginas muestran `message.error` con
-   el `mensaje` del backend (400/403/404), en español y sin traducir.
+   con `Descriptions`, lista de checklist, repuestos y bloque de avería. Si `activoDeBaja`, la
+   lista y el detalle muestran la etiqueta «Activo de baja».
+8. **Errores de UI**: el cliente ya lanza `ErrorApi`, que guarda el `mensaje` del backend en
+   `error.message`; las páginas muestran ese texto (400/403/404) en español y sin traducir (leer
+   `error.mensaje` dejaba la alerta vacía: F1 del primer converge, T037).
 
 ## Trazabilidad (resumen; el detalle va en tasks.md)
 
 | Criterio | Backend | Frontend |
 |---|---|---|
 | HU-04-CA1, CA2 | orden de la consulta | columnas de la tabla |
-| HU-04-CA3 | `OrdenResumen.activo` completo | `UbicacionActivo`/columna ubicación |
+| HU-04-CA3 | `OrdenResumen.activo` completo y `activoDeBaja` | `UbicacionActivo`/columna ubicación; etiqueta «Activo de baja» |
 | HU-04-CA4 | filtro de estados + 404 en detalle | — |
 | HU-04-CA5 | cálculo de `retrasada` | insignia «Retrasada» |
 | HU-04-CA6 | filtros HOY/SEMANA | `Segmented` de filtros |

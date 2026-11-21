@@ -6,7 +6,7 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Implementado
 
 **Entrada**: narrativa SI-12 (párrafo «Cuando algo se repite, conviene saberlo…») e historia
 HU-07 de `docs/historias.md`.

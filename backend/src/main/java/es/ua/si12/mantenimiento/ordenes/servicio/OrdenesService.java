@@ -62,7 +62,7 @@ public class OrdenesService {
 
     /**
      * 409 si no está PENDIENTE (spec-005, HU-05-CA1) y 409 si el activo está de baja (B4,
-     * provisional hasta el acuerdo con Francisco).
+     * acordado con Francisco el 2026-11-12).
      */
     @Transactional
     public void marcarEnCurso(Long id) {

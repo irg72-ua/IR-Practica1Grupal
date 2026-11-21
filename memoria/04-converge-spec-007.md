@@ -161,3 +161,40 @@ Al terminar el converge: 29/38 hechas (T001–T028 y T038). Cierre del 2026-11-1
    recorrido N1–N20 (T030 cerrada con la nota de la §3.2); commit y push de spec-007 (T033).
 2. Con Francisco: aviso de B1–B5 y E1–E3 (T032, lo envía Izan) y acuerdo (T034, hecho el 2026-11-19).
 3. Después: la Fase 8 (T035–T037) y la PR a `main`.
+
+
+## 2.ª iteración de converge (2026-11-21)
+
+**Responsable de la historia**: Izan Ruzafa · **Ejecutado por**: Francisco Torres (con Claude
+Code, `.claude/skills/speckit-converge`, Spec Kit 1.0.7), como revisión final de la entrega
+cuando Izan ya había cerrado su parte · **Código**: `main` (`e06e058`).
+
+### Comando utilizado
+
+```text
+/speckit-converge spec-007 (histórico de intervenciones), segunda iteración tras implementar las tareas de
+convergencia (T038): contrastar de nuevo el código con spec.md, plan.md y tasks.md, sin dar
+por buenas las tareas marcadas, y comprobar que cada corrección tiene su prueba.
+```
+
+### Correcciones de la primera iteración: comprobación actual
+
+| Hallazgo | Tarea | Antes (primera iteración) | Después (comprobado hoy) |
+|---|---|---|---|
+| F1 (partial): el script llamaba «V22» a la §4 del quickstart | T038 | Nombre de paso que no existe en la guía | `recorrido_spec007.py` usa «§4 errores de entrada y 404»; 18/18 |
+
+Las pruebas «antes/después» de cada corrección están en el §2 de este informe; hoy se repite la
+comprobación sobre el código final.
+
+### Evaluación
+
+- **Comprobado**: los 21 criterios `HU-07-CAm` (todos con tarea y prueba automática;
+  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
+  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  principios I–VIII. La spec no ha cambiado desde la primera iteración (`6a3555f`), salvo la nota del analyze final. El recorrido en el navegador N1–N20 sigue sin hacerse, por decisión de Izan (T030); la parte visual queda en el vídeo `07-historico.mp4` de la demo.
+- **Código sin justificación en los documentos**: ninguno.
+- **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-007-v2.md`)
+  corrige el texto desfasado de spec y plan; no afecta al código.
+
+**Resultado**: `converged`, sin hallazgos nuevos. `tasks.md` queda sin cambios, como pide la
+skill.

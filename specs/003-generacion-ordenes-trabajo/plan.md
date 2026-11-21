@@ -18,6 +18,11 @@ con Francisco (§«Cambios de base común pendientes de acuerdo con Francisco» 
 `contracts/` propios: no queda ningún «NEEDS CLARIFICATION»; las decisiones de implementación
 están en §«Decisiones técnicas».
 
+> **Actualización 2026-11-21 (analyze final, `memoria/03-analyze-spec-003-v2.md`)**: B1–B6 y
+> BC1 ya no son provisionales: Francisco los aceptó el 2026-11-12 y están aplicados en la base
+> común (Fase 7, T050). Las implementaciones provisionales que cita el resumen (0 y `true`) son
+> hoy las reales. El texto se conserva como la decisión que se tomó en su momento.
+
 ## Resumen
 
 Generación diaria (y manual) de órdenes preventivas a partir de los planes activos, con

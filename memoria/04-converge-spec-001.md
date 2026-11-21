@@ -135,3 +135,43 @@ desmontado. Corrección en las pruebas de `modulos/activos`: `cerrarMensajes()` 
 |---|---|
 | Antes | 2 de 8 (en la sesión de la fusión de spec-003, 3 de 4) |
 | Después | 0 de 10 (53/53 en todas; backend 131/131) |
+
+
+## 2.ª iteración de converge (2026-11-21)
+
+**Responsable de la historia**: Izan Ruzafa · **Ejecutado por**: Francisco Torres (con Claude
+Code, `.claude/skills/speckit-converge`, Spec Kit 1.0.7), como revisión final de la entrega
+cuando Izan ya había cerrado su parte · **Código**: `main` (`e06e058`).
+
+### Comando utilizado
+
+```text
+/speckit-converge spec-001 (jerarquía de activos y repuestos), segunda iteración tras implementar las tareas de
+convergencia (T048–T050 y T051): contrastar de nuevo el código con spec.md, plan.md y tasks.md, sin dar
+por buenas las tareas marcadas, y comprobar que cada corrección tiene su prueba.
+```
+
+### Correcciones de la primera iteración: comprobación actual
+
+| Hallazgo | Tarea | Antes (primera iteración) | Después (comprobado hoy) |
+|---|---|---|---|
+| F1 (partial): renombrar planta y línea sin interfaz | T048 | No había acción en el árbol | `ArbolActivosPagina.test.jsx` «FR-001: el administrador renombra una planta y una línea desde el árbol» en verde |
+| F2: conflicto de `App.jsx` y `setup.js` con spec-004 | T049 | Riesgo de conflicto al fusionar | Ambas specs en `main` sin conflicto; batería completa en verde |
+| F3: V11 y V15 del quickstart mal escritos | T050 | Pasos incorrectos | `quickstart.md` corregido; recorrido V1–V17 17/17 |
+| Nota posterior: `window is not defined` intermitente | T051 | 2 de 8 pasadas con exit 1 | 0 de 10 (PR #3); las baterías finales no lo muestran |
+
+Las pruebas «antes/después» de cada corrección están en el §2 de este informe; hoy se repite la
+comprobación sobre el código final.
+
+### Evaluación
+
+- **Comprobado**: los 18 criterios `HU-01-CAm` (todos con tarea y prueba automática;
+  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
+  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  principios I–VIII. La spec no ha cambiado desde la primera iteración (`8fe16bf`), salvo la nota del analyze final.
+- **Código sin justificación en los documentos**: ninguno.
+- **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-001-v2.md`)
+  corrige el texto desfasado de spec y plan; no afecta al código.
+
+**Resultado**: `converged`, sin hallazgos nuevos. `tasks.md` queda sin cambios, como pide la
+skill.

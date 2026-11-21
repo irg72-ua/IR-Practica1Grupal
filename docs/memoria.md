@@ -4,7 +4,7 @@
 
 Grupo G09 · Integrantes: Izan Ruzafa (`irg72-ua`) y Francisco Torres (`fte4-ua`) · Fecha de la memoria:
 21 de noviembre de 2026 · Estado del código: rama `main` (código de `7cc92b1`, con las PR #14 y #15 y la
-demo ya fusionadas; después solo cambian documentos de `docs/` y `memoria/`)
+demo ya fusionadas; después solo cambian documentos y un comentario de código)
 
 ---
 
@@ -276,7 +276,7 @@ crean aviso (006); un activo sin horas de alta en el periodo no aparece en los i
 | Base de datos | PostgreSQL 16 |
 | Pruebas | JUnit 5, Spring Boot Test, MockMvc, ArchUnit; Vitest y React Testing Library; `oxlint` |
 | Entorno | Docker Compose: `db`, `backend`, `frontend` y perfil `test` (`db-test`, `backend-test`, `frontend-test`) |
-| Proceso | GitHub Spec Kit con Claude Code y opencode |
+| Proceso | GitHub Spec Kit 1.0.7 (`.specify/init-options.json`) con Claude Code y opencode |
 
 ### 6.2 Estructura del repositorio
 
@@ -294,13 +294,13 @@ docs/                  historias, reparto, agrupamiento y esta memoria
 
 | Spec | specify / clarify | plan, tasks, analyze | implement | converge | Commits principales |
 |---|---|---|---|---|---|
-| 001 | 2026-10-22 / `02-clarify-spec-001.md` | `03-analyze-spec-001.md` | 2026-10-29 | `04-converge-spec-001.md` | `a0ce6be`, `28d9477` |
-| 002 | 2026-10-22 / `02-clarify-spec-002.md` | `03-analyze-spec-002.md` | 2026-11-05 | `04-converge-spec-002.md` | `93d036f`, `d64a15e`, `ef0e456` |
-| 003 | 2026-10-22 / `02-clarify-spec-003.md` | `03-analyze-spec-003.md` | 2026-11-12 | `04-converge-spec-003.md` | `98b359c`, `9c17dc0` |
-| 004 | 2026-10-23 / `02-clarify-spec-004.md` | `03-analyze-spec-004.md` | 2026-10-23 | `04-converge-spec-004.md` (2 iteraciones) | `1d8533d`, `6316059`, `614035f` |
-| 005 | 2026-10-23 / `02-clarify-spec-005.md` | `03-analyze-spec-005.md` | 2026-11-12 (`04-implement-spec-005.md`) | `04-converge-spec-005.md` | `4400986`, `461c05b`, `b69c0d6` |
-| 006 | 2026-10-23 / `02-clarify-spec-006.md` | `03-analyze-spec-006.md` y **segundo analyze** `03-analyze-spec-006-v2.md` | 2026-11-13 (`04-implement-spec-006.md`) | `04-converge-spec-006.md` | `01b4363`, `5d56ffc`, `9ea85e4`, `614035f` |
-| 007 | 2026-10-22 / `02-clarify-spec-007.md` | `03-analyze-spec-007.md` | 2026-11-12 | `04-converge-spec-007.md` | `5e1d2e2`, `7d6dda8`, `6a3555f` |
+| 001 | 2026-10-22 / `02-clarify-spec-001.md` | `03-analyze-spec-001.md` y final `-v2` | 2026-10-29 | `04-converge-spec-001.md` (2 iteraciones) | `a0ce6be`, `28d9477` |
+| 002 | 2026-10-22 / `02-clarify-spec-002.md` | `03-analyze-spec-002.md` y final `-v2` | 2026-11-05 | `04-converge-spec-002.md` (2 iteraciones) | `93d036f`, `d64a15e`, `ef0e456` |
+| 003 | 2026-10-22 / `02-clarify-spec-003.md` | `03-analyze-spec-003.md` y final `-v2` | 2026-11-12 | `04-converge-spec-003.md` (2 iteraciones) | `98b359c`, `9c17dc0` |
+| 004 | 2026-10-23 / `02-clarify-spec-004.md` | `03-analyze-spec-004.md` y final `-v2` | 2026-10-23 | `04-converge-spec-004.md` (2 iteraciones) | `1d8533d`, `6316059`, `614035f` |
+| 005 | 2026-10-23 / `02-clarify-spec-005.md` | `03-analyze-spec-005.md` y final `-v2` | 2026-11-12 (`04-implement-spec-005.md`) | `04-converge-spec-005.md` (2 iteraciones) | `4400986`, `461c05b`, `b69c0d6` |
+| 006 | 2026-10-23 / `02-clarify-spec-006.md` | `03-analyze-spec-006.md` y **segundo analyze** `03-analyze-spec-006-v2.md` | 2026-11-13 (`04-implement-spec-006.md`) | `04-converge-spec-006.md` (2 iteraciones) | `01b4363`, `5d56ffc`, `9ea85e4`, `614035f` |
+| 007 | 2026-10-22 / `02-clarify-spec-007.md` | `03-analyze-spec-007.md` y final `-v2` | 2026-11-12 | `04-converge-spec-007.md` (2 iteraciones) | `5e1d2e2`, `7d6dda8`, `6a3555f` |
 | 008 | 2026-10-23 / `02-clarify-spec-008.md` | `03-analyze-spec-008.md` y **segundo analyze** `03-analyze-spec-008-v2.md` | 2026-11-13 (`04-implement-spec-008.md`) | `04-converge-spec-008.md` | `76ddb3b`, `c858495`, `a118456` |
 
 La base común tiene su propio análisis (`01-analyze-base-comun.md`) y su validación en las dos
@@ -428,15 +428,27 @@ relaciona con la decisión de clarify, los criterios, las pruebas y el vídeo de
 | Indicador | Izan (HU-01, 02, 03, 07) | Francisco (HU-04, 05, 06, 08) | Total |
 |---|---:|---:|---:|
 | Ambigüedades resueltas por clarify (resueltas / preguntas) | 20/20 | 23/23 | **43/43** |
-| Hallazgos de analyze: resueltos / aceptados / abiertos | 37 / 4 / 2 | 38 / 3 / 0 | **75 / 7 / 2** de 84 |
+| Hallazgos de analyze: resueltos / aceptados / abiertos | 38 / 4 / 1 | 38 / 3 / 0 | **76 / 7 / 1** de 84 |
+| Hallazgos del analyze final (2026-11-21): corregidos / aceptados / abiertos | 8 / 3 / 0 | 7 / 2 / 0 | **15 / 5 / 0** de 20 |
 | Hallazgos críticos o altos sin resolver | 0 | 0 | **0** |
 | Brechas de converge cerradas / detectadas | 7/8 (1 aceptada) | 11/11 | **18/19** |
 | Criterios con prueba automática | 86/86 | 48/48 | **134/134** |
 | Tareas cerradas / totales | 203/203 | 131/131 | **396/396** (con las 62 de la base común) |
 
-Los dos hallazgos abiertos (E2 de 003, unificación de los DTO de órdenes, y E2 de 007, aviso
-sobre los datos de spec-005 que lee el histórico) no bloquean ningún criterio: el primero queda
-como deuda técnica (§10.4) y el segundo lo comprueba el paso A10 del recorrido integrado.
+El único hallazgo abierto (E2 de 003, unificación de los DTO de órdenes) no bloquea ningún
+criterio y queda como deuda técnica (§10.4). E2 de 007 (aviso sobre los datos de spec-005 que lee
+el histórico) se cerró en el analyze final con el paso A10 del recorrido integrado.
+
+**Pasada final del 2026-11-21.** Como pide el enunciado (§5.2 y §5.3), las ocho specs tienen
+informe de analyze inicial y final (`memoria/03-analyze-spec-00N-v2.md`) y todos los converge
+se repitieron después de implementar sus tareas (segunda iteración al final de cada
+`memoria/04-converge-spec-00N.md`). El analyze final encontró 20 hallazgos, todos documentales:
+texto que la implementación y el converge habían dejado desfasado, como acuerdos que seguían
+escritos como provisionales o la marca de activo de baja, que estaba en el código y en las
+pruebas pero no en la spec. Se corrigieron 15 en sus documentos y se aceptaron 5 (tiempos de uso
+de una persona). Los converge repetidos salieron todos limpios (`converged`). Las pasadas de las
+specs de Izan las ejecutó Francisco cuando Izan ya había cerrado su parte, corrigiendo solo
+problemas menores de documentación.
 
 **Registro mínimo** (extracto, una fila por historia; la tabla completa está en el §3 del dossier):
 
@@ -544,11 +556,12 @@ Francisco, HU-04, 05, 06 y 08 (operativa del técnico e indicadores).
 | 13 nov | Integración II | segundo analyze e implementación de 006 y 008 (PR #7–#9); revisión de integración y arreglo de pruebas intermitentes (PR #10–#11) |
 | 19 nov | Cierre | acuerdos finales, cierre de 007 y 002 (PR #12), tema visual (PR #13), cierre de Francisco: converge de 006 y 008, `activoDeBaja`, `planPorHoras` (R4), cierre de T031 y validación Fase 0 (`cierre-francisco`) |
 | 20 nov | Entrega | fusión del cierre de Francisco y de la memoria (PR #14 y #15), cierre de T057 de 002 y T062 de base común, datos de ejemplo ampliados (`V1_2`) y demo en vídeo (`demo/`) |
+| 21 nov | Pasada final | dossier de refinamiento (Izan); tres situaciones por historia en los clarify de Francisco; analyze final de las 8 specs y segunda iteración de todos los converge, con 20 hallazgos documentales (15 corregidos, 5 aceptados) |
 
 ### 9.4 Historial de commits
 
-- 68 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
-  fusiones: **22 de Izan Ruzafa y 18 de Francisco Torres**. Mensajes en español con el prefijo de
+- 69 commits en `main` al cerrar la entrega, de los que 28 son de fusión. Sin contar las
+  fusiones: **22 de Izan Ruzafa y 19 de Francisco Torres**. Mensajes en español con el prefijo de
   la spec o de la base común.
 - Patrón por historia: **«spec-00N: clarify, plan, tareas, analyze…»** → **«base común: …»**
   (cuando la historia cambia el modelo o un contrato, en un commit aparte para que cada commit

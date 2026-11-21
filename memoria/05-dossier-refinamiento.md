@@ -26,10 +26,10 @@ iteración tal como se hizo, y lo que cambió después se anota en el [§7](#7-n
 |---|---|---|
 | 5.1 clarify | Registro de decisiones (pregunta, respuesta, justificación, historia) | `memoria/02-clarify-spec-001.md` … `02-clarify-spec-008.md`, apartado «Preguntas y decisiones» |
 | 5.1 clarify | Diferencia entre la spec anterior y la revisada | Apartado «Diff de `spec.md` (antes → después)» de cada `02-clarify-spec-00N.md` (en 004, 005, 006 y 008 se añadió el 2026-11-21 a partir de `git diff`) |
-| 5.2 analyze | Informes inicial y final | `memoria/03-analyze-spec-00N.md`; 006 y 008 tienen segunda pasada (`03-analyze-spec-006-v2.md`, `03-analyze-spec-008-v2.md`); base común: `01-analyze-base-comun.md` |
+| 5.2 analyze | Informes inicial y final | Inicial: `memoria/03-analyze-spec-00N.md`; final: `03-analyze-spec-00N-v2.md` de las 8 specs (006 y 008, antes de implementar; las otras seis, el 2026-11-21 tras implementar y converger); base común: `01-analyze-base-comun.md` |
 | 5.2 analyze | Registro de hallazgos | Tabla «Hallazgos» de cada informe y el [§3](#3-registro-mínimo) de este documento |
 | 5.2 analyze | Matriz de trazabilidad de las 8 historias | [§4](#4-matriz-de-trazabilidad-de-las-ocho-historias) |
-| 5.3 converge | Informes, tareas añadidas, commits y pruebas antes/después | `memoria/04-converge-spec-00N.md` (004 y 005 con dos iteraciones); tareas añadidas al final de cada `tasks.md` |
+| 5.3 converge | Informes, tareas añadidas, commits y pruebas antes/después | `memoria/04-converge-spec-00N.md`: todas con una segunda iteración tras implementar sus tareas de convergencia (004 y 005 el 2026-11-19; 001, 002, 003, 006 y 007 el 2026-11-21; 008 salió limpio a la primera); tareas añadidas al final de cada `tasks.md` |
 | 5.4 | Recorridos completos entre historias de distintos integrantes | `memoria/integracion-main.md` §9 y `memoria/recorridos/recorrido_integracion.py` |
 | 5.4 | Regresión | Baterías completas en Docker tras cada fusión (`integracion-main.md` §2, §6 y §11; `docs/memoria.md` §7.2) |
 | 5.4 | Balance de la iteración | [§2](#2-balance-de-la-iteración) |
@@ -46,19 +46,22 @@ versión final de `main`.
 |---|---:|---:|---:|
 | Ambigüedades resueltas por clarify (preguntas resueltas / formuladas) | 20/20 | 23/23 | **43/43** |
 | Hallazgos de analyze vigentes | 43 | 41 (+4 de primeras pasadas, superados por la segunda) | **84** |
-| — resueltos o cerrados | 37 | 38 | 75 |
+| — resueltos o cerrados | 38 | 38 | 76 |
 | — aceptados con justificación | 4 | 3 | 7 |
-| — abiertos | 2 (E2 de 003, parcial; E2 de 007, avisado sin cierre escrito) | 0 | **2** |
+| — abiertos | 1 (E2 de 003, parcial; E2 de 007 se cerró en el analyze final) | 0 | **1** |
+| Hallazgos del analyze final (2026-11-21): corregidos / aceptados / abiertos | 8 / 3 / 0 de 11 | 7 / 2 / 0 de 9 | **15 / 5 / 0** de 20 |
 | — críticos o altos sin resolver | 0 | 0 | **0** |
 | Brechas de converge cerradas / detectadas | 7/8 (1 aceptada sin tarea; además T051) | 11/11 | **18/19** |
 | Criterios de aceptación con prueba automática | 86/86 | 48/48 | **134/134** |
 | Tareas cerradas / totales | 203/203 | 131/131 | **396/396** (con las 62/62 de la base común) |
 
-Los dos hallazgos abiertos no bloquean ningún criterio: E2 de 003 (DTO de órdenes duplicados)
+El único hallazgo abierto no bloquea ningún criterio: E2 de 003 (DTO de órdenes duplicados)
 queda como deuda técnica acordada el 2026-11-19 (`docs/memoria.md` §10.4) después de añadir
-`activoDeBaja`; E2 de 007 era un aviso a Francisco sobre los datos de spec-005 que lee el
-histórico, y el recorrido integrado comprueba que el histórico los muestra (A10 de
-`recorrido_integracion.py`). La brecha aceptada sin tarea es F2 de 003 (`testTimeout` en
+`activoDeBaja`. E2 de 007, un aviso a Francisco sobre los datos de spec-005 que lee el
+histórico, se cerró en el analyze final del 2026-11-21 con la evidencia del paso A10 de
+`recorrido_integracion.py`. Los 20 hallazgos del analyze final son documentales (texto desfasado
+tras la implementación y el converge) y no cambian el código; los 5 aceptados son tiempos de uso
+de una persona (SC-001 de 001, 002, 004, 005 y 007). La brecha aceptada sin tarea es F2 de 003 (`testTimeout` en
 `vite.config.js`, avisado a Francisco).
 
 ### 2.2 Por especificación
@@ -67,10 +70,10 @@ histórico, y el recorrido integrado comprueba que el histórico los muestra (A1
 
 | Spec | Clarify (resueltas/total) | Analyze (total; por gravedad; estado actual) | Converge (brechas cerradas/total) | CA con prueba automática | Recorrido de verificación | Tareas cerradas/total | ¿Analyze repetido (inicial y final)? |
 |---|---|---|---|---|---|---|---|
-| 001 | 5/5 | 8 (CRÍTICA 1, MEDIA 4, BAJA 3): 7 resueltos/cerrados, 1 aceptado (E2), 0 abiertos | 3/3 (F1–F3 → T048–T050), más T051 posterior | 18/18 | API V1–V17 17/17 (el script no está en `memoria/recorridos/`); navegador N1–N10 10/10 (usuario, 2026-10-29) | 51/51 | No (un solo `03-analyze-spec-001.md`) |
-| 002 | 5/5 | 8 (MEDIA 2, BAJA 6): 6 resueltos/cerrados (I1, I2, I3, U2; U1 el 2026-11-19; E2 avisado con T058), 2 aceptados (G1, E1), 0 abiertos. El documento de analyze sigue diciendo 4 resueltos / 2 aceptados / 2 pendientes | 2/2 (F1–F2 → T060–T061) | 22/22 | API `recorrido_spec002.py` V1–V20 20/20; navegador N1–N12 (Playwright, 2026-11-19) 11/12, N10 OK tras la PR #13 → 12/12 | 61/61 | No |
-| 003 | 5/5 | 16 (ALTA 3, MEDIA 8, BAJA 5): 15 resueltos/cerrados (C1, BC1, E1, E3 y E4 se cerraron después del analyze), 0 aceptados, 1 abierto parcial (E2: `activoDeBaja` añadido en la PR #14; la unificación de DTO queda como deuda técnica) | 2 brechas: F1 cerrada (T053); F2 aceptada sin tarea | 25/25 | API `recorrido_spec003.py` 19/19 (V1–V18 + V9b); navegador N1–N17 17/17 (usuario, 2026-11-12) | 53/53 | No |
-| 007 | 5/5 (las eligió Claude y las confirmó Izan) | 11 (MEDIA 5, BAJA 6): 9 resueltos/cerrados, 1 aceptado (L2), 1 avisado sin cierre explícito (E2) | 1/1 (F1 → T038) | 21/21 (CA17 solo con prueba de frontend) | API `recorrido_spec007.py` 18/18 (V4, V18 y V20 solo se ven en la interfaz); navegador N1–N20 **no realizado, por decisión de Izan** (T030 cerrada con nota) | 38/38 | No |
+| 001 | 5/5 | 8 (CRÍTICA 1, MEDIA 4, BAJA 3): 7 resueltos/cerrados, 1 aceptado (E2), 0 abiertos | 3/3 (F1–F3 → T048–T050), más T051 posterior | 18/18 | API V1–V17 17/17 (el script no está en `memoria/recorridos/`); navegador N1–N10 10/10 (usuario, 2026-10-29) | 51/51 | Sí: inicial y final (`03-analyze-spec-001-v2.md`, 2026-11-21) |
+| 002 | 5/5 | 8 (MEDIA 2, BAJA 6): 6 resueltos/cerrados (I1, I2, I3, U2; U1 el 2026-11-19; E2 avisado con T058), 2 aceptados (G1, E1), 0 abiertos. El documento de analyze sigue diciendo 4 resueltos / 2 aceptados / 2 pendientes | 2/2 (F1–F2 → T060–T061) | 22/22 | API `recorrido_spec002.py` V1–V20 20/20; navegador N1–N12 (Playwright, 2026-11-19) 11/12, N10 OK tras la PR #13 → 12/12 | 61/61 | Sí: inicial y final (`03-analyze-spec-002-v2.md`, 2026-11-21) |
+| 003 | 5/5 | 16 (ALTA 3, MEDIA 8, BAJA 5): 15 resueltos/cerrados (C1, BC1, E1, E3 y E4 se cerraron después del analyze), 0 aceptados, 1 abierto parcial (E2: `activoDeBaja` añadido en la PR #14; la unificación de DTO queda como deuda técnica) | 2 brechas: F1 cerrada (T053); F2 aceptada sin tarea | 25/25 | API `recorrido_spec003.py` 19/19 (V1–V18 + V9b); navegador N1–N17 17/17 (usuario, 2026-11-12) | 53/53 | Sí: inicial y final (`03-analyze-spec-003-v2.md`, 2026-11-21) |
+| 007 | 5/5 (las eligió Claude y las confirmó Izan) | 11 (MEDIA 5, BAJA 6): 9 resueltos/cerrados, 1 aceptado (L2), 1 avisado sin cierre explícito (E2) | 1/1 (F1 → T038) | 21/21 (CA17 solo con prueba de frontend) | API `recorrido_spec007.py` 18/18 (V4, V18 y V20 solo se ven en la interfaz); navegador N1–N20 **no realizado, por decisión de Izan** (T030 cerrada con nota) | 38/38 | Sí: inicial y final (`03-analyze-spec-007-v2.md`, 2026-11-21) |
 
 #### HU de Francisco
 
@@ -78,11 +81,11 @@ histórico, y el recorrido integrado comprueba que el histórico los muestra (A1
 |---|---|---|---|---|
 | Preguntas de clarify (resueltas/total) | 4/4 (2026-10-23) | 5/5 (2026-10-23) | 7/7 (6 el 2026-10-23 + 1 el 2026-11-19) | 7/7 (6 el 2026-10-23 + 1 el 2026-11-13; Q5 corregida) |
 | Hallazgos de analyze (resueltos/aceptados/abiertos sobre total) | 1/3/0 sobre 4 (1 ALTA resuelta; 3 BAJA aceptadas) | 3/0/0 sobre 3 (H1–H3 menores, sin gravedad; 8 comprobaciones OK) | v1: 0/0/0 sobre 2 (superados por v2) · v2: 17/0/0 sobre 17 (4 CRÍTICA, 4 ALTA, 6 MEDIA, 3 BAJA) | v1: 0/0/0 sobre 2 (superados por v2) · v2: 17/0/0 sobre 17 (4 CRÍTICA, 5 ALTA, 5 MEDIA, 3 BAJA; L1–L3 agrupados) |
-| Brechas de converge (cerradas/total) | 4/4 (F1–F2 el 2026-11-12; F3–F4 el 2026-11-19) | 5/5 (F1–F4 el 2026-11-12; F5 el 2026-11-19) | 2/2 (F1 por aclaración de spec; F2) | 0/0 («Converged») |
+| Brechas de converge (cerradas/total) | 4/4 (F1–F2 el 2026-11-12; F3–F4 el 2026-11-19) | 5/5 (F1–F4 el 2026-11-12; F5 el 2026-11-19) | 2/2 (F1 por aclaración de spec; F2); 2.ª iteración el 2026-11-21: converged | 0/0 («Converged») |
 | Criterios con prueba automática (n/total) | 10/10 (BE 10, FE 9) | 14/14 (BE 14, FE 13) | 12/12 (BE 12, FE 11) | 12/12 (BE 12, FE 10 con id) |
 | Recorrido de verificación | V1–V11 navegador (2026-11-12; V5 parcial por datos, V8 tras T037) + comprobación de `activoDeBaja` (2026-11-19) | V1–V10 navegador/API/SQL (2026-11-12); V11 con V12 de 006 | V1–V12 navegador, API y SQL (2026-11-12) | V1–V11 navegador, API y SQL (2026-11-13; fallo V4 corregido, D2) |
 | Tareas cerradas/total | 39/39 | 36/36 | 32/32 | 24/24 |
-| Analyze inicial y final | Solo inicial (2026-10-23) | Solo inicial (2026-10-23) | Sí: inicial 2026-10-23 y segunda pasada 2026-11-12 | Sí: inicial 2026-10-23 y segunda pasada 2026-11-13 |
+| Analyze inicial y final | Sí: inicial 2026-10-23 y final 2026-11-21 (`03-analyze-spec-004-v2.md`) | Sí: inicial 2026-10-23 y final 2026-11-21 (`03-analyze-spec-005-v2.md`) | Sí: inicial 2026-10-23 y segunda pasada 2026-11-12 | Sí: inicial 2026-10-23 y segunda pasada 2026-11-13 |
 | Baterías finales | Backend 232/232 y frontend 124/124 sobre `main` (2026-11-20; 123/123 en el cierre de Francisco del 2026-11-19) | igual | igual | igual |
 
 ## 3. Registro mínimo

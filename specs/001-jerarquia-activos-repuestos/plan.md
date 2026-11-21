@@ -14,6 +14,12 @@ repuestos y las interfaces de conteo).
 y todo lo técnico está resuelto en `specs/000-base-comun/` (R1–R15); las decisiones de
 implementación propias del módulo están en §«Decisiones técnicas».
 
+> **Actualización 2026-11-21 (analyze final, `memoria/03-analyze-spec-001-v2.md`)**: las
+> implementaciones provisionales que cita este plan (`OrdenesAbiertasDeActivo` y
+> `PlanesActivosDeActivo` a 0, y los verificadores de uso a `true`) ya son las reales de
+> spec-002, 003, 005 y 006, y las pruebas no dependen de ellas. El texto se conserva como la
+> decisión que se tomó en su momento.
+
 ## Resumen
 
 Datos maestros de la planta: árbol planta › línea › activo con alta, edición, traslado, baja,

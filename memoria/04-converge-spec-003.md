@@ -178,3 +178,41 @@ No se han tocado `App.jsx`, `test/setup.js`, `menu.js`, `OrdenTrabajoRepository.
 1. Recorrido en el navegador N1–N17 (usuario) y pasar los resultados para anotarlos (T045).
 2. Fase 6 restante (T044, T046–T048) y Fase 7 con Francisco (B1–B6 + BC1), commit de base común
    después del de spec-003, y PR.
+
+
+## 2.ª iteración de converge (2026-11-21)
+
+**Responsable de la historia**: Izan Ruzafa · **Ejecutado por**: Francisco Torres (con Claude
+Code, `.claude/skills/speckit-converge`, Spec Kit 1.0.7), como revisión final de la entrega
+cuando Izan ya había cerrado su parte · **Código**: `main` (`e06e058`).
+
+### Comando utilizado
+
+```text
+/speckit-converge spec-003 (generación de órdenes de trabajo), segunda iteración tras implementar las tareas de
+convergencia (T053): contrastar de nuevo el código con spec.md, plan.md y tasks.md, sin dar
+por buenas las tareas marcadas, y comprobar que cada corrección tiene su prueba.
+```
+
+### Correcciones de la primera iteración: comprobación actual
+
+| Hallazgo | Tarea | Antes (primera iteración) | Después (comprobado hoy) |
+|---|---|---|---|
+| F1 (partial): el detalle de la orden no se veía en la interfaz | T053 | Sin panel de detalle | `DetalleOrden.test.jsx` (3 pruebas) en verde; N4 del navegador OK |
+| F2 (unrequested): `testTimeout` en `vite.config.js` | — (aceptada) | Cambio en un fichero común sin tarea | Sigue en `vite.config.js` (`testTimeout: 20000`), avisado a Francisco y aceptado: se mantiene |
+
+Las pruebas «antes/después» de cada corrección están en el §2 de este informe; hoy se repite la
+comprobación sobre el código final.
+
+### Evaluación
+
+- **Comprobado**: los 25 criterios `HU-03-CAm` (todos con tarea y prueba automática;
+  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
+  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  principios I–VIII. Desde la primera iteración (`98b359c`) solo cambiaron en la spec las tareas de acuerdo de base común (T047–T052, cerradas el 2026-11-12), que según su registro no exigían tocar el código; se ha comprobado que el código sigue B1–B6 (por ejemplo, `marcarEnCurso` con el 409 de B4).
+- **Código sin justificación en los documentos**: ninguno.
+- **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-003-v2.md`)
+  corrige el texto desfasado de spec y plan; no afecta al código.
+
+**Resultado**: `converged`, sin hallazgos nuevos. `tasks.md` queda sin cambios, como pide la
+skill.

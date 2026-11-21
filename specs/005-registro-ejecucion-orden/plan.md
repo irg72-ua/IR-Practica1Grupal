@@ -122,10 +122,12 @@ Francisco (reparto) y no pisa ficheros de spec-003 (`OrdenesService` solo se **l
 
 ## Decisiones técnicas
 
-1. **Registro 1:1 con la orden** (HU-05-CA1): `POST .../inicio` crea `RegistroEjecucion` con
-   `inicio = ahora` (bean `Clock`) y `tecnicoNombre` copiado del usuario; `OrdenesService.
-   marcarEnCurso` pone la orden EN_CURSO en la misma transacción. 409 si la orden no está
-   PENDIENTE (contrato 05).
+1. **Registro 1:1 con la orden** (HU-05-CA1): `POST .../inicio` llama primero a
+   `OrdenesService.marcarEnCurso`, que pone la orden EN_CURSO o lanza 409 si no está PENDIENTE o
+   si su activo está dado de baja (B4 de spec-003), y solo después crea `RegistroEjecucion` con
+   `inicio = ahora` (bean `Clock`) y `tecnicoNombre` copiado del usuario, en la misma
+   transacción (contrato 05). El orden se fijó en el primer converge (F1, T033): antes el
+   registro se guardaba antes de la transición.
 2. **Puntos de checklist** (HU-05-CA2, CA3, CA4, CA14): `PUT .../puntos/{posicion}` upserta
    `ResultadoPunto` en la colección incrustada (validando `NO_APLICA` con observación y no
    permitido en crítico → 400 con `campos`); `DELETE` elimina la fila. Solo con orden
@@ -150,15 +152,18 @@ Francisco (reparto) y no pisa ficheros de spec-003 (`OrdenesService` solo se **l
    `GET /api/ejecuciones/{ordenId}`), lista de puntos con toggle HECHO / NO_APLICA
    (observación obligatoria en un `Modal`), tabla de consumos con selector de repuestos
    (desde el detalle de la orden de spec-004: `GET /api/mis-ordenes/{id}` → `repuestosActivo`)
-   y formulario de cierre (minutos, observaciones, lectura de horas si el plan es por horas,
+   y formulario de cierre (minutos, observaciones, lectura de horas si `EjecucionDto.planPorHoras`
+   es cierto, campo calculado añadido por el acuerdo R4, contrato 05, T036;
    diálogo de confirmación si > 3× estimado). Los errores 409/400 se muestran con
    `message.error` y el `mensaje`/`campos` del backend.
-8. **Dependencias entre specs** (mientras 002/003/006 no estén en `main`): las pruebas usan
+8. **Dependencias entre specs** (histórico: se aplicó mientras 002, 003 y 006 no estaban en
+   `main`; los simulacros y la tolerancia se retiraron en el primer converge, T032–T034, y con
+   T022 de spec-006, y hoy las pruebas usan los servicios reales): las pruebas usaban
    `@MockitoBean` para `OrdenesService`, `PlanesService`, `LecturasContadorService` y
    `AveriasService` (mismo patrón que spec-004 con `ActivosService.repuestosDe`), y el
-   servicio tolera `UnsupportedOperationException` de esos stubs solo donde el efecto es
+   servicio toleraba `UnsupportedOperationException` de esos stubs solo donde el efecto es
    secundario (lectura de horas y plan); las transiciones de orden son imprescindibles y se
-   exigen. Al entrar las specs propietarias en `main`, se retiran los mocks y la tolerancia.
+   exigen. Al entrar las specs propietarias en `main`, se retiraron los mocks y la tolerancia.
 
 ## Trazabilidad (resumen; el detalle va en tasks.md)
 
@@ -170,7 +175,7 @@ Francisco (reparto) y no pisa ficheros de spec-003 (`OrdenesService` solo se **l
 | HU-05-CA4 | 400 `NO_APLICA` sin observación o en crítico | modal de observación |
 | HU-05-CA5 | 400 tiempo ≤ 0; `CONFIRMACION_REQUERIDA` | validación + diálogo |
 | HU-05-CA6–CA9 | consumos CRUD + `repuestoVinculado` | tabla y selector de consumos |
-| HU-05-CA10 | `registrarEjecucion` + `LecturasContadorService` | campo de lectura si plan HORAS |
+| HU-05-CA10 | `registrarEjecucion` + `LecturasContadorService`; `planPorHoras` en `EjecucionDto` | campo de lectura si `planPorHoras` |
 | HU-05-CA11 | `resolverPorOrden` | — |
 | HU-05-CA12, CA13 | 403 propiedad, 409 estados, `@PreAuthorize` | `RutaProtegida` |
 

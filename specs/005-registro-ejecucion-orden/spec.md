@@ -7,7 +7,9 @@
 **Creada**: 2026-10-22
 
 **Estado**: Implementado (2026-11-12; PR #5 en `main`). Converge del 2026-11-12: quickstart
-V1–V11 recorrido en navegador (V11 con spec-006, `tasks.md` T035)
+V1–V11 recorrido en navegador (V11 con spec-006, `tasks.md` T035). Segundo converge del
+2026-11-19: `planPorHoras` en la respuesta (acuerdo R4, T036). Analyze final del 2026-11-21
+(`memoria/03-analyze-spec-005-v2.md`)
 
 **Entrada**: narrativa SI-12 (segundo párrafo, «Al ejecutar cada orden, el técnico tiene que
 documentar lo que ha hecho…») e historia HU-05 de `docs/historias.md`.
@@ -129,6 +131,9 @@ la orden cerrada.
 
 ### Casos límite
 
+- Orden pendiente de un activo dado de baja: no se puede iniciar; el sistema indica que el
+  activo está dado de baja y no crea el registro de ejecución (409, B4 de spec-003; primer
+  converge, T033; prueba `hu05_ca13_activoDeBajaNoSeInicia`).
 - Orden sin checklist (tipo de activo sin puntos): se puede cerrar indicando solo tiempo y
   observaciones.
 - El técnico abandona la pantalla con la orden en curso: lo registrado (marcas y consumos) se

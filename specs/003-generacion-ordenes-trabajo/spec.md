@@ -6,7 +6,7 @@
 
 **Creada**: 2026-10-22
 
-**Estado**: Borrador
+**Estado**: Implementado
 
 **Entrada**: narrativa SI-12 (párrafo «A partir de esos planes, el sistema genera
 automáticamente órdenes de trabajo…») e historia HU-03 de `docs/historias.md`.
@@ -199,8 +199,8 @@ cargas de ambos cambian en 8 h.
 - Las órdenes correctivas (HU-06) cuentan también en la carga de cada técnico.
 - Las órdenes pendientes de un activo dado de baja no cuentan en la carga (HU-03-CA22). Las
   que ya estaban en curso al darlo de baja siguen contando hasta que el técnico las cierre
-  (spec-005). Si el técnico puede iniciar una pendiente de un activo de baja lo decide spec-005
-  (pendiente de acordar con Francisco).
+  (spec-005). Una pendiente de un activo de baja no se puede iniciar: `marcarEnCurso` devuelve
+  409 (B4, acordado con Francisco el 2026-11-12; caso límite de spec-005).
 
 ## Requisitos *(obligatorio)*
 

@@ -163,3 +163,41 @@ después la PR #13, que no es de spec-002.
 
 Ninguno: spec-002 está cerrada. Lo que había aquí (comprobaciones N1–N12, acordar U1 e
 implementar T060 y T061, y la PR de `spec-002`) está hecho; ver §6.
+
+
+## 2.ª iteración de converge (2026-11-21)
+
+**Responsable de la historia**: Izan Ruzafa · **Ejecutado por**: Francisco Torres (con Claude
+Code, `.claude/skills/speckit-converge`, Spec Kit 1.0.7), como revisión final de la entrega
+cuando Izan ya había cerrado su parte · **Código**: `main` (`e06e058`).
+
+### Comando utilizado
+
+```text
+/speckit-converge spec-002 (planes preventivos), segunda iteración tras implementar las tareas de
+convergencia (T060–T061): contrastar de nuevo el código con spec.md, plan.md y tasks.md, sin dar
+por buenas las tareas marcadas, y comprobar que cada corrección tiene su prueba.
+```
+
+### Correcciones de la primera iteración: comprobación actual
+
+| Hallazgo | Tarea | Antes (primera iteración) | Después (comprobado hoy) |
+|---|---|---|---|
+| F1 (partial): lecturas con `usuario: {id}` sin nombre | T060 | El nombre no llegaba a la ficha | `UsuariosService.obtener` y `LecturasActivo.test.jsx` (4 pruebas) en verde; `usuario.nombre` en `LecturasContadorTest` |
+| F2 (partial): `horasUltimaEjecucion` se conservaba al cambiar la periodicidad | T061 | HORAS → TIEMPO → HORAS seguía contando desde la ejecución antigua | `GestionPlanesService` la pone a `null` al cambiar de periodicidad; `PlanesTiempoHorasTest.hu02_ca19_cambiarPeriodicidad` en verde |
+
+Las pruebas «antes/después» de cada corrección están en el §2 de este informe; hoy se repite la
+comprobación sobre el código final.
+
+### Evaluación
+
+- **Comprobado**: los 22 criterios `HU-02-CAm` (todos con tarea y prueba automática;
+  backend 232/232 y frontend 124/124 sobre el mismo código, que desde `7cc92b1` solo cambia en
+  documentos y en un comentario), las FR y SC de la spec, las decisiones del plan y los
+  principios I–VIII. La spec no ha cambiado desde la primera iteración (`827f649`), salvo la nota del analyze final.
+- **Código sin justificación en los documentos**: ninguno.
+- **Documentación**: el analyze final del mismo día (`memoria/03-analyze-spec-002-v2.md`)
+  corrige el texto desfasado de spec y plan; no afecta al código.
+
+**Resultado**: `converged`, sin hallazgos nuevos. `tasks.md` queda sin cambios, como pide la
+skill.

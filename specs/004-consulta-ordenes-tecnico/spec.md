@@ -112,7 +112,10 @@ de una orden PENDIENTE incluye un botón «Iniciar» que navega al flujo de ejec
 - Una orden reasignada por el planificador (HU-03) desaparece de la lista del técnico anterior
   y aparece en la del nuevo la próxima vez que consulten.
 - Una orden correctiva crítica recién creada (HU-06) y asignada aparece la primera de la lista.
-- Activo dado de baja con una orden aún abierta: la orden se sigue mostrando con su ubicación.
+- Activo dado de baja con una orden aún abierta: la orden se sigue mostrando con su ubicación,
+  marcada como «Activo de baja» en la lista y en el detalle, y el botón «Iniciar» queda
+  desactivado, porque esa orden no se puede iniciar (B3 y B4 de spec-003, contrato 03
+  `activoDeBaja`; segundo converge, T038; prueba `hu04_ca3_activoDeBaja`).
 - Muchas órdenes (más de 50): la lista se pagina sin alterar el orden.
 
 ## Requisitos *(obligatorio)*

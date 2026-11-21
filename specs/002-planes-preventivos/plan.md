@@ -15,6 +15,11 @@ spec-001, no tiene `research.md`, `data-model.md` ni `contracts/` propios: no qu
 decisiones de implementación propias del módulo están en §«Decisiones técnicas». Los puntos
 que podrían tocar la base común están en §«Cambios de base común».
 
+> **Actualización 2026-11-21 (analyze final, `memoria/03-analyze-spec-002-v2.md`)**: los
+> verificadores que este plan llama provisionales (de spec-001, 003 y 006) ya son los reales, y
+> los `@MockitoBean` que cita para spec-005 se retiraron al integrar (`memoria/integracion-main.md`
+> §7, R1). El texto se conserva como la decisión que se tomó en su momento.
+
 ## Resumen
 
 Planes de mantenimiento preventivo por activo, con periodicidad por tiempo (días) o por horas
